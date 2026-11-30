@@ -35,6 +35,7 @@ export function buildDefaultVisibility(): Record<string, boolean> {
     'Esri (licht)': true,
     'OpenStreetMap': false,
     'Luchtfoto': false,
+    'Luchtfoto (BE)': false,
     'Satelliet (wereld)': false,
     'Labels Overlay': true,
   }

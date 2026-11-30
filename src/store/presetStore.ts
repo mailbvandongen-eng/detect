@@ -4,6 +4,7 @@ import { accountStorage } from '../utils/accountStorage'
 import { fromLonLat, toLonLat } from 'ol/proj'
 import { THEDIRAC_RESEARCH_LAYER_NAME } from '../data/thediracResearchSites'
 import { NAPOLEON_LOT_LAYER } from '../data/lotCadastreArchives'
+import { BASE_LAYER_NAMES as BASE_LAYER_LIST } from '../config/baseLayers'
 import { FRANCE_RESEARCH_LAYER_ORDER } from '../config/franceResearchLayers'
 import { useLayerStore } from './layerStore'
 import { useMapStore } from './mapStore'
@@ -236,13 +237,7 @@ interface PresetState {
   resetToBuiltIn: () => void
 }
 
-const BASE_LAYER_NAMES = [
-  'Esri (licht)',
-  'OpenStreetMap',
-  'Luchtfoto',
-  'Satelliet (wereld)',
-  'Hybride (wereld)'
-]
+const BASE_LAYER_NAMES: string[] = [...BASE_LAYER_LIST]
 
 const BUILT_IN_PRESET_MAP = new Map(BUILT_IN_PRESETS.map((preset) => [preset.id, preset]))
 const REMOVED_LAYERS = new Set([

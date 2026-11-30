@@ -98,7 +98,7 @@ function InfoTab() {
           <li>
             <strong>LiDAR buiten Nederland</strong>
             <br />
-            <span className="text-xs">Digitaal Vlaanderen (DHMV II, 25 cm); SPW Wallonie (MNT 2021–2022); Geobasis NRW (DGM1); Bayerische Vermessungsverwaltung (DGM1); GeoBasis-DE / BKG (basemap.de); Environment Agency (LIDAR Composite DTM 1 m, Open Government Licence)</span>
+            <span className="text-xs">Digitaal Vlaanderen (DHMV II, 25 cm; luchtfoto meest recent); SPW Wallonie (orthophoto la plus récente); SPW Wallonie (MNT 2021–2022); Geobasis NRW (DGM1); Bayerische Vermessungsverwaltung (DGM1); GeoBasis-DE / BKG (basemap.de); Environment Agency (LIDAR Composite DTM 1 m, Open Government Licence)</span>
           </li>
           <li>
             <strong>IGN / Géoplateforme</strong> (Licence Ouverte)

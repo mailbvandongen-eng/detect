@@ -9,6 +9,9 @@ import { applyStyle } from 'ol-mapbox-style'
 import { useMap } from '../../hooks/useMap'
 import { useLayerStore, useMapStore, useSettingsStore, useGPSStore } from '../../store'
 import { TimeTravelControl } from '../UI/TimeTravelControl'
+import { BASE_LAYER_NAMES, IMAGERY_BASE_LAYERS } from '../../config/baseLayers'
+import LayerGroup from 'ol/layer/Group'
+import TileWMS from 'ol/source/TileWMS'
 import { normalizeWaybackCapabilitiesXml } from '../../utils/wmtsCapabilities'
 
 const ESRI_WORLD_IMAGERY_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
@@ -18,18 +21,10 @@ const PDOK_WMTS_CAPABILITIES_URL = 'https://service.pdok.nl/hwh/luchtfotorgb/wmt
 const WAYBACK_WMTS_CAPABILITIES_URL = 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/WMTS/1.0.0/WMTSCapabilities.xml'
 const REFERENCE_LINE_WIDTH_SCALE = 0.72
 
-const BASE_LAYERS = [
-  'Esri (licht)',
-  'OpenStreetMap',
-  'Luchtfoto',
-  'Satelliet (wereld)',
-  'Hybride (wereld)',
-  'TMK 1850',
-  'Bonnebladen 1900'
-]
+const BASE_LAYERS: string[] = [...BASE_LAYER_NAMES, 'TMK 1850', 'Bonnebladen 1900']
 
 const FIELD_LABEL_BASE_LAYERS = ['TMK 1850', 'Bonnebladen 1900']
-const IMAGERY_WITH_REFERENCE = ['Luchtfoto', 'Satelliet (wereld)', 'Hybride (wereld)']
+const IMAGERY_WITH_REFERENCE: string[] = [...IMAGERY_BASE_LAYERS]
 
 type ArchiveStatus = 'loading' | 'ready' | 'error'
 
@@ -353,11 +348,40 @@ export function MapContainer() {
       })
     })
 
+    // Luchtfoto België: nieuwste opnamen van Vlaanderen (Digitaal Vlaanderen)
+    // en Wallonië (SPW), met de wereldsatelliet eronder buiten België.
+    const belgiumAerialLayer = new LayerGroup({
+      properties: { title: 'Luchtfoto (BE)', type: 'base' },
+      visible: false,
+      layers: [
+        new TileLayer({
+          source: new XYZ({ url: ESRI_WORLD_IMAGERY_URL, attributions: '© Esri, Maxar, Earthstar Geographics', maxZoom: 19, crossOrigin: 'anonymous' })
+        }),
+        new TileLayer({
+          source: new TileWMS({
+            url: 'https://geo.api.vlaanderen.be/OMWRGBMRVL/wms',
+            params: { LAYERS: 'Ortho', TILED: true, FORMAT: 'image/jpeg' },
+            crossOrigin: 'anonymous',
+            attributions: '© Digitaal Vlaanderen — orthofoto meest recent'
+          })
+        }),
+        new TileLayer({
+          source: new TileWMS({
+            url: 'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_LAST/MapServer/WMSServer',
+            params: { LAYERS: '0', TILED: true, FORMAT: 'image/png', TRANSPARENT: true },
+            crossOrigin: 'anonymous',
+            attributions: '© SPW — orthophoto la plus récente'
+          })
+        })
+      ]
+    })
+
     map.addLayer(osmLayer)
     map.addLayer(lightGrayLayer)
     map.addLayer(satelliteLayer)
     map.addLayer(worldSatelliteLayer)
     map.addLayer(hybridWorldLayer)
+    map.addLayer(belgiumAerialLayer)
     map.addLayer(labelsLayer)
     map.addLayer(hybridReferenceLayer)
     map.addLayer(tmk1850Layer)
@@ -368,6 +392,7 @@ export function MapContainer() {
     registerLayer('Luchtfoto', satelliteLayer)
     registerLayer('Satelliet (wereld)', worldSatelliteLayer)
     registerLayer('Hybride (wereld)', hybridWorldLayer)
+    registerLayer('Luchtfoto (BE)', belgiumAerialLayer as any)
     registerLayer('Labels Overlay', labelsLayer)
     registerLayer('Hybrid Reference Overlay', hybridReferenceLayer)
     registerLayer('TMK 1850', tmk1850Layer)

@@ -1,11 +1,12 @@
 // Imagery, internal labels and personal/user layers are not analysis overlays.
 import { FRANCE_RESEARCH_LAYER_ORDER } from '../config/franceResearchLayers'
 import { getStackZIndex } from '../config/layerOrder'
+import { BASE_LAYER_NAMES } from '../config/baseLayers'
 
 // Romeinse wegen staan gewoon aan of uit; transparantie voegt daar niets toe.
 // Basiskaarten staan bewust niet in de regelaar.
 const NON_OPACITY_LAYERS = new Set([
-  'Esri (licht)', 'OpenStreetMap', 'Luchtfoto', 'Satelliet (wereld)', 'Hybride (wereld)',
+  ...BASE_LAYER_NAMES,
   'Labels Overlay', 'Hybrid Reference Overlay', 'Mijn Vondsten',
   'Romeinse wegen (regio)', 'Romeinse wegen (Wereld)',
 ])

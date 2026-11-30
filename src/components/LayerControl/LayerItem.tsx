@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Loader2, AlertCircle, Tag, BookOpen, ExternalLink } from 'lucide-react'
 import { useLayerStore } from '../../store'
 import type { LoadingState } from '../../store/layerStore'
+import { BASE_LAYER_NAMES as BASE_LAYER_LIST, IMAGERY_BASE_LAYERS } from '../../config/baseLayers'
 
 interface Props {
   name: string
@@ -12,15 +13,9 @@ interface Props {
   note?: string
 }
 
-const BASE_LAYER_NAMES = [
-  'Esri (licht)',
-  'OpenStreetMap',
-  'Luchtfoto',
-  'Satelliet (wereld)',
-  'Hybride (wereld)'
-]
+const BASE_LAYER_NAMES: string[] = [...BASE_LAYER_LIST]
 
-const AUTO_REFERENCE_BASE_LAYERS = ['Luchtfoto', 'Satelliet (wereld)', 'Hybride (wereld)']
+const AUTO_REFERENCE_BASE_LAYERS: string[] = [...IMAGERY_BASE_LAYERS]
 
 export function LayerItem({ name, type, hasOverlay, displayName, note }: Props) {
   const [showGeologyLegend, setShowGeologyLegend] = useState(false)

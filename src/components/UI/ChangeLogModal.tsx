@@ -12,10 +12,9 @@ interface ChangeLogModalProps {
 const currentRelease = {
   version,
   date: '30 november 2026',
-  title: 'LiDAR voor België, Duitsland en Engeland',
+  title: 'Luchtfoto België',
   changes: [
-    'Onder Kaartlagen → Hillshade & LiDAR staan nu ook België (Vlaanderen 25 cm hillshade en skyview, Wallonië 50 cm), Duitsland (Noordrijn-Westfalen 1 m, Beieren 1 m en een grover reliëf voor heel Duitsland) en Engeland (1 m).',
-    'Alle lagen komen van de officiële open diensten van die landen en staan in de transparantieregelaar.'
+    'Nieuwe basiskaart Luchtfoto (BE): de nieuwste luchtfoto van Vlaanderen en van Wallonië, met straat- en plaatsnamen. Buiten België ligt de wereldsatelliet eronder.'
   ]
 }
 

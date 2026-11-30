@@ -24,6 +24,7 @@ const visibleBaseLayers = new Set<string>([
   'Esri (licht)',
   'OpenStreetMap',
   'Luchtfoto',
+  'Luchtfoto (BE)',
   'Satelliet (wereld)',
   'TMK 1850',
   'Bonnebladen 1900',

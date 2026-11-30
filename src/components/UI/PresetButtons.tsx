@@ -9,6 +9,7 @@ import { useCustomLayerStore } from '../../store/customLayerStore'
 import { useCustomPointLayerStore } from '../../store/customPointLayerStore'
 import { useControlSlot } from '../../hooks/useControlSlot'
 import { AppWindow } from './AppWindow'
+import { BASE_LAYER_NAMES } from '../../config/baseLayers'
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Compass,
@@ -46,15 +47,7 @@ const HOVER_COLORS: Record<string, string> = {
   Map: 'hover:bg-amber-50'
 }
 
-const BASE_LAYERS = [
-  'Esri (licht)',
-  'OpenStreetMap',
-  'Luchtfoto',
-  'Satelliet (wereld)',
-  'Hybride (wereld)',
-  'TMK 1850',
-  'Bonnebladen 1900'
-]
+const BASE_LAYERS: string[] = [...BASE_LAYER_NAMES, 'TMK 1850', 'Bonnebladen 1900']
 
 const NL_CENTER = [5.2913, 52.1326]
 const NL_ZOOM = 8
@@ -126,7 +119,7 @@ export function PresetButtons() {
     BASE_LAYERS.forEach(layerName => {
       setLayerVisibility(layerName, layerName === 'Esri (licht)')
     })
-    for (const layerName of ['Esri (licht)', 'OpenStreetMap', 'Luchtfoto', 'Satelliet (wereld)', 'Hybride (wereld)']) {
+    for (const layerName of BASE_LAYER_NAMES) {
       useLayerStore.getState().setLayerOpacity(layerName, 1)
     }
     setLayerVisibility('Labels Overlay', true)

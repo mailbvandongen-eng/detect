@@ -42,6 +42,7 @@ const NON_ANALYSIS_LAYERS = new Set([
   'Esri (licht)',
   'OpenStreetMap',
   'Luchtfoto',
+  'Luchtfoto (BE)',
   'Satelliet (wereld)',
   'Labels Overlay',
   'Mijn Vondsten'

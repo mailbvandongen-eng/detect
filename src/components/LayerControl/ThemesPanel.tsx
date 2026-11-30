@@ -664,6 +664,7 @@ const BASE_ENTRIES = [
   { name: 'Esri (licht)', label: 'Lichtgrijs (wereld)', hasOverlay: false },
   { name: 'OpenStreetMap', label: 'OpenStreetMap', hasOverlay: false },
   { name: 'Luchtfoto', label: 'Luchtfoto (NL)', hasOverlay: true },
+  { name: 'Luchtfoto (BE)', label: 'Luchtfoto (BE)', hasOverlay: true },
   { name: 'Satelliet (wereld)', label: 'Satelliet (wereld)', hasOverlay: true },
 ]
 
