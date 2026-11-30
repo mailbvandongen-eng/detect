@@ -178,7 +178,7 @@ export function createWorldHillshadeLayerOL() {
 // Extremely detailed! Derived from 8 light directions, 35° sun height
 export function createDHMVHillshadeLayerOL() {
   const layer = new TileLayer({
-    properties: { title: 'Hillshade Vlaanderen 25cm', type: 'wms' },
+    properties: { title: 'LiDAR Vlaanderen 25cm (hillshade)', type: 'wms' },
     visible: false,
     opacity: 0.7,
     source: new TileWMS({
@@ -201,7 +201,7 @@ export function createDHMVHillshadeLayerOL() {
 // Excellent for detecting archaeological features in flat terrain
 export function createDHMVSkyviewLayerOL() {
   const layer = new TileLayer({
-    properties: { title: 'Skyview Vlaanderen 25cm', type: 'wms' },
+    properties: { title: 'LiDAR Vlaanderen 25cm (skyview)', type: 'wms' },
     visible: false,
     opacity: 0.7,
     source: new TileWMS({
@@ -242,11 +242,11 @@ export function createDHMVDTMLayerOL() {
   return layer
 }
 
-// NRW Germany - DGM Schummerung (Hillshade) 25cm resolution
+// NRW Germany - DGM Schummerung (Hillshade) uit DGM1 (1 m)
 // Grayscale hillshade with NW light source
 export function createNRWHillshadeLayerOL() {
   const layer = new TileLayer({
-    properties: { title: 'Hillshade NRW 25cm', type: 'wms' },
+    properties: { title: 'LiDAR Noordrijn-Westfalen 1m', type: 'wms' },
     visible: false,
     opacity: 0.7,
     source: new TileWMS({
@@ -376,7 +376,7 @@ export function createFranceContourLayerOL() {
 // Derived from LiDAR acquisition 2021-2022
 export function createWallonieHillshadeLayerOL() {
   const layer = new TileLayer({
-    properties: { title: 'Hillshade Wallonië', type: 'wms' },
+    properties: { title: 'LiDAR Wallonië 50cm', type: 'wms' },
     visible: false,
     opacity: 0.7,
     source: new TileWMS({
@@ -392,4 +392,50 @@ export function createWallonieHillshadeLayerOL() {
   })
 
   return layer
+}
+
+// Beieren - Geländerelief (schuin belicht) uit DGM1 (1 m), Bayerische Vermessungsverwaltung (open data)
+export function createBavariaReliefLayerOL() {
+  return new TileLayer({
+    properties: { title: 'LiDAR Beieren 1m', type: 'wms' },
+    visible: false,
+    opacity: 0.7,
+    source: new TileWMS({
+      url: 'https://geoservices.bayern.de/od/wms/dgm/v1/relief',
+      params: { 'LAYERS': 'by_relief_schraeglicht', 'STYLES': '', 'TILED': true, 'FORMAT': 'image/png' },
+      crossOrigin: 'anonymous',
+      attributions: '© Bayerische Vermessungsverwaltung'
+    })
+  })
+}
+
+// Heel Duitsland - basemap.de reliëf (BKG). Grover dan de deelstaat-LiDAR,
+// maar dekt ook deelstaten zonder eigen open LiDAR-dienst.
+export function createGermanyHillshadeLayerOL() {
+  return new TileLayer({
+    properties: { title: 'Reliëf Duitsland (basemap.de)', type: 'wms' },
+    visible: false,
+    opacity: 0.7,
+    source: new TileWMS({
+      url: 'https://sgx.geodatenzentrum.de/wms_basemapde_schummerung',
+      params: { 'LAYERS': 'de_basemapde_web_raster_hillshade', 'STYLES': '', 'TILED': true, 'FORMAT': 'image/png' },
+      crossOrigin: 'anonymous',
+      attributions: '© GeoBasis-DE / BKG'
+    })
+  })
+}
+
+// Engeland - Environment Agency LIDAR Composite DTM 1 m, hillshade (Open Government Licence)
+export function createEnglandLidarHillshadeLayerOL() {
+  return new TileLayer({
+    properties: { title: 'LiDAR Engeland 1m', type: 'wms' },
+    visible: false,
+    opacity: 0.7,
+    source: new TileWMS({
+      url: 'https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wms',
+      params: { 'LAYERS': 'Lidar_Composite_Hillshade_DTM_1m', 'STYLES': '', 'TILED': true, 'FORMAT': 'image/png' },
+      crossOrigin: 'anonymous',
+      attributions: '© Environment Agency (Open Government Licence)'
+    })
+  })
 }

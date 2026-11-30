@@ -263,6 +263,70 @@ export const layerRegistry: Record<string, LayerDefinition> = {
     },
     immediateLoad: true
   },
+  // LiDAR buiten Nederland (alleen onder Hillshade & LiDAR)
+  'LiDAR Vlaanderen 25cm (hillshade)': {
+    name: 'LiDAR Vlaanderen 25cm (hillshade)',
+    factory: async () => {
+      const { createDHMVHillshadeLayerOL } = await import('./hillshadeLayers')
+      return createDHMVHillshadeLayerOL()
+    },
+    immediateLoad: true,
+    regions: ['be']
+  },
+  'LiDAR Vlaanderen 25cm (skyview)': {
+    name: 'LiDAR Vlaanderen 25cm (skyview)',
+    factory: async () => {
+      const { createDHMVSkyviewLayerOL } = await import('./hillshadeLayers')
+      return createDHMVSkyviewLayerOL()
+    },
+    immediateLoad: true,
+    regions: ['be']
+  },
+  'LiDAR Wallonië 50cm': {
+    name: 'LiDAR Wallonië 50cm',
+    factory: async () => {
+      const { createWallonieHillshadeLayerOL } = await import('./hillshadeLayers')
+      return createWallonieHillshadeLayerOL()
+    },
+    immediateLoad: true,
+    regions: ['be']
+  },
+  'LiDAR Noordrijn-Westfalen 1m': {
+    name: 'LiDAR Noordrijn-Westfalen 1m',
+    factory: async () => {
+      const { createNRWHillshadeLayerOL } = await import('./hillshadeLayers')
+      return createNRWHillshadeLayerOL()
+    },
+    immediateLoad: true,
+    regions: ['de']
+  },
+  'LiDAR Beieren 1m': {
+    name: 'LiDAR Beieren 1m',
+    factory: async () => {
+      const { createBavariaReliefLayerOL } = await import('./hillshadeLayers')
+      return createBavariaReliefLayerOL()
+    },
+    immediateLoad: true,
+    regions: ['de']
+  },
+  'Reliëf Duitsland (basemap.de)': {
+    name: 'Reliëf Duitsland (basemap.de)',
+    factory: async () => {
+      const { createGermanyHillshadeLayerOL } = await import('./hillshadeLayers')
+      return createGermanyHillshadeLayerOL()
+    },
+    immediateLoad: true,
+    regions: ['de']
+  },
+  'LiDAR Engeland 1m': {
+    name: 'LiDAR Engeland 1m',
+    factory: async () => {
+      const { createEnglandLidarHillshadeLayerOL } = await import('./hillshadeLayers')
+      return createEnglandLidarHillshadeLayerOL()
+    },
+    immediateLoad: true
+  },
+
   'AHN4 Hillshade Kleur': {
     name: 'AHN4 Hillshade Kleur',
     factory: async () => {

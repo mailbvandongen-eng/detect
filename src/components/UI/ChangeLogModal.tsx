@@ -11,10 +11,11 @@ interface ChangeLogModalProps {
 
 const currentRelease = {
   version,
-  date: '16 november 2026',
-  title: 'iPhone-aanpassing teruggedraaid',
+  date: '30 november 2026',
+  title: 'LiDAR voor België, Duitsland en Engeland',
   changes: [
-    'De aanpassing Zuiniger op de iPhone (2.33.117) is teruggedraaid: hoogtekaart, Hillshade Kleur en LiDAR zijn weer op volle schermscherpte en de kaart draait in rijmodus weer direct mee. Presets en andere wijzigingen blijven zoals ze waren.'
+    'Onder Kaartlagen → Hillshade & LiDAR staan nu ook België (Vlaanderen 25 cm hillshade en skyview, Wallonië 50 cm), Duitsland (Noordrijn-Westfalen 1 m, Beieren 1 m en een grover reliëf voor heel Duitsland) en Engeland (1 m).',
+    'Alle lagen komen van de officiële open diensten van die landen en staan in de transparantieregelaar.'
   ]
 }
 

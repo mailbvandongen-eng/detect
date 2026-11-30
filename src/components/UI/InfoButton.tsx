@@ -96,6 +96,11 @@ function InfoTab() {
             <span className="text-xs">AHN4 Hoogtekaart Kleur, Hillshade Kleur en Multi-Hillshade (50 cm)</span>
           </li>
           <li>
+            <strong>LiDAR buiten Nederland</strong>
+            <br />
+            <span className="text-xs">Digitaal Vlaanderen (DHMV II, 25 cm); SPW Wallonie (MNT 2021–2022); Geobasis NRW (DGM1); Bayerische Vermessungsverwaltung (DGM1); GeoBasis-DE / BKG (basemap.de); Environment Agency (LIDAR Composite DTM 1 m, Open Government Licence)</span>
+          </li>
+          <li>
             <strong>IGN / Géoplateforme</strong> (Licence Ouverte)
             <br />
             <span className="text-xs">LiDAR HD, OCS GE, Forêts anciennes, luchtfoto 1950–1965, IGN-kaart 1950, État-major; Carte de Cassini © BnF / IGN; BD TOPAGE © IGN / OFB / Sandre</span>
