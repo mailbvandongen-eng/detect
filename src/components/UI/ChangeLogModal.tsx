@@ -12,9 +12,11 @@ interface ChangeLogModalProps {
 const currentRelease = {
   version,
   date: '30 november 2026',
-  title: 'Luchtfoto België',
+  title: 'Toestemmingen met kadastrale percelen',
   changes: [
-    'Nieuwe basiskaart Luchtfoto (BE): de nieuwste luchtfoto van Vlaanderen en van Wallonië, met straat- en plaatsnamen. Buiten België ligt de wereldsatelliet eronder.'
+    'Houd een perceel lang ingedrukt en kies Toestemming toevoegen. Tik alle percelen van dezelfde boer aan en vul naam, telefoon en notitie in.',
+    'Menu → Toestemmingen toont alle eigenaren met aantal percelen en hectares, een belknop en een knop om percelen aan te passen. Een tik op een eigenaar laat al zijn percelen geel oplichten.',
+    'Een tik op een perceel opent de toestemming met bellen, Bewerken en Percelen. De perceelgrenzen komen live van het Kadaster; de laag blijft klein, zodat hij gesynchroniseerd en met Linda gedeeld kan worden.'
   ]
 }
 

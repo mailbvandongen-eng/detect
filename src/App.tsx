@@ -22,6 +22,9 @@ import { WeatherWidget, RainRadarLayer } from './components/Weather'
 import { LocalVondstMarkers } from './components/Vondst/LocalVondstMarkers'
 import { CustomLayerMarkers } from './components/CustomLayers'
 import { CustomPointMarkers, CreateLayerModal, AddPointModal } from './components/CustomPoints'
+import { PermissionParcelsLayer } from './components/Permissions/PermissionParcelsLayer'
+import { PermissionEditor } from './components/Permissions/PermissionEditor'
+import { PermissionOwners } from './components/Permissions/PermissionOwners'
 import { OfflineIndicator } from './components/UI/OfflineIndicator'
 import { MonumentSearch } from './components/UI/MonumentSearch'
 import { MonumentFilter } from './components/UI/MonumentFilter'
@@ -135,6 +138,7 @@ function App() {
       <LocalVondstMarkers />
       <CustomLayerMarkers />
       <CustomPointMarkers />
+      <PermissionParcelsLayer />
       <RouteRecordingLayer />
       <SavedRoutesLayer />
       <CoverageHeatmapLayer />
@@ -164,6 +168,8 @@ function App() {
       <SettingsPanel />
       <CreateLayerModal />
       <AddPointModal />
+      <PermissionEditor />
+      <PermissionOwners />
       <RouteDashboard
         isOpen={routeDashboardOpen}
         onClose={toggleRouteDashboard}

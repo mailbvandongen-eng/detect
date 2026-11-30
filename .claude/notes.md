@@ -33,6 +33,7 @@
 - Presets nu: Detectie, Hoogte & LiDAR, Geomorfologie, 1850, 1900, Frankrijk historie. AMK + Romeinse wegen altijd aan in NL-presets. Geologie-legenda FR via lokale BD Charm-50 in public/data/geologie_fr (024, 046, 047); departement toevoegen: download GEO050K_HARM_<ddd>.zip van infoterre.brgm.fr/telechargements/BDCharm50/, uitpakken, `node scripts/build-france-geology.cjs <map>`; zonder SCAN_H_GEOL50 bij BRGM ook in DEPARTMENTS_WITHOUT_HARMONISED_SCAN (src/utils/franceGeology.ts) zetten.
 - `test-map-popup-browser` is wisselend (320px-kaartje buiten beeld) in de Chromium-shim, ook zonder wijzigingen; in WebKit/CI controleren.
 - v2.33.117 'Zuiniger op de iPhone' (hidpi:false, pixelRatio max 2, rotatie-throttle) is in v2.33.119 teruggedraaid op verzoek van Bob: 'op het veld is dat een drama'. Niet opnieuw invoeren zonder overleg; iPhone-crash in de auto nog onopgelost.
+- Toestemmingen (nov 2026): punt per eigenaar in een eigen laag (kind 'permissions' of naam ~ toestemming) met sourceProperties.permissionParcels = [{id: BRK identificatie_lokaal_id, label, area}]. Vormen live van PDOK OGC API brk-kadastrale-kaart/v1 (perceel), lokaal gecachet (localStorage 'detect-parcel:*'). Nooit vormen in punten opslaan: Firestore weigert geneste arrays. Code: src/utils/kadasterParcels.ts, src/utils/permissions.ts, src/components/Permissions/*. Test: scripts/test-permissions.mjs.
 - Volgende vakantie: Bergerac / Dordogne; vaak Zuid-Frankrijk. Sjabloon-preset Vakantie-onderzoek FR.
 
 ### Venstersysteem (v2.33.1)

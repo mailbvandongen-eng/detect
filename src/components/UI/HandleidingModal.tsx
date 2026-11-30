@@ -232,6 +232,23 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                   </p>
                 </Section>
 
+                {/* Toestemmingen */}
+                <Section title="Toestemmingen" icon={<MapPin size={16} />}>
+                  <p className="text-xs text-gray-600 mb-2">
+                    Leg per boer vast op welke percelen je mag zoeken. De perceelgrenzen komen van het Kadaster; naam en telefoon vul je zelf in.
+                  </p>
+                  <ol className="text-xs text-gray-600 space-y-1 ml-4 list-decimal">
+                    <li>Houd een perceel van de boer lang ingedrukt en kies <strong>Toestemming toevoegen</strong>.</li>
+                    <li>Dat perceel is al gekozen. Tik de andere percelen van dezelfde boer aan; nog eens tikken haalt een perceel weg.</li>
+                    <li>Vul eigenaar, telefoon en een notitie in en tik <strong>Opslaan</strong>.</li>
+                  </ol>
+                  <ul className="text-xs text-gray-600 space-y-1 ml-4 mt-2 list-disc">
+                    <li>Menu → <strong>Toestemmingen</strong> toont alle eigenaren. Tik een eigenaar aan en al zijn percelen lichten geel op.</li>
+                    <li>Tik op een perceel voor de popup met bellen, <strong>Bewerken</strong> en <strong>Percelen</strong> (percelen aanpassen).</li>
+                    <li>Delen met Linda gaat via de laaginstellingen van de laag Toestemmingen.</li>
+                  </ul>
+                </Section>
+
                 {/* Mijn Lagen */}
                 <Section title="Mijn Lagen" icon={<MapPin size={16} />}>
                   <p className="text-xs text-gray-600 mb-2">

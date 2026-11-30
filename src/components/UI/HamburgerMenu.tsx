@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { X, Info, Settings, LogOut, User, MapPin, Route, Type, Cloud, Ruler, Pencil, Printer, RefreshCw, History, List, Menu } from 'lucide-react'
+import { X, Info, Settings, LogOut, User, MapPin, Route, Type, Cloud, Ruler, Pencil, Printer, RefreshCw, History, List, Menu, FileCheck2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useAuthStore } from '../../store/authStore'
 import { useUIStore } from '../../store/uiStore'
@@ -308,6 +308,9 @@ export function HamburgerMenu() {
               <MenuSection title="Openen">
                 <button onClick={() => useUIStore.getState().openPlaceList(useUIStore.getState().placeListScope)} className="w-full px-3 py-2.5 text-left flex items-center gap-3 border-0 outline-none bg-transparent text-gray-700 hover:bg-blue-50" style={menuItemStyle}>
                   <List size={18} className="text-blue-500" /><span>Lijstweergave</span>
+                </button>
+                <button onClick={() => useUIStore.getState().openWindow('permissionOwners')} className="w-full px-3 py-2.5 text-left flex items-center gap-3 border-0 outline-none bg-transparent text-gray-700 hover:bg-green-50" style={menuItemStyle}>
+                  <FileCheck2 size={18} className="text-green-600" /><span>Toestemmingen</span>
                 </button>
                 <button
                   onClick={handleInfoClick}

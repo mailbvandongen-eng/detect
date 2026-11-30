@@ -6,6 +6,7 @@ export interface ChangeLogEntry {
 }
 
 export const CHANGELOG: ChangeLogEntry[] = [
+  {version: '2.33.121', date: '30 november 2026', title: 'Luchtfoto België', changes: ['Nieuwe basiskaart Luchtfoto (BE): de nieuwste luchtfoto van Vlaanderen en van Wallonië, met straat- en plaatsnamen. Buiten België ligt de wereldsatelliet eronder.']},
   {version: '2.33.120', date: '30 november 2026', title: 'LiDAR voor België, Duitsland en Engeland', changes: ['Onder Kaartlagen → Hillshade & LiDAR staan nu ook België (Vlaanderen 25 cm hillshade en skyview, Wallonië 50 cm), Duitsland (Noordrijn-Westfalen 1 m, Beieren 1 m en een grover reliëf voor heel Duitsland) en Engeland (1 m).', 'Alle lagen komen van de officiële open diensten van die landen en staan in de transparantieregelaar.']},
   {version: '2.33.119', date: '16 november 2026', title: 'iPhone-aanpassing teruggedraaid', changes: ['De aanpassing Zuiniger op de iPhone (2.33.117) is teruggedraaid: hoogtekaart, Hillshade Kleur en LiDAR zijn weer op volle schermscherpte en de kaart draait in rijmodus weer direct mee. Presets en andere wijzigingen blijven zoals ze waren.']},
   {version: '2.33.118', date: '16 november 2026', title: 'Detectie op de luchtfoto, basiskaart uit de regelaar', changes: ['Detectie gebruikt standaard de luchtfoto NL als basiskaart. Je opgeslagen Detectie wordt eenmalig bijgewerkt.', 'Basiskaarten staan niet meer in de transparantieregelaar; ze zijn altijd volledig zichtbaar.']},

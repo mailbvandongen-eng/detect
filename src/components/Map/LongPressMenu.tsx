@@ -1,7 +1,8 @@
 import { useEffect, useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { MapBrowserEvent } from 'ol'
-import { X, MapPin, ExternalLink, Layers, ChevronRight, Crosshair, PersonStanding } from 'lucide-react'
+import { X, MapPin, ExternalLink, Layers, ChevronRight, Crosshair, PersonStanding, FileCheck2 } from 'lucide-react'
+import { usePermissionStore } from '../../store/permissionStore'
 import { toLonLat } from 'ol/proj'
 import { useMapStore } from '../../store'
 import { useUIStore } from '../../store/uiStore'
@@ -107,7 +108,7 @@ export function LongPressMenu() {
 
         // Get coordinate at pixel
         const coordinate = currentMap.getCoordinateFromPixel(pixel)
-        if (coordinate) {
+        if (coordinate && !useUIStore.getState().isDrawingMode) {
           const lonLat = toLonLat(coordinate) as [number, number]
           longPressTriggered.current = true
 
@@ -202,7 +203,7 @@ export function LongPressMenu() {
         console.log('📍 Pixel:', pixel)
         const coordinate = currentMap.getCoordinateFromPixel(pixel)
         console.log('📍 Coordinate:', coordinate)
-        if (coordinate) {
+        if (coordinate && !useUIStore.getState().isDrawingMode) {
           const lonLat = toLonLat(coordinate) as [number, number]
           longPressTriggered.current = true
 
@@ -312,6 +313,14 @@ export function LongPressMenu() {
     const [lng, lat] = menuLocation.coordinate
     openAddPointModal(target, { lat, lng })
 
+    forceClose()
+  }
+
+  const handleAddPermission = () => {
+    if (!menuLocation) return
+    const [lng, lat] = menuLocation.coordinate
+    usePermissionStore.getState().setEditor({ layerId: null, pointId: null, location: [lng, lat] })
+    useUIStore.getState().openWindow('permissionEditor')
     forceClose()
   }
 
@@ -449,6 +458,15 @@ export function LongPressMenu() {
                   )}
                 </AnimatePresence>
               </div>
+
+              {/* Toestemming: eigenaar met een of meer kadastrale percelen. */}
+              <button
+                onClick={handleAddPermission}
+                className="w-full px-4 py-3 flex items-center gap-3 transition-colors hover:bg-green-50 text-gray-700 bg-white border-0 outline-none"
+              >
+                <FileCheck2 size={20} className="text-green-600" />
+                <span className="font-medium">Toestemming toevoegen</span>
+              </button>
 
               {/* Detailed archaeological find registration stays separate. */}
               <button

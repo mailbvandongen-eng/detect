@@ -108,6 +108,8 @@ export interface CustomPointLayer {
   // De zware importgeometrie blijft lokaal; deze punten blijven cloud-synchroniseerbaar.
   linkedImportedLayerId?: string
   linkedImportedLayerHash?: string
+  /** 'permissions': toestemmingenlaag met kadastrale percelen per eigenaar. */
+  kind?: 'permissions'
   shareId?: string
   shareOwnerUid?: string
   shareOwnerEmail?: string

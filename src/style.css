@@ -209,6 +209,11 @@ html, body, #root {
   border-radius: 18px 18px 0 0;
 }
 
+/* Lage variant: de kaart erboven blijft bruikbaar (perceelkiezer, eigenaren). */
+.detect-window--bottom.detect-window--half {
+  max-height: 46dvh;
+}
+
 .detect-window__header {
   display: flex;
   flex: 0 0 auto;

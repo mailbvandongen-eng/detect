@@ -3,7 +3,7 @@ import { BuddyWriteStatus } from '../CustomPoints/BuddyWriteStatus'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, PanInfo } from 'framer-motion'
 import { toLonLat } from 'ol/proj'
-import { X, ChevronLeft, ChevronRight, Mountain, Loader2, Trash2, Type, ExternalLink, Plus, Check, Pencil, PersonStanding, GripHorizontal } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, Mountain, Loader2, Trash2, Type, ExternalLink, Plus, Check, Pencil, PersonStanding, GripHorizontal, Grid2x2 } from 'lucide-react'
 import { useMapStore, useUIStore } from '../../store'
 import { canShowParcelHeightMapAt, showParcelHeightMap, clearParcelHighlight } from '../../layers/parcelHighlight'
 import { useLocalVondstenStore, type LocalVondst } from '../../store/localVondstenStore'
@@ -16,6 +16,9 @@ import { isMapPopupGestureAllowed } from '../../utils/fieldReliability'
 import type { MapBrowserEvent } from 'ol'
 import { translateOpeningHours, MOBILE_HIT_TOLERANCE_PX, escapePopupHtml, getPhoneHref, getSafeExternalHref, queryAHNHeight } from './popup/popupHelpers'
 import { queryWMSLayers } from './popup/queryWmsFeatureInfo'
+import { getPermissionParcels, isPermissionPoint, totalArea } from '../../utils/permissions'
+import { formatArea } from '../../utils/kadasterParcels'
+import { usePermissionStore } from '../../store/permissionStore'
 
 type PopupFeatureData = {
   geometry?: FeatureGeometry
@@ -573,11 +576,17 @@ export function Popup() {
             pointHtml += point.popupContent
           } else {
             pointHtml += `<strong style="color:${escapePopupHtml(layerColor)}">${escapePopupHtml(point.name)}</strong>`
-            if (point.category && point.category !== 'Overig') {
+            if (point.category && point.category !== 'Overig' && !getPermissionParcels(point)) {
               pointHtml += `<br/><span class="text-sm text-gray-600"><strong>Categorie:</strong> ${escapePopupHtml(point.category)}</span>`
             }
           }
 
+          const permissionParcels = getPermissionParcels(point)
+          if (permissionParcels?.length) {
+            const area = totalArea(permissionParcels)
+            pointHtml += `<br/><span class="text-sm text-gray-700"><strong>Toestemming:</strong> ${permissionParcels.length} ${permissionParcels.length === 1 ? 'perceel' : 'percelen'}${area ? ` · ${escapePopupHtml(formatArea(area))}` : ''}</span>`
+            pointHtml += `<br/><span class="text-xs text-gray-500">${permissionParcels.map(parcel => escapePopupHtml(parcel.label)).join(' · ')}</span>`
+          }
           if (point.phone) {
             const phoneHref = getPhoneHref(point.phone)
             pointHtml += `<br/><a href="tel:${escapePopupHtml(phoneHref)}" class="text-sm text-blue-600 hover:underline">${escapePopupHtml(point.phone)}</a>`
@@ -2451,6 +2460,19 @@ export function Popup() {
                   <Pencil size={16} />
                   <span>Bewerken</span>
                 </button>
+                {isPermissionPoint(currentCustomPoint) && (
+                  <button
+                    onClick={() => {
+                      usePermissionStore.getState().setEditor({ layerId: currentCustomPointRef.layerId, pointId: currentCustomPointRef.pointId, location: null })
+                      handleClose()
+                      useUIStore.getState().openWindow('permissionEditor')
+                    }}
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors border-0 outline-none"
+                  >
+                    <Grid2x2 size={16} />
+                    <span>Percelen</span>
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     if (!confirmCustomPointDelete) {
