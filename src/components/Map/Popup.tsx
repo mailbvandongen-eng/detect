@@ -26,6 +26,8 @@ type PopupFeatureData = {
   popupHtml?: string
   isOwnLayer?: boolean
   customPointRef?: { layerId: string; pointId: string }
+  /** Aangetikt perceel van een toestemming. */
+  permissionParcelId?: string
 }
 
 type EditableCustomPoint = {
@@ -75,6 +77,7 @@ export function Popup() {
   const [showNewLayerInput, setShowNewLayerInput] = useState(false)
   const [newLayerName, setNewLayerName] = useState('')
   const [editingCustomPoint, setEditingCustomPoint] = useState<EditableCustomPoint | null>(null)
+  const [confirmParcelRemove, setConfirmParcelRemove] = useState<string | null>(null)
   const [confirmCustomPointDelete, setConfirmCustomPointDelete] = useState(false)
   // Store feature data for each popup content (parallel to allContents)
   const [allFeatureData, setAllFeatureData] = useState<Array<PopupFeatureData | null>>([])
@@ -233,12 +236,14 @@ export function Popup() {
   const goToPrevious = () => {
     setEditingCustomPoint(null)
     setConfirmCustomPointDelete(false)
+    setConfirmParcelRemove(null)
     setCurrentIndex(i => (i - 1 + allContents.length) % allContents.length)
   }
 
   const goToNext = () => {
     setEditingCustomPoint(null)
     setConfirmCustomPointDelete(false)
+    setConfirmParcelRemove(null)
     setCurrentIndex(i => (i + 1) % allContents.length)
   }
 
@@ -336,6 +341,7 @@ export function Popup() {
     setAddedToLayer(null)
     setEditingCustomPoint(null)
     setConfirmCustomPointDelete(false)
+    setConfirmParcelRemove(null)
 
     const lonLat = toLonLat(coordinate)
     setPopupCoordinate(lonLat)
@@ -606,6 +612,7 @@ export function Popup() {
           collectedFeatureData.push({
             isOwnLayer: true,
             customPointRef: { layerId: dataProps.customLayerId, pointId: point.id },
+            ...(dataProps.permissionParcel?.id ? { permissionParcelId: dataProps.permissionParcel.id } : {}),
           })
           continue
         }
@@ -2488,10 +2495,41 @@ export function Popup() {
                   }`}
                 >
                   <Trash2 size={16} />
-                  <span>{confirmCustomPointDelete ? 'Nogmaals' : 'Verwijderen'}</span>
+                  <span>{confirmCustomPointDelete ? (isPermissionPoint(currentCustomPoint) ? 'Hele toestemming?' : 'Nogmaals') : 'Verwijderen'}</span>
                 </button>
               </div>
             )}
+
+            {/* Eén perceel uit een toestemming halen, direct vanaf het aangetikte perceel. */}
+            {currentCustomPointRef && currentCustomPoint && !editingCustomPoint && currentCustomPointLayer?.buddyRole !== 'read' && currentFeatureData?.permissionParcelId && (() => {
+              const parcels = getPermissionParcels(currentCustomPoint) || []
+              const parcel = parcels.find(item => item.id === currentFeatureData.permissionParcelId)
+              if (!parcel) return null
+              const confirming = confirmParcelRemove === parcel.id
+              const last = parcels.length <= 1
+              return (
+                <div className="px-4 pb-4 -mt-2 flex-shrink-0">
+                  <button
+                    disabled={last}
+                    onClick={() => {
+                      if (!confirming) { setConfirmParcelRemove(parcel.id); return }
+                      const remaining = parcels.filter(item => item.id !== parcel.id)
+                      if (!updateCustomPoint(currentCustomPointRef.layerId, currentCustomPointRef.pointId, {
+                        sourceProperties: { ...(currentCustomPoint.sourceProperties || {}), permissionParcels: remaining },
+                      })) return
+                      setConfirmParcelRemove(null)
+                      setVisible(false)
+                    }}
+                    className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-colors border-0 outline-none disabled:opacity-60 ${
+                      confirming ? 'bg-amber-600 text-white' : 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                    }`}
+                  >
+                    <X size={16} />
+                    <span>{last ? `${parcel.label} is het enige perceel` : confirming ? `Tik nogmaals: ${parcel.label} weghalen` : `Perceel ${parcel.label} weghalen`}</span>
+                  </button>
+                </div>
+              )
+            })()}
 
             {editingCustomPoint && currentCustomPointRef && currentCustomPointLayer?.buddyRole !== 'read' && (
               <div className="px-4 pb-4 space-y-3 border-t border-gray-100 pt-3 flex-shrink-0 overflow-y-auto max-h-[50vh]">

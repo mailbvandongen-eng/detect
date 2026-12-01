@@ -218,7 +218,7 @@ export function PermissionEditor() {
     >
       <div className="p-3 space-y-3">
         <p className="text-sm text-gray-600">
-          Tik op de kaart de percelen van deze eigenaar aan of uit.
+          Tik op de kaart de percelen van deze eigenaar aan of uit, of haal een perceel weg met het kruisje.
           {zoomTooLow && <strong className="block text-amber-700">Zoom verder in om de perceelgrenzen te zien.</strong>}
           {loading && <span className="inline-flex items-center gap-1 text-gray-400"> <Loader2 size={12} className="animate-spin" /> percelen laden…</span>}
         </p>
@@ -230,7 +230,7 @@ export function PermissionEditor() {
             {selected.map(parcel => (
               <li key={parcel.id} className="flex items-center justify-between gap-2 rounded-lg bg-amber-50 px-2 py-1 text-sm">
                 <span>{parcel.label}{parcel.area ? <span className="text-gray-500"> · {formatArea(parcel.area)}</span> : null}</span>
-                <button type="button" aria-label={`${parcel.label} weghalen`} onClick={() => setSelected(current => current.filter(p => p.id !== parcel.id))} className="p-1 border-0 bg-transparent text-gray-500"><X size={14} /></button>
+                <button type="button" aria-label={`${parcel.label} weghalen`} onClick={() => setSelected(current => current.filter(p => p.id !== parcel.id))} className="flex items-center justify-center border-0 bg-transparent text-gray-600 rounded-lg hover:bg-amber-100" style={{ minWidth: 44, minHeight: 44 }}><X size={18} /></button>
               </li>
             ))}
           </ul>
