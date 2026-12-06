@@ -13,6 +13,7 @@ import { BASE_LAYER_NAMES, IMAGERY_BASE_LAYERS } from '../../config/baseLayers'
 import LayerGroup from 'ol/layer/Group'
 import TileWMS from 'ol/source/TileWMS'
 import { normalizeWaybackCapabilitiesXml } from '../../utils/wmtsCapabilities'
+import { readableImageryLabels } from '../../utils/imageryLabelStyle'
 
 const ESRI_WORLD_IMAGERY_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 const ESRI_HYBRID_REFERENCE_STYLE_URL = 'https://cdn.arcgis.com/sharing/rest/content/items/30d6b8271e1849cd9c3042060001f425/resources/styles/root.json'
@@ -302,7 +303,7 @@ export function MapContainer() {
         const response = await fetch(OPENFREEMAP_STYLE_URL)
         if (!response.ok) throw new Error(`OpenFreeMap style HTTP ${response.status}`)
 
-        const style = thinReferenceLineWidths(await response.json() as MapboxStyleDocument)
+        const style = readableImageryLabels(thinReferenceLineWidths(await response.json() as MapboxStyleDocument))
         const referenceLayerIds = openFreeMapReferenceLayerIds(style)
         if (referenceLayerIds.length === 0) throw new Error('Geen bruikbare referentielagen in OpenFreeMap style')
 
@@ -316,7 +317,7 @@ export function MapContainer() {
           const response = await fetch(ESRI_HYBRID_REFERENCE_STYLE_URL)
           if (!response.ok) throw new Error(`Esri reference style HTTP ${response.status}`)
 
-          const style = thinReferenceLineWidths(await response.json() as MapboxStyleDocument)
+          const style = readableImageryLabels(thinReferenceLineWidths(await response.json() as MapboxStyleDocument))
           await applyStyle(hybridReferenceLayer, style, undefined, ESRI_HYBRID_REFERENCE_STYLE_URL)
           syncHybridReferenceVisibility()
         } catch (esriError) {

@@ -1,7 +1,7 @@
 {
   "name": "detect",
   "private": true,
-  "version": "2.33.123",
+  "version": "2.33.124",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -18,6 +18,7 @@
     "test:radar-browser": "node scripts/test-radar-browser.mjs",
     "test:controls": "node scripts/test-map-controls.mjs",
     "test:permissions": "node scripts/test-permissions.mjs",
+    "test:imagery-labels": "node scripts/test-imagery-labels.mjs",
     "test:france-geology": "node scripts/test-france-geology.mjs",
     "test:buddy-sharing": "node scripts/test-buddy-sharing-browser.mjs",
     "typecheck": "tsc --noEmit",
