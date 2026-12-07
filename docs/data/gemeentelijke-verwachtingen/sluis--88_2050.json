@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","teksten":["Geen verwachting","Lage verwachting","Gematigde verwachting","Hoge verwachting"],"features":[{"type":"Feature","properties":{"k":"laag","t":1},"geometry":{"type":"Polygon","coordinates":[[[3.521861,51.266582],[3.521864,51.266576],[3.521861,51.266582],[3.521861,51.266582]]]}}]}

@@ -1,0 +1,1460 @@
+[
+ {
+  "id": "walcheren",
+  "gemeente": "Walcheren (Middelburg, Vlissingen, Veere)",
+  "titel": "Archeologische beleidsadvieskaart Walcherse gemeenten",
+  "bron": "Provincie Zeeland",
+  "licentie": "CC0",
+  "url": "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/search?any=geocmd_vrwwalvlk",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   3.43402,
+   51.43817,
+   3.73211,
+   51.6441
+  ],
+  "features": 6,
+  "bestanden": [
+   {
+    "file": "walcheren.json",
+    "bbox": [
+     3.43402,
+     51.43817,
+     3.73211,
+     51.6441
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hulst",
+  "gemeente": "Hulst",
+  "titel": "Archeologische beleidsadvieskaart gemeente Hulst",
+  "bron": "Provincie Zeeland",
+  "licentie": "licentie niet vermeld",
+  "url": "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/search?any=geocmd_vrwhulvlk",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   3.9389,
+   51.24111,
+   4.23633,
+   51.40807
+  ],
+  "features": 3,
+  "bestanden": [
+   {
+    "file": "hulst.json",
+    "bbox": [
+     3.9389,
+     51.24111,
+     4.23633,
+     51.40807
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hulst-stad",
+  "gemeente": "Hulst (stad)",
+  "titel": "Archeologische beleidsadvieskaart stad Hulst",
+  "bron": "Provincie Zeeland",
+  "licentie": "licentie niet vermeld",
+  "url": "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/search?any=geocmd_bldkrthlsvlk",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   4.04595,
+   51.27671,
+   4.06094,
+   51.28536
+  ],
+  "features": 3,
+  "bestanden": [
+   {
+    "file": "hulst-stad.json",
+    "bbox": [
+     4.04595,
+     51.27671,
+     4.06094,
+     51.28536
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sluis",
+  "gemeente": "Sluis",
+  "titel": "Archeologische beleidsadvieskaart gemeente Sluis",
+  "bron": "Provincie Zeeland",
+  "licentie": "licentie niet vermeld",
+  "url": "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/search?any=geocmd_vrwslsvlk",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   3.35838,
+   51.24154,
+   3.71241,
+   51.40849
+  ],
+  "features": 16,
+  "bestanden": [
+   {
+    "file": "sluis--84_2052.json",
+    "bbox": [
+     3.36355,
+     51.31068,
+     3.3708,
+     51.31411
+    ]
+   },
+   {
+    "file": "sluis--85_2049.json",
+    "bbox": [
+     3.42541,
+     51.24645,
+     3.42689,
+     51.25024
+    ]
+   },
+   {
+    "file": "sluis--85_2050.json",
+    "bbox": [
+     3.37534,
+     51.24598,
+     3.43903,
+     51.28972
+    ]
+   },
+   {
+    "file": "sluis--85_2051.json",
+    "bbox": [
+     3.40506,
+     51.28251,
+     3.41575,
+     51.28982
+    ]
+   },
+   {
+    "file": "sluis--86_2050.json",
+    "bbox": [
+     3.44265,
+     51.268,
+     3.45217,
+     51.26878
+    ]
+   },
+   {
+    "file": "sluis--86_2051.json",
+    "bbox": [
+     3.44035,
+     51.27639,
+     3.44095,
+     51.27661
+    ]
+   },
+   {
+    "file": "sluis--87_2050.json",
+    "bbox": [
+     3.50867,
+     51.24767,
+     3.52657,
+     51.2672
+    ]
+   },
+   {
+    "file": "sluis--88_2050.json",
+    "bbox": [
+     3.52186,
+     51.26658,
+     3.52186,
+     51.26658
+    ]
+   },
+   {
+    "file": "sluis--88_2052.json",
+    "bbox": [
+     3.35838,
+     51.24154,
+     3.70003,
+     51.38026
+    ]
+   },
+   {
+    "file": "sluis--88_2053.json",
+    "bbox": [
+     3.35838,
+     51.24966,
+     3.71241,
+     51.40849
+    ]
+   }
+  ]
+ },
+ {
+  "id": "schouwen-duiveland",
+  "gemeente": "Schouwen-Duiveland",
+  "titel": "Archeologische beleidsadvieskaart Schouwen-Duiveland",
+  "bron": "Provincie Zeeland",
+  "licentie": "publiek domein",
+  "url": "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/search?any=geocmd_vrwsdlvlk",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   3.68027,
+   51.61521,
+   4.105,
+   51.74377
+  ],
+  "features": 3,
+  "bestanden": [
+   {
+    "file": "schouwen-duiveland--97_2067.json",
+    "bbox": [
+     3.68027,
+     51.61689,
+     4.0853,
+     51.74377
+    ]
+   },
+   {
+    "file": "schouwen-duiveland--98_2067.json",
+    "bbox": [
+     3.76085,
+     51.61521,
+     4.105,
+     51.74253
+    ]
+   },
+   {
+    "file": "schouwen-duiveland--99_2067.json",
+    "bbox": [
+     3.9132,
+     51.62558,
+     4.06581,
+     51.73446
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eindhoven",
+  "gemeente": "Eindhoven",
+  "titel": "Archeologische verwachtingen- en waardenkaart 2022",
+  "bron": "Gemeente Eindhoven",
+  "licentie": "publiek domein",
+  "url": "https://data.eindhoven.nl/explore/dataset/archeologische-waardenkaart/",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   5.35672,
+   51.40005,
+   5.54885,
+   51.49708
+  ],
+  "features": 9356,
+  "bestanden": [
+   {
+    "file": "eindhoven--133_2057.json",
+    "bbox": [
+     5.35692,
+     51.4381,
+     5.35703,
+     51.43827
+    ]
+   },
+   {
+    "file": "eindhoven--133_2058.json",
+    "bbox": [
+     5.35672,
+     51.45183,
+     5.36152,
+     51.45669
+    ]
+   },
+   {
+    "file": "eindhoven--134_2057.json",
+    "bbox": [
+     5.35933,
+     51.43309,
+     5.4025,
+     51.44995
+    ]
+   },
+   {
+    "file": "eindhoven--134_2058.json",
+    "bbox": [
+     5.35693,
+     51.43452,
+     5.42041,
+     51.48029
+    ]
+   },
+   {
+    "file": "eindhoven--134_2059.json",
+    "bbox": [
+     5.39021,
+     51.47159,
+     5.40154,
+     51.48555
+    ]
+   },
+   {
+    "file": "eindhoven--135_2056.json",
+    "bbox": [
+     5.42525,
+     51.40205,
+     5.44797,
+     51.43002
+    ]
+   },
+   {
+    "file": "eindhoven--135_2057.json",
+    "bbox": [
+     5.39527,
+     51.42165,
+     5.4448,
+     51.46014
+    ]
+   },
+   {
+    "file": "eindhoven--135_2058.json",
+    "bbox": [
+     5.39813,
+     51.44469,
+     5.44832,
+     51.47893
+    ]
+   },
+   {
+    "file": "eindhoven--135_2059.json",
+    "bbox": [
+     5.3971,
+     51.46811,
+     5.44713,
+     51.4942
+    ]
+   },
+   {
+    "file": "eindhoven--136_2056.json",
+    "bbox": [
+     5.43548,
+     51.40474,
+     5.48115,
+     51.42609
+    ]
+   },
+   {
+    "file": "eindhoven--136_2057.json",
+    "bbox": [
+     5.39102,
+     51.40014,
+     5.52581,
+     51.49708
+    ]
+   },
+   {
+    "file": "eindhoven--136_2058.json",
+    "bbox": [
+     5.42686,
+     51.44556,
+     5.48723,
+     51.48511
+    ]
+   },
+   {
+    "file": "eindhoven--136_2059.json",
+    "bbox": [
+     5.43062,
+     51.47469,
+     5.48568,
+     51.49705
+    ]
+   },
+   {
+    "file": "eindhoven--137_2056.json",
+    "bbox": [
+     5.47617,
+     51.40005,
+     5.52677,
+     51.43397
+    ]
+   },
+   {
+    "file": "eindhoven--137_2057.json",
+    "bbox": [
+     5.47649,
+     51.42469,
+     5.54877,
+     51.45526
+    ]
+   },
+   {
+    "file": "eindhoven--137_2058.json",
+    "bbox": [
+     5.47761,
+     51.44777,
+     5.52737,
+     51.48616
+    ]
+   },
+   {
+    "file": "eindhoven--137_2059.json",
+    "bbox": [
+     5.47881,
+     51.46645,
+     5.51561,
+     51.49692
+    ]
+   },
+   {
+    "file": "eindhoven--138_2056.json",
+    "bbox": [
+     5.51507,
+     51.40449,
+     5.53383,
+     51.43232
+    ]
+   },
+   {
+    "file": "eindhoven--138_2057.json",
+    "bbox": [
+     5.51058,
+     51.42508,
+     5.54885,
+     51.45462
+    ]
+   },
+   {
+    "file": "eindhoven--138_2058.json",
+    "bbox": [
+     5.51866,
+     51.44681,
+     5.54018,
+     51.46079
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ede",
+  "gemeente": "Ede",
+  "titel": "Archeologische verwachtingszones (Cultuurhistorische waardenkaart)",
+  "bron": "Gemeente Ede",
+  "licentie": "open (geen beperkingen)",
+  "url": "https://geo.ede.nl/geoserver/CHW/wms?service=WMS&request=GetCapabilities",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   5.54689,
+   51.99093,
+   5.95142,
+   52.15226
+  ],
+  "features": 8312,
+  "bestanden": [
+   {
+    "file": "ede--138_2082.json",
+    "bbox": [
+     5.55751,
+     52.04997,
+     5.56143,
+     52.05905
+    ]
+   },
+   {
+    "file": "ede--138_2083.json",
+    "bbox": [
+     5.55071,
+     52.08428,
+     5.56354,
+     52.09993
+    ]
+   },
+   {
+    "file": "ede--138_2084.json",
+    "bbox": [
+     5.54689,
+     52.09959,
+     5.57155,
+     52.11924
+    ]
+   },
+   {
+    "file": "ede--139_2079.json",
+    "bbox": [
+     5.59392,
+     51.99495,
+     5.60435,
+     52.00068
+    ]
+   },
+   {
+    "file": "ede--139_2080.json",
+    "bbox": [
+     5.58603,
+     51.99764,
+     5.60694,
+     52.0255
+    ]
+   },
+   {
+    "file": "ede--139_2081.json",
+    "bbox": [
+     5.55874,
+     52.02326,
+     5.60419,
+     52.05124
+    ]
+   },
+   {
+    "file": "ede--139_2082.json",
+    "bbox": [
+     5.55802,
+     52.04539,
+     5.61779,
+     52.07725
+    ]
+   },
+   {
+    "file": "ede--139_2083.json",
+    "bbox": [
+     5.55653,
+     52.07031,
+     5.60791,
+     52.12049
+    ]
+   },
+   {
+    "file": "ede--139_2084.json",
+    "bbox": [
+     5.5542,
+     52.0979,
+     5.61546,
+     52.12427
+    ]
+   },
+   {
+    "file": "ede--140_2079.json",
+    "bbox": [
+     5.59985,
+     51.99195,
+     5.64986,
+     52.00121
+    ]
+   },
+   {
+    "file": "ede--140_2080.json",
+    "bbox": [
+     5.5868,
+     51.99413,
+     5.66415,
+     52.03459
+    ]
+   },
+   {
+    "file": "ede--140_2081.json",
+    "bbox": [
+     5.595,
+     52.0203,
+     5.65385,
+     52.05433
+    ]
+   },
+   {
+    "file": "ede--140_2082.json",
+    "bbox": [
+     5.59616,
+     52.04643,
+     5.64514,
+     52.08198
+    ]
+   },
+   {
+    "file": "ede--140_2083.json",
+    "bbox": [
+     5.59712,
+     52.07039,
+     5.64826,
+     52.10345
+    ]
+   },
+   {
+    "file": "ede--140_2084.json",
+    "bbox": [
+     5.57658,
+     52.09326,
+     5.66064,
+     52.12889
+    ]
+   },
+   {
+    "file": "ede--140_2085.json",
+    "bbox": [
+     5.60747,
+     52.12438,
+     5.64589,
+     52.13081
+    ]
+   },
+   {
+    "file": "ede--141_2079.json",
+    "bbox": [
+     5.63442,
+     51.99093,
+     5.68152,
+     52.00247
+    ]
+   },
+   {
+    "file": "ede--141_2080.json",
+    "bbox": [
+     5.62249,
+     51.99155,
+     5.6854,
+     52.02937
+    ]
+   },
+   {
+    "file": "ede--141_2081.json",
+    "bbox": [
+     5.63005,
+     52.0102,
+     5.68675,
+     52.05361
+    ]
+   },
+   {
+    "file": "ede--141_2082.json",
+    "bbox": [
+     5.62592,
+     52.04621,
+     5.69048,
+     52.08357
+    ]
+   },
+   {
+    "file": "ede--141_2083.json",
+    "bbox": [
+     5.63206,
+     52.07388,
+     5.68664,
+     52.10298
+    ]
+   },
+   {
+    "file": "ede--141_2084.json",
+    "bbox": [
+     5.59428,
+     52.08772,
+     5.72451,
+     52.12965
+    ]
+   },
+   {
+    "file": "ede--141_2085.json",
+    "bbox": [
+     5.63534,
+     52.12376,
+     5.69229,
+     52.13468
+    ]
+   },
+   {
+    "file": "ede--142_2079.json",
+    "bbox": [
+     5.68712,
+     51.9949,
+     5.71378,
+     52.00242
+    ]
+   },
+   {
+    "file": "ede--142_2080.json",
+    "bbox": [
+     5.67314,
+     51.99383,
+     5.72014,
+     52.02767
+    ]
+   },
+   {
+    "file": "ede--142_2081.json",
+    "bbox": [
+     5.67016,
+     51.99874,
+     5.72623,
+     52.05691
+    ]
+   },
+   {
+    "file": "ede--142_2082.json",
+    "bbox": [
+     5.65967,
+     52.03722,
+     5.73239,
+     52.08474
+    ]
+   },
+   {
+    "file": "ede--142_2083.json",
+    "bbox": [
+     5.67102,
+     52.07384,
+     5.73903,
+     52.10189
+    ]
+   },
+   {
+    "file": "ede--142_2084.json",
+    "bbox": [
+     5.65638,
+     52.09459,
+     5.74887,
+     52.13189
+    ]
+   },
+   {
+    "file": "ede--142_2085.json",
+    "bbox": [
+     5.65639,
+     52.12329,
+     5.74814,
+     52.13809
+    ]
+   },
+   {
+    "file": "ede--143_2080.json",
+    "bbox": [
+     5.71319,
+     51.99912,
+     5.76841,
+     52.03164
+    ]
+   },
+   {
+    "file": "ede--143_2081.json",
+    "bbox": [
+     5.71553,
+     52.0217,
+     5.7653,
+     52.05494
+    ]
+   },
+   {
+    "file": "ede--143_2082.json",
+    "bbox": [
+     5.71711,
+     52.04678,
+     5.78073,
+     52.07603
+    ]
+   },
+   {
+    "file": "ede--143_2083.json",
+    "bbox": [
+     5.71863,
+     52.07298,
+     5.77438,
+     52.10592
+    ]
+   },
+   {
+    "file": "ede--143_2084.json",
+    "bbox": [
+     5.69112,
+     52.09011,
+     5.79263,
+     52.13603
+    ]
+   },
+   {
+    "file": "ede--143_2085.json",
+    "bbox": [
+     5.69721,
+     52.122,
+     5.76898,
+     52.15002
+    ]
+   },
+   {
+    "file": "ede--144_2080.json",
+    "bbox": [
+     5.75855,
+     52.02129,
+     5.80607,
+     52.02792
+    ]
+   },
+   {
+    "file": "ede--144_2081.json",
+    "bbox": [
+     5.74547,
+     52.0213,
+     5.85099,
+     52.05985
+    ]
+   },
+   {
+    "file": "ede--144_2082.json",
+    "bbox": [
+     5.75761,
+     52.04963,
+     5.80581,
+     52.0794
+    ]
+   },
+   {
+    "file": "ede--144_2083.json",
+    "bbox": [
+     5.75068,
+     52.07324,
+     5.81038,
+     52.10104
+    ]
+   },
+   {
+    "file": "ede--144_2084.json",
+    "bbox": [
+     5.75324,
+     52.09773,
+     5.80443,
+     52.12774
+    ]
+   },
+   {
+    "file": "ede--144_2085.json",
+    "bbox": [
+     5.75812,
+     52.12505,
+     5.80764,
+     52.15226
+    ]
+   },
+   {
+    "file": "ede--144_2086.json",
+    "bbox": [
+     5.7696,
+     52.1492,
+     5.80024,
+     52.15195
+    ]
+   },
+   {
+    "file": "ede--145_2080.json",
+    "bbox": [
+     5.80137,
+     52.02085,
+     5.80913,
+     52.02384
+    ]
+   },
+   {
+    "file": "ede--145_2081.json",
+    "bbox": [
+     5.78306,
+     52.02331,
+     5.85783,
+     52.06241
+    ]
+   },
+   {
+    "file": "ede--145_2082.json",
+    "bbox": [
+     5.7882,
+     52.0477,
+     5.84688,
+     52.07557
+    ]
+   },
+   {
+    "file": "ede--145_2083.json",
+    "bbox": [
+     5.77234,
+     52.05724,
+     5.84676,
+     52.10515
+    ]
+   },
+   {
+    "file": "ede--145_2084.json",
+    "bbox": [
+     5.78736,
+     52.09994,
+     5.84596,
+     52.1326
+    ]
+   },
+   {
+    "file": "ede--145_2085.json",
+    "bbox": [
+     5.79594,
+     52.12212,
+     5.84772,
+     52.15153
+    ]
+   },
+   {
+    "file": "ede--145_2086.json",
+    "bbox": [
+     5.80803,
+     52.14893,
+     5.83915,
+     52.15153
+    ]
+   },
+   {
+    "file": "ede--146_2081.json",
+    "bbox": [
+     5.82756,
+     52.03165,
+     5.87025,
+     52.05129
+    ]
+   },
+   {
+    "file": "ede--146_2082.json",
+    "bbox": [
+     5.83746,
+     52.05045,
+     5.88597,
+     52.07564
+    ]
+   },
+   {
+    "file": "ede--146_2083.json",
+    "bbox": [
+     5.81488,
+     52.06603,
+     5.89292,
+     52.11082
+    ]
+   },
+   {
+    "file": "ede--146_2084.json",
+    "bbox": [
+     5.82336,
+     52.09205,
+     5.88444,
+     52.13194
+    ]
+   },
+   {
+    "file": "ede--146_2085.json",
+    "bbox": [
+     5.82797,
+     52.12432,
+     5.86613,
+     52.15157
+    ]
+   },
+   {
+    "file": "ede--147_2082.json",
+    "bbox": [
+     5.87308,
+     52.0494,
+     5.92715,
+     52.08019
+    ]
+   },
+   {
+    "file": "ede--147_2083.json",
+    "bbox": [
+     5.86979,
+     52.06743,
+     5.94987,
+     52.10225
+    ]
+   },
+   {
+    "file": "ede--147_2084.json",
+    "bbox": [
+     5.87398,
+     52.09907,
+     5.89794,
+     52.11081
+    ]
+   },
+   {
+    "file": "ede--148_2082.json",
+    "bbox": [
+     5.91928,
+     52.06748,
+     5.93675,
+     52.07511
+    ]
+   },
+   {
+    "file": "ede--148_2083.json",
+    "bbox": [
+     5.90803,
+     52.07482,
+     5.94993,
+     52.09732
+    ]
+   },
+   {
+    "file": "ede--148_2084.json",
+    "bbox": [
+     5.89023,
+     52.09559,
+     5.95142,
+     52.10536
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nijmegen",
+  "gemeente": "Nijmegen",
+  "titel": "Archeologische beleidskaart (ABK)",
+  "bron": "Gemeente Nijmegen",
+  "licentie": "CC-BY 4.0",
+  "url": "https://data.overheid.nl/dataset/archeologische-beleidskaart-abk",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   5.75762,
+   51.79059,
+   5.90835,
+   51.89462
+  ],
+  "features": 627,
+  "bestanden": [
+   {
+    "file": "nijmegen--144_2072.json",
+    "bbox": [
+     5.75762,
+     51.79059,
+     5.82405,
+     51.84188
+    ]
+   },
+   {
+    "file": "nijmegen--144_2073.json",
+    "bbox": [
+     5.76795,
+     51.82485,
+     5.81414,
+     51.84746
+    ]
+   },
+   {
+    "file": "nijmegen--145_2072.json",
+    "bbox": [
+     5.79358,
+     51.8008,
+     5.84183,
+     51.83009
+    ]
+   },
+   {
+    "file": "nijmegen--145_2073.json",
+    "bbox": [
+     5.79709,
+     51.79778,
+     5.86806,
+     51.86527
+    ]
+   },
+   {
+    "file": "nijmegen--145_2074.json",
+    "bbox": [
+     5.82243,
+     51.8493,
+     5.84603,
+     51.87448
+    ]
+   },
+   {
+    "file": "nijmegen--145_2075.json",
+    "bbox": [
+     5.83028,
+     51.87532,
+     5.84221,
+     51.89334
+    ]
+   },
+   {
+    "file": "nijmegen--146_2072.json",
+    "bbox": [
+     5.84301,
+     51.80948,
+     5.88619,
+     51.82912
+    ]
+   },
+   {
+    "file": "nijmegen--146_2073.json",
+    "bbox": [
+     5.80907,
+     51.80983,
+     5.90835,
+     51.85192
+    ]
+   },
+   {
+    "file": "nijmegen--146_2074.json",
+    "bbox": [
+     5.81707,
+     51.84702,
+     5.88677,
+     51.88336
+    ]
+   },
+   {
+    "file": "nijmegen--146_2075.json",
+    "bbox": [
+     5.8241,
+     51.86313,
+     5.87746,
+     51.89462
+    ]
+   },
+   {
+    "file": "nijmegen--147_2072.json",
+    "bbox": [
+     5.88234,
+     51.82149,
+     5.89087,
+     51.82394
+    ]
+   },
+   {
+    "file": "nijmegen--147_2073.json",
+    "bbox": [
+     5.8739,
+     51.82412,
+     5.90401,
+     51.85144
+    ]
+   },
+   {
+    "file": "nijmegen--147_2074.json",
+    "bbox": [
+     5.87502,
+     51.85003,
+     5.88756,
+     51.86783
+    ]
+   }
+  ]
+ },
+ {
+  "id": "utrecht",
+  "gemeente": "Utrecht",
+  "titel": "Archeologische waardenkaart",
+  "bron": "Gemeente Utrecht",
+  "licentie": "CC0",
+  "url": "https://data.overheid.nl/dataset/archeologische-waardenkaart",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   4.9701,
+   52.02628,
+   5.19515,
+   52.14205
+  ],
+  "features": 7,
+  "bestanden": [
+   {
+    "file": "utrecht--126_2083.json",
+    "bbox": [
+     4.9701,
+     52.02628,
+     5.18968,
+     52.14205
+    ]
+   },
+   {
+    "file": "utrecht--127_2083.json",
+    "bbox": [
+     4.97292,
+     52.03148,
+     5.19515,
+     52.14128
+    ]
+   }
+  ]
+ },
+ {
+  "id": "den-haag",
+  "gemeente": "Den Haag",
+  "titel": "Archeologische waarden en verwachtingen",
+  "bron": "Gemeente Den Haag",
+  "licentie": "CC0",
+  "url": "https://den-haag-opendata.opendatasoft.com/explore/dataset/archeologischewaarden/",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   4.20479,
+   52.02963,
+   4.3831,
+   52.09993
+  ],
+  "features": 16,
+  "bestanden": [
+   {
+    "file": "den-haag.json",
+    "bbox": [
+     4.20479,
+     52.02963,
+     4.3831,
+     52.09993
+    ]
+   }
+  ]
+ },
+ {
+  "id": "delft",
+  "gemeente": "Delft",
+  "titel": "Archeologische beleidsadvieskaart Delft",
+  "bron": "Gemeente Delft",
+  "licentie": "CC-BY 4.0",
+  "url": "https://data.overheid.nl/dataset/archeologische-beleidsadvieskaart-delft",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   4.32022,
+   51.96632,
+   4.40791,
+   52.0326
+  ],
+  "features": 11,
+  "bestanden": [
+   {
+    "file": "delft.json",
+    "bbox": [
+     4.32022,
+     51.96632,
+     4.40791,
+     52.0326
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hilversum",
+  "gemeente": "Hilversum",
+  "titel": "Archeologische verwachting",
+  "bron": "Gemeente Hilversum",
+  "licentie": "CC-BY 4.0",
+  "url": "https://data.overheid.nl/dataset?q=archeologische%20verwachting%20hilversum",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   5.10201,
+   52.17768,
+   5.21896,
+   52.28554
+  ],
+  "features": 104,
+  "bestanden": [
+   {
+    "file": "hilversum.json",
+    "bbox": [
+     5.10201,
+     52.17768,
+     5.21896,
+     52.28554
+    ]
+   }
+  ]
+ },
+ {
+  "id": "assen",
+  "gemeente": "Assen",
+  "titel": "Landschaps- en archeologische verwachtingskaart",
+  "bron": "Gemeente Assen",
+  "licentie": "CC-BY 4.0",
+  "url": "https://data.overheid.nl/dataset?q=archeologische%20verwachting%20assen",
+  "opgehaald": "2026-12-07",
+  "bbox": [
+   6.48414,
+   52.93252,
+   6.63264,
+   53.06183
+  ],
+  "features": 675,
+  "bestanden": [
+   {
+    "file": "assen--162_2117.json",
+    "bbox": [
+     6.49116,
+     52.9428,
+     6.52204,
+     52.95185
+    ]
+   },
+   {
+    "file": "assen--162_2118.json",
+    "bbox": [
+     6.48414,
+     52.94806,
+     6.51991,
+     52.97568
+    ]
+   },
+   {
+    "file": "assen--162_2119.json",
+    "bbox": [
+     6.4855,
+     52.97181,
+     6.52411,
+     53.00246
+    ]
+   },
+   {
+    "file": "assen--162_2120.json",
+    "bbox": [
+     6.48821,
+     52.99204,
+     6.53422,
+     53.02589
+    ]
+   },
+   {
+    "file": "assen--162_2121.json",
+    "bbox": [
+     6.49809,
+     53.0251,
+     6.52457,
+     53.04641
+    ]
+   },
+   {
+    "file": "assen--163_2117.json",
+    "bbox": [
+     6.50931,
+     52.93252,
+     6.55813,
+     52.961
+    ]
+   },
+   {
+    "file": "assen--163_2118.json",
+    "bbox": [
+     6.50565,
+     52.94805,
+     6.56513,
+     52.99087
+    ]
+   },
+   {
+    "file": "assen--163_2119.json",
+    "bbox": [
+     6.51038,
+     52.97431,
+     6.56385,
+     53.00084
+    ]
+   },
+   {
+    "file": "assen--163_2120.json",
+    "bbox": [
+     6.5137,
+     52.99872,
+     6.56945,
+     53.03534
+    ]
+   },
+   {
+    "file": "assen--163_2121.json",
+    "bbox": [
+     6.49553,
+     53.0169,
+     6.56099,
+     53.04707
+    ]
+   },
+   {
+    "file": "assen--163_2122.json",
+    "bbox": [
+     6.55002,
+     53.04695,
+     6.55798,
+     53.0588
+    ]
+   },
+   {
+    "file": "assen--164_2117.json",
+    "bbox": [
+     6.55736,
+     52.94665,
+     6.56539,
+     52.95032
+    ]
+   },
+   {
+    "file": "assen--164_2118.json",
+    "bbox": [
+     6.54665,
+     52.94861,
+     6.59564,
+     52.9762
+    ]
+   },
+   {
+    "file": "assen--164_2119.json",
+    "bbox": [
+     6.54138,
+     52.96408,
+     6.60925,
+     53.00865
+    ]
+   },
+   {
+    "file": "assen--164_2120.json",
+    "bbox": [
+     6.55645,
+     53,
+     6.60633,
+     53.02856
+    ]
+   },
+   {
+    "file": "assen--164_2121.json",
+    "bbox": [
+     6.55023,
+     53.01765,
+     6.60776,
+     53.05986
+    ]
+   },
+   {
+    "file": "assen--164_2122.json",
+    "bbox": [
+     6.55604,
+     53.04476,
+     6.60498,
+     53.06157
+    ]
+   },
+   {
+    "file": "assen--165_2119.json",
+    "bbox": [
+     6.59466,
+     52.98354,
+     6.61215,
+     53.00102
+    ]
+   },
+   {
+    "file": "assen--165_2120.json",
+    "bbox": [
+     6.59856,
+     52.99826,
+     6.63264,
+     53.03312
+    ]
+   },
+   {
+    "file": "assen--165_2121.json",
+    "bbox": [
+     6.60042,
+     53.0229,
+     6.63125,
+     53.04898
+    ]
+   },
+   {
+    "file": "assen--165_2122.json",
+    "bbox": [
+     6.60069,
+     53.04988,
+     6.60766,
+     53.06183
+    ]
+   }
+  ]
+ }
+]

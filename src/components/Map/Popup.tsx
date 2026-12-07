@@ -1,3 +1,4 @@
+import { formatMunicipalExpectationPopup } from '../../utils/municipalExpectation'
 import { sanitizePopupHtml } from '../../utils/safePopupHtml'
 import { BuddyWriteStatus } from '../CustomPoints/BuddyWriteStatus'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -550,6 +551,13 @@ export function Popup() {
         const { geometry, ...dataProps } = properties
         // Achtergrondvlakken (zoals lokale geologie) krijgen hun info via de kaartdiensten.
         if (dataProps.popupIgnore) continue
+
+        // Gemeentelijke archeologische verwachtingskaart
+        if (dataProps.gv) {
+          collectedContents.push(formatMunicipalExpectationPopup(dataProps, dataProps.gvSource))
+          collectedFeatureData.push(null)
+          continue
+        }
 
         // Check if this is a vondst marker
         if (dataProps.vondst) {

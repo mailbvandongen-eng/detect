@@ -80,7 +80,7 @@ const SIGNAL_RULES: Array<{ match: string[]; signal: Omit<AgentSignal, 'layers'>
     signal: { key: 'soil', label: 'Bodem en conserveringskans', impact: 'high' }
   },
   {
-    match: ['IKAW', 'FAMKE Steentijd', 'FAMKE IJzertijd', 'UIKAV Expert', 'UIKAV Indeling'],
+    match: ['IKAW', 'Gemeentelijke verwachtingen', 'FAMKE Steentijd', 'FAMKE IJzertijd', 'UIKAV Expert', 'UIKAV Indeling'],
     signal: { key: 'expectation', label: 'Bestaande verwachtingslagen', impact: 'medium' }
   },
   {

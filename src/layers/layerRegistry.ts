@@ -83,6 +83,15 @@ export const layerRegistry: Record<string, LayerDefinition> = {
     },
     immediateLoad: true
   },
+  'Gemeentelijke verwachtingen': {
+    name: 'Gemeentelijke verwachtingen',
+    factory: async () => {
+      const { createMunicipalExpectationsLayerOL } = await import('./municipalExpectationsOL')
+      return createMunicipalExpectationsLayerOL()
+    },
+    immediateLoad: false,
+    regions: ['nl']
+  },
   'FAMKE Steentijd': {
     name: 'FAMKE Steentijd',
     factory: async () => {

@@ -12,6 +12,7 @@ export const LAYER_STACK_ORDER = [
   'Geomorfologie',
   'Gewaspercelen',
   'Bodemkaart',
+  'Gemeentelijke verwachtingen',
   'IKAW',
   'Kansenkaart',
   'Essen',

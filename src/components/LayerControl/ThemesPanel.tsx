@@ -272,8 +272,9 @@ export function ThemesPanel() {
 
               {/* Archeologische verwachtingen */}
               {isThemeVisible('Archeologische verwachtingen') && (
-                <LayerGroup title="Archeologische verwachtingen" defaultExpanded={false} layerNames={['Kansenkaart', 'IKAW', 'UIKAV Punten', 'UIKAV Vlakken', 'UIKAV Expert', 'UIKAV Buffer', 'UIKAV Indeling']}>
+                <LayerGroup title="Archeologische verwachtingen" defaultExpanded={false} layerNames={['Kansenkaart', 'Gemeentelijke verwachtingen', 'IKAW', 'UIKAV Punten', 'UIKAV Vlakken', 'UIKAV Expert', 'UIKAV Buffer', 'UIKAV Indeling']}>
                   <LayerItem name="Kansenkaart" type="overlay" />
+                  <LayerItem name="Gemeentelijke verwachtingen" type="overlay" />
                   <LayerItem name="IKAW" type="overlay" />
                   <LayerItem name="UIKAV Punten" type="overlay" />
                   <LayerItem name="UIKAV Vlakken" type="overlay" />
