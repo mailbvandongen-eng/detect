@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { Info, FileText, BookOpen, Map, Navigation, MapPin, Layers, MousePointer, Bug, ExternalLink, Cloud, FolderPlus, Gem, Shield } from 'lucide-react'
+import { Info, FileText, BookOpen, Map, Navigation, MapPin, Layers, MousePointer, ExternalLink, Cloud, FolderPlus, Gem, Shield } from 'lucide-react'
 import { useUIStore } from '../../store'
 import { version } from '../../../package.json'
 import { AppWindow } from './AppWindow'
 
-// Bug report form URL
-const BUG_REPORT_URL = 'https://forms.gle/R5LCk11Bzu5XrkBj8'
 
 type TabType = 'info' | 'functies' | 'handleiding'
 
@@ -47,15 +45,6 @@ export function InfoButton() {
       }
       footer={
         <div className="space-y-1">
-          <a
-            href={BUG_REPORT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="detect-window-secondary-button flex w-full items-center justify-center gap-2"
-          >
-            <Bug size={14} />
-            <span>Meld een bug of geef feedback</span>
-          </a>
           <p className="text-xs text-gray-400 text-center">
             Detect v{version} · gratis en zonder tracking
           </p>

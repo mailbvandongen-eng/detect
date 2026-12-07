@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { X, Info, Settings, LogOut, User, MapPin, Route, Type, Cloud, Ruler, Pencil, Printer, RefreshCw, History, List, Menu, FileCheck2 } from 'lucide-react'
+import { X, Info, Settings, LogOut, User, MapPin, Route, Type, Cloud, Ruler, Pencil, Printer, RefreshCw, History, List, Menu, FileCheck2, Mail, MessageCircle, Phone } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useAuthStore } from '../../store/authStore'
 import { useUIStore } from '../../store/uiStore'
@@ -12,6 +12,14 @@ import { useControlSlot } from '../../hooks/useControlSlot'
 import { useUnseenChangeLog } from '../../hooks/useStartupWindows'
 import { useAppUpdateStore } from '../../store/appUpdateStore'
 import { renewApp } from '../../services/appMaintenance'
+
+// Voor vragen, storingen en verzoeken van mensen met wie Bob de app deelt.
+const MAKER = {
+  name: 'Bob van Dongen',
+  email: 'mail.b.van.dongen@outlook.com',
+  phone: '06 29 74 48 11',
+  phoneInternational: '31629744811',
+}
 
 // Google logo SVG component
 function GoogleLogo({ size = 18 }: { size?: number }) {
@@ -348,6 +356,21 @@ export function HamburgerMenu() {
 
               <MenuSection title="Vensters">
                 <ToggleRow icon={<Type size={18} className="text-purple-500" />} label="Tekstgrootte-schuifje" checked={showFontSliders} onChange={setShowFontSliders} style={toggleRowStyle} />
+              </MenuSection>
+
+              <MenuSection title="Contact met de maker">
+                <div className="px-3 pt-1 pb-0.5 flex items-center gap-3 text-gray-800" style={menuItemStyle}>
+                  <User size={18} className="text-gray-500" /><span>{MAKER.name}</span>
+                </div>
+                <a href={`mailto:${MAKER.email}?subject=Detect`} className="w-full px-3 py-2.5 flex items-center gap-3 text-gray-700 hover:bg-blue-50 no-underline" style={{ ...menuItemStyle, minHeight: 44 }}>
+                  <Mail size={18} className="text-blue-500" /><span className="break-all">{MAKER.email}</span>
+                </a>
+                <a href={`https://wa.me/${MAKER.phoneInternational}`} target="_blank" rel="noopener noreferrer" className="w-full px-3 py-2.5 flex items-center gap-3 text-gray-700 hover:bg-green-50 no-underline" style={{ ...menuItemStyle, minHeight: 44 }}>
+                  <MessageCircle size={18} className="text-green-600" /><span>WhatsApp {MAKER.phone}</span>
+                </a>
+                <a href={`tel:+${MAKER.phoneInternational}`} className="w-full px-3 py-2.5 flex items-center gap-3 text-gray-700 hover:bg-blue-50 no-underline" style={{ ...menuItemStyle, minHeight: 44 }}>
+                  <Phone size={18} className="text-blue-500" /><span>Bellen {MAKER.phone}</span>
+                </a>
               </MenuSection>
       </AppWindow>
 
