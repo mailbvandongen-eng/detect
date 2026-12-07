@@ -1,3 +1,5 @@
+import { useLayerStore } from '../../store/layerStore'
+import { lidarFlightLine } from '../../utils/lidarFlightDates'
 import { formatMunicipalExpectationPopup } from '../../utils/municipalExpectation'
 import { sanitizePopupHtml } from '../../utils/safePopupHtml'
 import { BuddyWriteStatus } from '../CustomPoints/BuddyWriteStatus'
@@ -2108,9 +2110,10 @@ export function Popup() {
 
       // Only after local content is shown do we enrich with live layers.
       const viewResolution = map.getView().getResolution() || 1
-      const [wmsResults, height] = await Promise.all([
+      const [wmsResults, height, flightLine] = await Promise.all([
         queryWMSLayers(map, evt.coordinate, viewResolution),
-        queryAHNHeight(evt.coordinate)
+        queryAHNHeight(evt.coordinate),
+        lidarFlightLine(evt.coordinate, toLonLat(evt.coordinate), useLayerStore.getState().visible)
       ])
 
       if (popupRequestIdRef.current !== requestId) {
@@ -2145,9 +2148,20 @@ export function Popup() {
         </div>`
       }
 
+      // Vliegdatum van de LiDAR die aan staat, onderaan de eerste kaart.
+      if (flightLine) {
+        const flightHtml = `<div class="mt-1 text-xs text-gray-500">${escapePopupHtml(flightLine)}</div>`
+        if (finalContents.length > 0) {
+          finalContents[0] += flightHtml
+        } else {
+          finalContents.push(`<strong class="text-blue-800">LiDAR</strong>${flightHtml}`)
+          finalFeatureData.push(null)
+        }
+      }
+
       // Refresh popup only when there is deferred live info,
       // or when we had no local content to show immediately.
-      const hasDeferredInfo = wmsResults.length > 0 || height !== null
+      const hasDeferredInfo = wmsResults.length > 0 || height !== null || flightLine !== null
       if (finalContents.length > 0 && (!hasImmediateContent || hasDeferredInfo)) {
         openPopup(evt.coordinate, finalContents, finalFeatureData, !hasImmediateContent)
       } else if (!hasImmediateContent) {
