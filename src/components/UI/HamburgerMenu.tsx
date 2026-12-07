@@ -166,8 +166,8 @@ export function HamburgerMenu() {
         ) : (
           <Menu size={22} className="text-gray-600 drop-shadow-[1px_1px_1px_rgba(0,0,0,0.15)]" />
         )}
-        {(hasUnseenChanges || update.updateAvailable) && !isOpen && (
-          <span aria-hidden="true" className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-white ${update.updateAvailable ? 'bg-orange-500' : 'bg-blue-500'}`} />
+        {update.updateAvailable && !isOpen && (
+          <span aria-hidden="true" className="absolute top-1 right-1 w-3 h-3 rounded-full ring-2 ring-white bg-orange-500" />
         )}
       </motion.button>
 
@@ -191,19 +191,16 @@ export function HamburgerMenu() {
         )}
       >
               {update.updateAvailable && (
-                <div className="mx-2 mt-2 mb-1 rounded-lg bg-orange-50 p-2">
+                <div className="mx-2 mt-2 mb-1">
                   <button
                     type="button"
                     onClick={() => void renewApp()}
                     disabled={update.busy}
-                    className="w-full flex items-center gap-3 border-0 outline-none bg-transparent text-left text-orange-800 disabled:opacity-60"
-                    style={menuItemStyle}
+                    className="detect-update-button w-full flex items-center justify-center gap-2 rounded-xl border-0 outline-none font-bold disabled:opacity-60"
+                    style={{ minHeight: 48, background: '#f97316', color: '#111827' }}
                   >
-                    <RefreshCw size={18} className={`text-orange-600 ${update.busy ? 'animate-spin' : ''}`} />
-                    <span className="flex-1">
-                      <span className="block font-medium">{update.busy ? 'Bezig met vernieuwen…' : 'Nieuwe versie klaar'}</span>
-                      <span className="block text-orange-700" style={{ fontSize: '0.8em' }}>Tik om Detect te vernieuwen</span>
-                    </span>
+                    <RefreshCw size={18} className={update.busy ? 'animate-spin' : ''} />
+                    <span>{update.busy ? 'Bezig met bijwerken…' : 'Nieuwe versie · bijwerken'}</span>
                   </button>
                   {update.error && <p role="alert" className="px-1 pt-1 text-red-700" style={{ fontSize: '0.8em' }}>{update.error}</p>}
                 </div>

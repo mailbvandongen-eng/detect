@@ -3,17 +3,37 @@ import { useAuthStore } from '../store/authStore'
 import { useUIStore } from '../store/uiStore'
 import { useRouteRecordingStore } from '../store/routeRecordingStore'
 import { allowDetectUnloadForInternalReload } from '../utils/installExitGuard'
-import { refreshAppSafely } from '../utils/appMaintenance'
+import { refreshAppSafely, isNewerVersion } from '../utils/appMaintenance'
+import { version as loadedVersion } from '../../package.json'
 
 const scope = new URL(import.meta.env.BASE_URL, window.location.origin).href
 let registration: ServiceWorkerRegistration | undefined
 let registrationPromise: Promise<ServiceWorkerRegistration> | undefined
+// Nieuwere versie gezien in version.json, ook als de telefoon de update zelf nog niet heeft.
+let onlineNewer = false
+
+function reportUpdate() {
+  useAppUpdateStore.setState({ updateAvailable: onlineNewer || !!registration?.waiting })
+}
+
+async function checkOnlineVersion() {
+  if (document.visibilityState !== 'visible' || !navigator.onLine) return
+  try {
+    const url = new URL('version.json', scope)
+    url.searchParams.set('t', String(Date.now()))
+    const response = await fetch(url, { cache: 'no-store' })
+    if (!response.ok) return
+    const { version } = await response.json()
+    if (typeof version === 'string' && isNewerVersion(version, loadedVersion)) {
+      onlineNewer = true
+      reportUpdate()
+    }
+  } catch { /* offline of tijdelijk onbereikbaar: volgende keer opnieuw */ }
+}
 
 function observeRegistration(next: ServiceWorkerRegistration) {
   registration = next
-  const reportWaiting = () => {
-    useAppUpdateStore.setState({ updateAvailable: !!next.waiting })
-  }
+  const reportWaiting = () => reportUpdate()
   reportWaiting()
   next.addEventListener('updatefound', () => {
     next.installing?.addEventListener('statechange', reportWaiting)
@@ -21,7 +41,11 @@ function observeRegistration(next: ServiceWorkerRegistration) {
 }
 
 export function initializeAppUpdates() {
-  if (!('serviceWorker' in navigator) || registrationPromise) return
+  if (registrationPromise) return
+  void checkOnlineVersion()
+  document.addEventListener('visibilitychange', () => void checkOnlineVersion())
+  window.setInterval(() => void checkOnlineVersion(), 30 * 60 * 1000)
+  if (!('serviceWorker' in navigator)) return
   // Native registration avoids the plugin's implicit controller-change reload.
   registrationPromise = navigator.serviceWorker.getRegistration(scope).then(existing => {
     const script = existing?.active?.scriptURL || existing?.waiting?.scriptURL || existing?.installing?.scriptURL
@@ -103,8 +127,11 @@ async function applyUpdate(repair = false) {
   }
 }
 
-export async function renewApp(repair = false) {
+export async function renewApp(requestedRepair = false) {
   if (useAppUpdateStore.getState().busy) return
+  // Staat er online een nieuwere versie maar heeft de telefoon die nog niet klaarstaan,
+  // dan de appbestanden direct vers laden. Gegevens van de gebruiker blijven staan.
+  const repair = requestedRepair || (onlineNewer && !registration?.waiting)
   useAppUpdateStore.setState({ busy: true, error: null })
   try {
     await refreshAppSafely({

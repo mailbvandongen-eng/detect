@@ -42,6 +42,7 @@ setTimeout(async()=>{
 },300);
 `
 let swVersion=1
+let onlineVersion='0.0.1'
 const fixtureId=resolve('maintenance-fixture.jsx')
 const html='<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script type="module" src="/maintenance-fixture.jsx"></script></body></html>'
 const server=await createServer({configFile:false,optimizeDeps:{entries:[fixtureId],include:['react','react-dom/client','react/jsx-runtime','zustand','zustand/middleware','zustand/middleware/immer','immer','framer-motion','lucide-react','firebase/app','firebase/auth','firebase/firestore','firebase/storage','ol/proj','xlsx','ol','ol/geom','ol/layer/Vector','ol/source/Vector','ol/style','ol/proj/proj4','proj4','ol/format/KML','ol/format/GeoJSON','ol/format/GPX']},server:{host:'127.0.0.1',port:0},plugins:[{
@@ -50,6 +51,9 @@ const server=await createServer({configFile:false,optimizeDeps:{entries:[fixture
   if(req.url?.split('?')[0]==='/sw.js'){
    res.setHeader('Content-Type','text/javascript');res.setHeader('Cache-Control','no-store');
    res.end(`const version=${swVersion};self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')self.skipWaiting()});self.addEventListener('install',e=>e.waitUntil(caches.open('workbox-precache-v2-'+self.registration.scope).then(c=>c.put('/app-version',new Response(String(version))))));`);return;
+  }
+  if(req.url?.split('?')[0]==='/version.json'){
+   res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({version:onlineVersion}));return;
   }
   if(['/maintenance-test','/index.html'].includes(req.url?.split('?')[0])){
    res.setHeader('Content-Type','text/html');res.end(await server.transformIndexHtml('/maintenance-test',html));return;
@@ -93,41 +97,48 @@ try{
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()})
  await page.waitForFunction(()=>window.test.update.getState().updateAvailable)
  await page.evaluate(()=>window.test.ui.getState().openWindow('menu'))
- await page.getByRole('button',{name:/Nieuwe versie klaar/}).waitFor()
+ await page.getByRole('button',{name:'Nieuwe versie · bijwerken',exact:true}).waitFor()
  await page.evaluate(()=>window.test.ui.getState().closeWindow())
  console.log('PASS WebKit: waiting update is announced in the menu')
  const changedCount=await page.evaluate(()=>sessionStorage.getItem('change-count'))
  let navigations=0;page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++})
  await page.waitForTimeout(700)
  assert.equal(navigations,0,'Waiting update must not automatically reload')
- await page.evaluate(()=>window.test.ui.getState().openWindow('settings'))
- await page.getByRole('button',{name:'App vernieuwen',exact:true}).tap()
+ // Bolletje -> menu -> één knop: zoals Bob het doet.
+ await page.getByRole('button',{name:'Menu',exact:true}).tap()
+ await page.getByRole('button',{name:'Nieuwe versie · bijwerken',exact:true}).tap()
  await page.waitForURL(/detect-refresh=/)
  await page.waitForFunction(()=>window.test?.auth.getState().ready)
  assert.equal(navigations,1)
  assert.equal(await page.evaluate(()=>sessionStorage.getItem('change-count')),changedCount)
- console.log('PASS WebKit: real waiting serviceworker update is quiet and explicit renew reloads once')
+ assert.equal(await page.evaluate(()=>window.test.update.getState().updateAvailable),false,'Na bijwerken geen bolletje meer')
+ console.log('PASS WebKit: real waiting serviceworker update is quiet and the menu button reloads once')
+ // Nieuwere versie online die de telefoon nog niet klaar heeft staan (version.json).
+ onlineVersion='99.0.0'
+ await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'visible'});document.dispatchEvent(new Event('visibilitychange'))})
+ await page.waitForFunction(()=>window.test.update.getState().updateAvailable)
+ console.log('PASS WebKit: newer version.json online shows the orange dot without a waiting serviceworker')
  await page.evaluate(async()=>{
   const scope=new URL('/',location.origin).href;
   const app=await caches.open('workbox-precache-v2-'+scope);await app.put('/repair-sentinel',new Response('old-code'));
   const map=await caches.open('osm-tiles');await map.put('/offline-tile',new Response('keep-map'));
   const other=await caches.open('workbox-precache-v2-'+scope+'other/');await other.put('/other-sentinel',new Response('keep-other'));
   await new Promise((resolve,reject)=>{const r=indexedDB.open('offline-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>{const db=r.result;const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put('keep-photo','p');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=reject}});
-  window.test.ui.getState().openWindow('settings');window.test.routes.setState({state:'recording'});
+  window.test.ui.getState().openWindow('menu');window.test.routes.setState({state:'recording'});
  })
- await page.getByRole('button',{name:'App vernieuwen',exact:true}).tap()
+ await page.getByRole('button',{name:'Nieuwe versie · bijwerken',exact:true}).tap()
  await page.getByRole('alert').filter({hasText:'route'}).waitFor()
  assert.equal(navigations,1)
  await page.evaluate(()=>window.test.routes.setState({state:'idle'}))
  await context.setOffline(true)
- await page.getByRole('button',{name:'App vernieuwen',exact:true}).tap()
+ await page.getByRole('button',{name:'Nieuwe versie · bijwerken',exact:true}).tap()
  await page.getByRole('alert').filter({hasText:'internet'}).waitFor()
  assert.equal(navigations,1)
  await context.setOffline(false)
  assert.equal(await page.evaluate(async()=>await(await caches.match('/offline-tile')).text()),'keep-map','Map cache remains before repair')
- await page.getByText('App herstellen',{exact:true}).tap()
+ // Zelfde knop: zonder klaarstaande update laadt hij de appbestanden vers (herstel), gegevens blijven.
  const repairNavigation=page.waitForEvent('framenavigated',{predicate:frame=>frame===page.mainFrame()})
- await page.getByRole('button',{name:'Appbestanden opnieuw laden',exact:true}).tap()
+ await page.getByRole('button',{name:'Nieuwe versie · bijwerken',exact:true}).tap()
  await repairNavigation
  await page.waitForFunction(()=>window.test?.auth.getState().ready)
  // Wait for the second explicit navigation, not a potentially already matching URL.
@@ -148,5 +159,5 @@ try{
  })
  assert.deepEqual(retained,{notes:'Bewaren',photo:'photo-data',importId:'keep-import',theme:'purple',map:'keep-map',other:'keep-other',oldCode:false,dbPhoto:'keep-photo',user:'browser-owner'})
  assert.deepEqual(errors,[])
- console.log('PASS WebKit: offline/recording blocks reload; repair retains account, layers, imports, photos, theme, IndexedDB and map/other-app caches')
+ console.log('PASS WebKit: offline/recording blocks reload; one-button update without waiting worker retains account, layers, imports, photos, theme, IndexedDB and map/other-app caches')
 }finally{await browser?.close();await server.close()}

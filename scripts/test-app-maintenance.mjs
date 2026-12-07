@@ -71,3 +71,11 @@ window.localStorage.setItem=()=>{throw Error('blocked')}
 assert.equal(changes.setAutomaticChangesHidden(true),false)
 assert.equal(changes.shouldShowAutomaticChangeLog('future-3'),false)
 console.log('PASS automatic opt-out persists across releases/restarts, is reversible, and survives blocked storage in session')
+
+const versions = load('src/utils/appMaintenance.ts')
+assert.equal(versions.isNewerVersion('2.36.1', '2.36.0'), true)
+assert.equal(versions.isNewerVersion('2.40.0', '2.36.9'), true)
+assert.equal(versions.isNewerVersion('3.0.0', '2.99.99'), true)
+assert.equal(versions.isNewerVersion('2.36.0', '2.36.0'), false)
+assert.equal(versions.isNewerVersion('2.9.0', '2.36.0'), false, 'numeriek, niet als tekst')
+console.log('PASS version comparison for the orange update dot')

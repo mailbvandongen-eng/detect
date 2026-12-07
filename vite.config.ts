@@ -1,7 +1,7 @@
 import { defineConfig, type ResolvedConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { mkdirSync, writeFileSync } from 'fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { resolve } from 'path'
 
 const noJekyllPlugin = () => {
@@ -15,6 +15,9 @@ const noJekyllPlugin = () => {
     closeBundle() {
       mkdirSync(outputDir, { recursive: true })
       writeFileSync(resolve(outputDir, '.nojekyll'), '')
+      // Detect kijkt hiermee of er een nieuwere versie online staat (oranje bolletje).
+      const { version } = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8'))
+      writeFileSync(resolve(outputDir, 'version.json'), JSON.stringify({ version }))
     }
   }
 }
