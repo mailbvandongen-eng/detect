@@ -1,3 +1,4 @@
+import { layerDisplayName } from '../../config/layerDisplayNames'
 import { Children, isValidElement, useEffect, useId, useState, type ReactNode } from 'react'
 import { Layers, Check, Upload, Plus, ExternalLink, Globe, ChevronDown, ChevronRight, Settings2, Trash2, List, Search, X } from 'lucide-react'
 import { useLayerStore, useUIStore } from '../../store'
@@ -691,7 +692,7 @@ function buildCatalog(themeTree: ReactNode): CatalogEntry[] {
       if (!isValidElement(child)) return
       const props = child.props as { children?: ReactNode, title?: string, name?: string, displayName?: string }
       if (child.type === LayerItem && props.name) {
-        entries.push({ key: `overlay:${props.name}`, name: props.name, label: props.displayName || props.name, path: path.join(' › '), kind: 'overlay' })
+        entries.push({ key: `overlay:${props.name}`, name: props.name, label: props.displayName || layerDisplayName(props.name), path: path.join(' › '), kind: 'overlay' })
         return
       }
       if (child.type === LayerGroup && props.title) {

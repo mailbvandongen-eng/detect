@@ -82,7 +82,7 @@ function InfoTab() {
           <li>
             <strong>Esri Nederland / AHN</strong>
             <br />
-            <span className="text-xs">AHN4 Hoogtekaart Kleur, Hillshade Kleur en Multi-Hillshade (50 cm)</span>
+            <span className="text-xs">AHN Hoogtekaart Kleur, Hillshade Kleur en Multi-Hillshade (50 cm, steeds de nieuwste AHN: AHN6, AHN5 of AHN4)</span>
           </li>
           <li>
             <strong>LiDAR buiten Nederland</strong>
@@ -239,7 +239,7 @@ function FunctiesTab() {
         <ul className="text-gray-600 space-y-1 text-xs">
           <li><strong>Basis:</strong> Esri Lichtgrijs, OpenStreetMap, PDOK Luchtfoto</li>
           <li><strong>Historisch:</strong> TMK 1850, Bonnebladen 1900</li>
-          <li><strong>Hoogtekaarten:</strong> AHN4 Hillshade, Multi-Hillshade, Hoogtekaart Kleur, AHN 0.5m</li>
+          <li><strong>Hoogtekaarten:</strong> AHN Hillshade, Multi-Hillshade, Hoogtekaart Kleur (nieuwste AHN), AHN 0.5m</li>
           <li><strong>Archeologie:</strong> AMK Monumenten (per periode), Archeo Onderzoeken, IKAW, Essen</li>
           <li><strong>Romeins:</strong> Romeinse wegen, Romeinse Forten met historische info, Limesweg</li>
           <li><strong>Prehistorie:</strong> Hunebedden, Grafheuvels, Terpen, Paleokaarten (7 periodes)</li>

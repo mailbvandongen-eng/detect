@@ -1,11 +1,12 @@
-// Vliegdata van de AHN4-LiDAR per kaartblad (5 x 6,25 km).
+// Vliegdata van de AHN4- en AHN5-LiDAR per kaartblad (5 x 6,25 km).
+// AHN6 (noordoosten, voorjaar 2025) staat nog niet bij GeoTiles.
 // Bron: de lasinfo-samenvatting per AHN4-puntenwolk op TU Delft GeoTiles
 // (geotiles.citg.tudelft.nl, AHN: Stuurgroep AHN, publiek domein). Het
 // GPS-tijdbereik van de metingen geeft de eerste en laatste vliegdag.
 // Draaien: node scripts/build-ahn-flight-dates.mjs
 import { writeFileSync, readFileSync, existsSync } from 'node:fs'
 
-const OUT = 'public/data/ahn4-vliegdata.json'
+const OUT = 'public/data/ahn-vliegdata.json'
 const BASE = 'https://geotiles.citg.tudelft.nl'
 const SHEET_W = 5000
 const SHEET_H = 6250
@@ -33,25 +34,34 @@ export function parseLasinfo(text) {
   return { start, end, x0, y0 }
 }
 
-const plausible = date => date >= '2019-01-01' && date <= '2023-12-31'
+const PLAUSIBLE = { 4: ['2019-01-01', '2023-12-31'], 5: ['2022-06-01', '2026-12-31'] }
+const plausible = (version, date) => date >= PLAUSIBLE[version][0] && date <= PLAUSIBLE[version][1]
 
 async function main() {
   const index = await (await fetch(`${BASE}/index.tile.html`)).text()
   const sheets = [...new Set(index.match(/\/tiles\/html\/(\d{2}[A-Z]{2}\d)\.html/g).map(s => s.slice(12, 17)))]
   const result = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')).bladen : {}
   let done = 0
-  let missing = 0
+  const found = { 4: 0, 5: 0 }
   const queue = [...sheets]
+  const get = async url => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(60000) })
+    if (!response.ok) throw new Error(`HTTP ${response.status} ${url}`)
+    return response.text()
+  }
   const worker = async () => {
     while (queue.length) {
       const sheet = queue.shift()
       try {
-        const response = await fetch(`${BASE}/AHN4/C_${sheet}.txt`, { signal: AbortSignal.timeout(60000) })
-        if (response.status === 404) { missing++; continue }
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        const info = parseLasinfo(await response.text())
-        if (info && plausible(info.start) && plausible(info.end)) {
-          result[`${info.x0}_${info.y0}`] = [info.start, info.end, sheet]
+        const page = await get(`${BASE}/tiles/html/${sheet}.html`)
+        for (const version of [4, 5]) {
+          const link = page.match(new RegExp(`/AHN${version}/(?:\\d{4}_)?C_${sheet}\\.txt`))
+          if (!link) continue
+          const info = parseLasinfo(await get(`${BASE}${link[0]}`))
+          if (!info || !plausible(version, info.start) || !plausible(version, info.end)) continue
+          const key = `${info.x0}_${info.y0}`
+          result[key] = { ...(result[key] ?? {}), b: sheet, [version]: [info.start, info.end] }
+          found[version]++
         }
       } catch (error) {
         console.warn(`${sheet}: ${error.message}`)
@@ -62,12 +72,12 @@ async function main() {
   await Promise.all(Array.from({ length: 6 }, worker))
   const ordered = Object.fromEntries(Object.entries(result).sort())
   writeFileSync(OUT, JSON.stringify({
-    bron: 'AHN4 (Stuurgroep AHN, publiek domein); vliegdagen uit de puntenwolken via TU Delft GeoTiles',
+    bron: 'AHN4 en AHN5 (Stuurgroep AHN, publiek domein); vliegdagen uit de puntenwolken via TU Delft GeoTiles',
     opgehaald: new Date().toISOString().slice(0, 10),
     blad: { breedte: SHEET_W, hoogte: SHEET_H },
     bladen: ordered,
   }))
-  console.log(`${Object.keys(ordered).length} kaartbladen met vliegdata (${missing} zonder AHN4)`)
+  console.log(`${Object.keys(ordered).length} kaartbladen; AHN4: ${found[4]}, AHN5: ${found[5]}`)
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main()

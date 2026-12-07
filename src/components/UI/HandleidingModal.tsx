@@ -218,8 +218,8 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                   </p>
                   <ul className="text-xs text-gray-600 space-y-1 ml-4 list-disc">
                     <li><strong>Detectie</strong> - Luchtfoto NL met geomorfologie, monumenten en Romeinse wegen</li>
-                    <li><strong>LiDAR</strong> - Lichte kaart met AHN4 Multi-Hillshade (50 cm), monumenten en Romeinse wegen</li>
-                    <li><strong>Hoogtekaart</strong> - Lichte kaart met AHN4 Hoogtekaart Kleur, monumenten en Romeinse wegen</li>
+                    <li><strong>LiDAR</strong> - Lichte kaart met AHN Multi-Hillshade (50 cm, nieuwste AHN), monumenten en Romeinse wegen</li>
+                    <li><strong>Hoogtekaart</strong> - Lichte kaart met AHN Hoogtekaart Kleur, monumenten en Romeinse wegen</li>
                     <li><strong>Thuisonderzoek</strong> - Luchtfoto met hoogtekaart en LiDAR, monumenten en Romeinse wegen</li>
                     <li><strong>Geomorfologie</strong> - Geomorfologische kaart en AMK</li>
                     <li><strong>1850 / 1900</strong> - TMK of Bonnebladen over de luchtfoto, met AMK</li>

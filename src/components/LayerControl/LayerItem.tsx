@@ -1,3 +1,4 @@
+import { layerDisplayName } from '../../config/layerDisplayNames'
 import { useState } from 'react'
 import { Check, Loader2, AlertCircle, Tag, BookOpen, ExternalLink } from 'lucide-react'
 import { useLayerStore } from '../../store'
@@ -80,7 +81,7 @@ export function LayerItem({ name, type, hasOverlay, displayName, note }: Props) 
         >
           <span className={hasError ? 'text-red-500' : 'text-gray-600'}>
             <span className="flex items-center gap-1">
-              {displayName || name}
+              {displayName || layerDisplayName(name)}
               {hasError && <AlertCircle size={12} className="text-red-500" />}
             </span>
             {note && <small className="block text-gray-400">{note}</small>}

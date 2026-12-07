@@ -5,133 +5,93 @@ import TileWMS from 'ol/source/TileWMS'
 import XYZ from 'ol/source/XYZ'
 import TileArcGISRest from 'ol/source/TileArcGISRest'
 import ImageArcGISRest from 'ol/source/ImageArcGISRest'
+import { createVersionedAhnLayer } from './ahnVersions'
 
-// AHN4 Hoogtekaart Kleur - 50cm resolutie met dynamische kleuren
-// Toont hoogteverschillen in kleur (blauw=laag → groen → oranje/bruin=hoog)
-// Dynamische color ramp past zich aan aan lokale hoogteverschillen
+// AHN-lagen tonen altijd de nieuwste AHN die er ligt (AHN6 > AHN5 > AHN4),
+// zie ahnVersions.ts. De laagnamen (sleutels) blijven 'AHN4 …' zodat opgeslagen
+// presets en instellingen blijven werken; in beeld heten ze 'AHN …'.
+const AHN_ATTRIBUTION = '© Esri Nederland, AHN (Stuurgroep AHN)'
+
+// Kleur naar hoogte. Eén export-image voor het volledige kaartbeeld: de ArcGIS
+// kleur-rasterfunctie rekt anders per tegel af, waardoor zichtbare blokken ontstaan.
+function colorRampImage(url: string, version: string) {
+  return new ImageLayer({
+    properties: { title: `Kleur ${version}` },
+    source: new ImageArcGISRest({
+      url,
+      params: { renderingRule: JSON.stringify({ rasterFunction: 'AHN - Color Ramp D' }) },
+      ratio: 1.25,
+      crossOrigin: 'anonymous',
+      attributions: AHN_ATTRIBUTION
+    })
+  })
+}
+
+// AHN Hoogtekaart Kleur - 50cm, blauw=laag → groen → oranje/bruin=hoog
 export function createAHN4ColorElevationLayerOL() {
-  // Eén export-image voor het volledige kaartbeeld. De ArcGIS kleur-rasterfunctie
-  // rekt anders per tegel afzonderlijk, waardoor zichtbare blokken ontstaan.
-  return new ImageLayer({
-    properties: { title: 'AHN4 Hoogtekaart Kleur', type: 'arcgis' },
-    visible: false,
-    opacity: 1.0,
-    source: new ImageArcGISRest({
-      url: 'https://ahn.arcgisonline.nl/arcgis/rest/services/Hoogtebestand/AHN4_DTM_50cm/ImageServer',
-      params: {
-        renderingRule: JSON.stringify({
-          rasterFunction: 'AHN - Color Ramp D'
-        })
-      },
-      ratio: 1.25,
-      crossOrigin: 'anonymous',
-      attributions: '© Esri Nederland, AHN4 50cm'
-    })
-  })
+  return createVersionedAhnLayer(
+    { title: 'AHN4 Hoogtekaart Kleur', type: 'arcgis' },
+    (url, version) => colorRampImage(url, version),
+  )
 }
 
-// AHN4 Hillshade Kleur - Combineert kleur + hillshade in één GroupLayer
-// Bron: Esri Nederland Hoogteviewer (apps.arcgisonline.nl/hoogteviewer)
-// Geeft 3D-effect door hillshade over de kleurlaag te leggen met multiply blend
+// AHN Hillshade Kleur - kleur + hillshade (multiply) zoals de Esri Hoogteviewer
 export function createAHN4ShadedReliefLayerOL() {
-  // Onderlaag: Kleur gebaseerd op hoogte. Eén export-image voor het hele
-  // kaartbeeld: de dynamische kleurschaal rekt anders per tegel afzonderlijk
-  // uit, waardoor zichtbare blokken ontstaan (zelfde oplossing als Hoogtekaart Kleur).
-  const colorLayer = new ImageLayer({
-    properties: { title: 'Color Base' },
-    opacity: 1.0,
-    source: new ImageArcGISRest({
-      url: 'https://ahn.arcgisonline.nl/arcgis/rest/services/Hoogtebestand/AHN4_DTM_50cm/ImageServer',
-      params: {
-        renderingRule: JSON.stringify({
-          rasterFunction: 'AHN - Color Ramp D'
+  return createVersionedAhnLayer(
+    { title: 'AHN4 Hillshade Kleur', type: 'group' },
+    (url, version) => {
+      const hillshadeLayer = new TileLayer({
+        properties: { title: `Hillshade Overlay ${version}` },
+        opacity: 0.7,
+        source: new TileArcGISRest({
+          url,
+          params: { renderingRule: JSON.stringify({ rasterFunction: 'AHN - Hillshade' }) },
+          crossOrigin: 'anonymous'
         })
-      },
-      ratio: 1.25,
-      crossOrigin: 'anonymous',
-      attributions: '© Esri Nederland, AHN4 50cm'
-    })
-  })
-
-  // Bovenlaag: Hillshade met multiply blend
-  const hillshadeLayer = new TileLayer({
-    properties: { title: 'Hillshade Overlay' },
-    opacity: 0.7,
-    source: new TileArcGISRest({
-      url: 'https://ahn.arcgisonline.nl/arcgis/rest/services/Hoogtebestand/AHN4_DTM_50cm/ImageServer',
-      params: {
-        renderingRule: JSON.stringify({
-          rasterFunction: 'AHN - Hillshade'
-        })
-      },
-      crossOrigin: 'anonymous'
-    })
-  })
-
-  // Canvas blend mode voor multiply effect (3D schaduwwerking)
-  hillshadeLayer.on('prerender', (evt) => {
-    if (evt.context) {
-      const ctx = evt.context as CanvasRenderingContext2D
-      ctx.globalCompositeOperation = 'multiply'
-    }
-  })
-  hillshadeLayer.on('postrender', (evt) => {
-    if (evt.context) {
-      const ctx = evt.context as CanvasRenderingContext2D
-      ctx.globalCompositeOperation = 'source-over'
-    }
-  })
-
-  // Groepeer beide lagen
-  const group = new LayerGroup({
-    properties: { title: 'AHN4 Hillshade Kleur', type: 'group' },
-    visible: false,
-    layers: [colorLayer, hillshadeLayer]
-  })
-
-  return group
+      })
+      // Canvas blend mode voor multiply effect (3D schaduwwerking)
+      hillshadeLayer.on('prerender', (evt) => {
+        if (evt.context) (evt.context as CanvasRenderingContext2D).globalCompositeOperation = 'multiply'
+      })
+      hillshadeLayer.on('postrender', (evt) => {
+        if (evt.context) (evt.context as CanvasRenderingContext2D).globalCompositeOperation = 'source-over'
+      })
+      return new LayerGroup({ layers: [colorRampImage(url, version), hillshadeLayer] })
+    },
+  )
 }
 
-// AHN4 Hillshade Netherlands - Esri Nederland ImageServer
-// Uses dynamic hillshade rendering from AHN4 DTM at 50cm resolution
+// AHN Hillshade - dynamische hillshade, 50 cm
 export function createAHN4HillshadeLayerOL() {
-  const layer = new TileLayer({
-    properties: { title: 'AHN4 Hillshade NL', type: 'arcgis' },
-    visible: false,
-    opacity: 0.7,
-    source: new TileArcGISRest({
-      url: 'https://ahn.arcgisonline.nl/arcgis/rest/services/Hoogtebestand/AHN4_DTM_50cm/ImageServer',
-      params: {
-        renderingRule: JSON.stringify({
-          rasterFunction: 'AHN - Hillshade'
-        })
-      },
-      crossOrigin: 'anonymous',
-      attributions: '© Esri Nederland, AHN'
-    })
-  })
-
-  return layer
+  return createVersionedAhnLayer(
+    { title: 'AHN4 Hillshade NL', type: 'arcgis' },
+    url => new TileLayer({
+      source: new TileArcGISRest({
+        url,
+        params: { renderingRule: JSON.stringify({ rasterFunction: 'AHN - Hillshade' }) },
+        crossOrigin: 'anonymous',
+        attributions: AHN_ATTRIBUTION
+      })
+    }),
+    { opacity: 0.7 },
+  )
 }
 
-// AHN4 Multidirectional Hillshade - Better for subtle relief
+// AHN Multi-Hillshade - multidirectioneel, beter voor subtiel reliëf
 export function createAHN4MultiHillshadeLayerOL() {
-  return new ImageLayer({
-    properties: { title: 'AHN4 Multi-Hillshade NL', type: 'arcgis' },
-    visible: false,
-    opacity: 0.7,
-    source: new ImageArcGISRest({
-      url: 'https://ahn.arcgisonline.nl/arcgis/rest/services/Hoogtebestand/AHN4_DTM_50cm/ImageServer',
-      params: {
-        renderingRule: JSON.stringify({
-          rasterFunction: 'AHN - Hillshade (Multidirectionaal)'
-        })
-      },
-      ratio: 1.25,
-      crossOrigin: 'anonymous',
-      attributions: '© Esri Nederland, AHN'
-    })
-  })
+  return createVersionedAhnLayer(
+    { title: 'AHN4 Multi-Hillshade NL', type: 'arcgis' },
+    url => new ImageLayer({
+      source: new ImageArcGISRest({
+        url,
+        params: { renderingRule: JSON.stringify({ rasterFunction: 'AHN - Hillshade (Multidirectionaal)' }) },
+        ratio: 1.25,
+        crossOrigin: 'anonymous',
+        attributions: AHN_ATTRIBUTION
+      })
+    }),
+    { opacity: 0.7 },
+  )
 }
 
 // AHN4 Slope visualization - Shows steepness

@@ -1,0 +1,52 @@
+name: Ververs AHN-dekking en vliegdata
+
+# Elke maand: waar ligt AHN5/AHN6 (er komt in 2026–2027 AHN6 bij) en wanneer
+# is elk kaartblad gevlogen. Detect toont daarmee altijd de nieuwste AHN.
+on:
+  schedule:
+    - cron: '41 3 5 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: detect-ahn-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Dekking AHN5/AHN6
+        run: node scripts/build-ahn-coverage.mjs
+      - name: Vliegdata AHN4/AHN5
+        run: node scripts/build-ahn-flight-dates.mjs
+      - name: Controleer
+        run: node scripts/test-lidar-flight-dates.mjs
+      - name: Leg wijzigingen vast
+        id: commit
+        run: |
+          git add public/data/ahn-dekking.json public/data/ahn-vliegdata.json
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: AHN-dekking en vliegdata ververst"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Publiceer opnieuw
+        if: steps.commit.outputs.changed == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'build-publish.yml', ref: 'main'
+            })

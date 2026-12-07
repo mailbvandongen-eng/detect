@@ -1,3 +1,4 @@
+import { layerDisplayName } from '../../config/layerDisplayNames'
 import { useEffect } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { useCustomLayerStore } from '../../store/customLayerStore'
@@ -57,7 +58,7 @@ export function OpacitySliders() {
           {activeSliders.map(layer => (
             <div key={layer.id} className="detect-opacity-row">
               <label className="detect-opacity-label" htmlFor={`opacity-${layer.id}`}>
-                <span>{layer.name}</span>
+                <span>{layerDisplayName(layer.name)}</span>
                 <output>{Math.round(layer.opacity * 100)}%</output>
               </label>
               <input
