@@ -2,7 +2,7 @@
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#3b82f6" />
@@ -21,6 +21,12 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Altijd via https: zonder https werken offline-opslag en updates niet.
+      if (location.protocol === 'http:' && !/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname)) {
+        location.replace('https://' + location.host + location.pathname + location.search + location.hash)
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -12,6 +12,8 @@ export const CONTROL_STEP = 48 // 44 px knop + 4 px tussenruimte
 export const CONTROL_EDGE = 8
 
 const SAFE_TOP = 'max(0.5rem, env(safe-area-inset-top, 0.5rem))'
+// Onderaan boven de thuisbalk van de iPhone blijven (beginscherm-app).
+export const SAFE_BOTTOM = `max(${CONTROL_EDGE}px, env(safe-area-inset-bottom, 0px))`
 
 export type ControlDockId = 'topRight' | 'topRow' | 'left' | 'bottomLeft' | 'bottomRight' | 'bottomRow'
 
@@ -63,10 +65,10 @@ export function getControlPosition(id: ControlId, visible: ReadonlySet<string>):
     case 'left':
       return { top: `calc(${SAFE_TOP} + ${82 + offset}px)`, left: px(CONTROL_EDGE) }
     case 'bottomLeft':
-      return { bottom: px(CONTROL_EDGE + offset), left: px(CONTROL_EDGE) }
+      return { bottom: `calc(${SAFE_BOTTOM} + ${offset}px)`, left: px(CONTROL_EDGE) }
     case 'bottomRight':
-      return { bottom: px(CONTROL_EDGE + offset), right: px(CONTROL_EDGE) }
+      return { bottom: `calc(${SAFE_BOTTOM} + ${offset}px)`, right: px(CONTROL_EDGE) }
     case 'bottomRow':
-      return { bottom: px(CONTROL_EDGE), right: px(CONTROL_EDGE + CONTROL_STEP + offset) }
+      return { bottom: SAFE_BOTTOM, right: px(CONTROL_EDGE + CONTROL_STEP + offset) }
   }
 }

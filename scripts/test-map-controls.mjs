@@ -69,12 +69,17 @@ for (const ids of Object.values(layout.CONTROL_LAYOUT)) for (const id of ids) {
 }
 const shown = new Set(['menu', 'layers', 'measure', 'print', 'reset', 'presets', 'gps', 'timeTravel', 'route'])
 assert.equal(layout.getControlPosition('print', shown).top, layout.getControlPosition('draw', new Set(['measure'])).top, 'Verborgen tekenknop laat geen gat: export schuift op')
-assert.equal(layout.getControlPosition('timeTravel', shown).bottom, '56px', 'Jaarkeuze sluit direct aan op GPS als transparantie ontbreekt')
+assert.equal(layout.getControlPosition('timeTravel', shown).bottom, 'calc(max(8px, env(safe-area-inset-bottom, 0px)) + 48px)', 'Jaarkeuze sluit direct aan op GPS als transparantie ontbreekt')
 assert.equal(layout.getControlPosition('route', shown).right, '56px', 'Route schuift naar de vrije plek naast GPS')
 shown.add('vondst')
 assert.equal(layout.getControlPosition('route', shown).right, '104px', 'Een extra knop schuift de rest door')
 assert.equal(layout.getControlPosition('gps', shown).right, '8px')
-assert.equal(layout.getControlPosition('gps', shown).bottom, '8px', 'GPS staat in de hoek nu de zoomknoppen weg zijn')
+assert.equal(layout.getControlPosition('gps', shown).bottom, 'calc(max(8px, env(safe-area-inset-bottom, 0px)) + 0px)', 'GPS staat in de hoek nu de zoomknoppen weg zijn')
+// Regressie 7-12-2026: in de iPhone-beginscherm-app vielen de onderste knoppen half buiten beeld.
+for (const id of ['gps', 'reset', 'presets', 'vondst']) {
+  assert.ok(String(layout.getControlPosition(id, shown).bottom).includes('safe-area-inset-bottom'), `${id} houdt rekening met de thuisbalk`)
+}
+assert.ok(readFileSync('index.html', 'utf8').includes('viewport-fit=cover'), 'viewport-fit=cover nodig voor de veilige zones op iOS')
 const compassShown = new Set(['menu', 'layers', 'compass'])
 assert.equal(layout.getControlPosition('layers', compassShown).top, layout.getControlPosition('layers', new Set(['menu'])).top, 'Kompas verschuift de lagenknop niet')
 

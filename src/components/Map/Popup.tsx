@@ -2265,6 +2265,7 @@ export function Popup() {
             className="fixed bottom-0 left-0 right-0 z-[1501] bg-white rounded-t-2xl shadow-2xl overflow-hidden flex flex-col"
             style={{
               fontSize: `${14 * textScale / 100}px`,
+              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
               // In half mode: auto height up to 35vh. In full mode: fixed 90vh
               height: popupHeight === 'full' ? '90vh' : 'auto',
               maxHeight: popupHeight === 'full' ? '90vh' : '35vh'

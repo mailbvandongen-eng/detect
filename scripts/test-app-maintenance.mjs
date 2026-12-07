@@ -79,3 +79,18 @@ assert.equal(versions.isNewerVersion('3.0.0', '2.99.99'), true)
 assert.equal(versions.isNewerVersion('2.36.0', '2.36.0'), false)
 assert.equal(versions.isNewerVersion('2.9.0', '2.36.0'), false, 'numeriek, niet als tekst')
 console.log('PASS version comparison for the orange update dot')
+
+// Regressie 7-12-2026: via http (Chrome op iPhone) bestond crypto.randomUUID niet en bleef Detect wit.
+{
+  const original = globalThis.crypto.randomUUID
+  Object.defineProperty(globalThis.crypto, 'randomUUID', { configurable: true, value: undefined })
+  const code = (await import('typescript')).default.transpileModule((await import('node:fs')).readFileSync('src/polyfills.ts', 'utf8'), { compilerOptions: { module: 99, target: 99 } }).outputText
+  await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
+  const id = globalThis.crypto.randomUUID()
+  assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+  assert.notEqual(globalThis.crypto.randomUUID(), id)
+  Object.defineProperty(globalThis.crypto, 'randomUUID', { configurable: true, value: original })
+  const html = (await import('node:fs')).readFileSync('index.html', 'utf8')
+  assert.ok(html.indexOf("location.protocol === 'http:'") < html.indexOf('src="/src/main.tsx"'), 'https-doorverwijzing staat voor de app')
+  console.log('PASS http: randomUUID fallback and https redirect')
+}

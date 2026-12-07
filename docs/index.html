@@ -2,7 +2,7 @@
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#3b82f6" />
@@ -18,10 +18,16 @@
     <link rel="apple-touch-icon" href="./icon-192-23342.png" />
 
     <title>Detect</title>
-    <script type="module" crossorigin src="./assets/index-DRiM-d35.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-79Amd7Kl.css">
+    <script type="module" crossorigin src="./assets/index-C_2F3JEw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DzI2mpu-.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="root"></div>
+    <script>
+      // Altijd via https: zonder https werken offline-opslag en updates niet.
+      if (location.protocol === 'http:' && !/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname)) {
+        location.replace('https://' + location.host + location.pathname + location.search + location.hash)
+      }
+    </script>
   </body>
 </html>
