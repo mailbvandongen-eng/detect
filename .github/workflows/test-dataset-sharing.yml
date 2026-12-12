@@ -1,0 +1,30 @@
+name: Test vondstenlagen delen
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-dataset-sharing.yml', 'scripts/test-dataset-sharing-emulator.mjs', 'src/services/sharedDatasets.ts', 'src/datasets/detectDataset.ts', 'firestore.rules']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-dataset-sharing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Installeer testgereedschap
+        run: npm install --prefix "$RUNNER_TEMP/buddy-test" --no-audit --no-fund typescript@5.9.3 firebase@12.7.0 @firebase/rules-unit-testing@5.0.2 firebase-tools@14.12.0
+      - name: Delen tegen de Firebase-emulator met de echte regels
+        env:
+          BUDDY_TEST_MODULE_ROOT: ${{ runner.temp }}/buddy-test
+        run: |
+          printf '%s\n' '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8080},"ui":{"enabled":false}}}' > "$RUNNER_TEMP/ds-config.json"
+          cp firestore.rules "$RUNNER_TEMP/firestore.rules"
+          "$RUNNER_TEMP/buddy-test/node_modules/.bin/firebase" emulators:exec --only firestore --project demo-detect-datasets --config "$RUNNER_TEMP/ds-config.json" "node scripts/test-dataset-sharing-emulator.mjs"

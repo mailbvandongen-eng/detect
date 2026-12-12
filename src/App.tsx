@@ -30,6 +30,7 @@ import { MonumentSearch } from './components/UI/MonumentSearch'
 import { MonumentFilter } from './components/UI/MonumentFilter'
 import { DatasetMarkers } from './components/Datasets/DatasetMarkers'
 import { DatasetFilter } from './components/Datasets/DatasetFilter'
+import { useSharedDatasets } from './hooks/useSharedDatasets'
 import { WelcomeModal } from './components/UI/WelcomeModal'
 import { ChangeLogModal } from './components/UI/ChangeLogModal'
 import { HandleidingModal } from './components/UI/HandleidingModal'
@@ -54,6 +55,7 @@ function App() {
   useHeading()
   useBuddyLayers()
   useBuddyWrites()
+  useSharedDatasets()
 
   const customLayers = useCustomLayerStore(state => state.layers)
   useEffect(() => {

@@ -1,7 +1,7 @@
 {
   "name": "detect",
   "private": true,
-  "version": "2.39.0",
+  "version": "2.40.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -31,7 +31,8 @@
     "test:thedirac-research": "node scripts/test-thedirac-research.mjs",
     "test:map-popup-browser": "node scripts/test-map-popup-browser.mjs",
     "test:raap35-cleanup": "node scripts/test-raap35-cleanup.mjs",
-    "test:datasets": "node scripts/test-datasets.mjs"
+    "test:datasets": "node scripts/test-datasets.mjs",
+    "test:dataset-sharing": "node scripts/test-dataset-sharing-emulator.mjs"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.22",

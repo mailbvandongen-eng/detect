@@ -25,6 +25,21 @@ export interface DatasetMeta {
   vondsten: number
   bestandsnaam: string
   toegevoegd: string
+  /** Delen: id in Firestore (sharedDatasets), rol en, voor de eigenaar, de adressen. */
+  shareId?: string
+  shareRol?: 'eigenaar' | 'ontvanger'
+  shareEigenaar?: string
+  shareLeden?: string[]
+  shareSha?: string
+}
+
+export interface AddDatasetOptions {
+  naam?: string
+  shareId?: string
+  shareRol?: 'eigenaar' | 'ontvanger'
+  shareEigenaar?: string
+  shareSha?: string
+  kleur?: string
 }
 
 export interface LoadedDataset {
@@ -48,7 +63,8 @@ interface DatasetState {
   /** Telt op bij elke wijziging in geladen gegevens of filterresultaat (voor kaart en vensters). */
   versie: number
   fout: string | null
-  addDataset: (data: DetectDatasetFile, bestandsnaam: string, naam?: string) => Promise<string>
+  addDataset: (data: DetectDatasetFile, bestandsnaam: string, naamOfOpties?: string | AddDatasetOptions) => Promise<string>
+  updateShare: (id: string, share: Pick<DatasetMeta, 'shareId' | 'shareRol' | 'shareLeden' | 'shareSha' | 'shareEigenaar'>) => void
   removeDataset: (id: string) => Promise<void>
   toggleVisibility: (id: string) => void
   setFilter: (id: string, filter: Partial<DatasetFilter>) => void
@@ -71,9 +87,13 @@ export const useDatasetStore = create<DatasetState>()(
       versie: 0,
       fout: null,
 
-      addDataset: async (data, bestandsnaam, naam) => {
-        // Zelfde bestand opnieuw importeren vervangt de oude versie.
-        const bestaand = get().datasets.find(d => d.bestandsnaam === bestandsnaam || d.naam === (naam || data.naam))
+      addDataset: async (data, bestandsnaam, naamOfOpties) => {
+        const opties: AddDatasetOptions = typeof naamOfOpties === 'string' ? { naam: naamOfOpties } : (naamOfOpties || {})
+        const naam = opties.naam
+        // Zelfde bestand opnieuw importeren vervangt de oude versie; een gedeelde laag herken je aan zijn id.
+        const bestaand = opties.shareId
+          ? get().datasets.find(d => d.shareId === opties.shareId)
+          : get().datasets.find(d => d.shareRol !== 'ontvanger' && (d.bestandsnaam === bestandsnaam || d.naam === (naam || data.naam)))
         const id = bestaand?.id || (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `ds-${Date.now()}`)
         await saveDatasetData(dbKey(id), data)
         const index = buildIndex(data)
@@ -81,9 +101,11 @@ export const useDatasetStore = create<DatasetState>()(
         loaded.set(id, { data, index, result: applyFilter(data, index, filter) })
         const meta: DatasetMeta = {
           id, naam: (naam || data.naam).trim(), bron: data.bron, bronUrl: data.bronUrl, licentie: data.licentie,
-          kleur: bestaand?.kleur || KLEUREN[get().datasets.length % KLEUREN.length],
-          zichtbaar: true, filter, plekken: data.plekken.lon.length, vondsten: data.vondsten.p.length,
+          kleur: opties.kleur || bestaand?.kleur || KLEUREN[get().datasets.length % KLEUREN.length],
+          zichtbaar: bestaand ? bestaand.zichtbaar : true, filter, plekken: data.plekken.lon.length, vondsten: data.vondsten.p.length,
           bestandsnaam, toegevoegd: new Date().toISOString(),
+          ...(bestaand?.shareId ? { shareId: bestaand.shareId, shareRol: bestaand.shareRol, shareLeden: bestaand.shareLeden, shareEigenaar: bestaand.shareEigenaar, shareSha: bestaand.shareSha } : {}),
+          ...(opties.shareId ? { shareId: opties.shareId, shareRol: opties.shareRol, shareEigenaar: opties.shareEigenaar, shareSha: opties.shareSha } : {}),
         }
         set(state => ({
           datasets: bestaand ? state.datasets.map(d => d.id === id ? meta : d) : [...state.datasets, meta],
@@ -96,6 +118,10 @@ export const useDatasetStore = create<DatasetState>()(
         loaded.delete(id)
         set(state => ({ datasets: state.datasets.filter(d => d.id !== id), versie: state.versie + 1 }))
         try { await deleteDatasetData(dbKey(id)) } catch { /* al weg */ }
+      },
+
+      updateShare: (id, share) => {
+        set(state => ({ datasets: state.datasets.map(d => d.id === id ? { ...d, ...share } : d) }))
       },
 
       toggleVisibility: (id) => {

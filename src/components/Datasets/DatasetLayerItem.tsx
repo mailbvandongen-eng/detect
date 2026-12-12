@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Check, Gem, Settings2, Trash2 } from 'lucide-react'
+import { Check, Gem, Settings2, Share2, Trash2 } from 'lucide-react'
+import { DatasetSharePanel } from './DatasetSharePanel'
+import { deleteSharedDataset } from '../../services/sharedDatasets'
 import { useUIStore } from '../../store/uiStore'
 import { datasetHasActiveFilter, useDatasetStore, type DatasetMeta } from '../../store/datasetStore'
 
@@ -10,8 +12,13 @@ export function DatasetLayerItem({ meta }: { meta: DatasetMeta }) {
   const [expanded, setExpanded] = useState(false)
   const filtered = datasetHasActiveFilter(meta)
 
-  const handleDelete = () => {
-    if (!window.confirm(`Laag “${meta.naam}” met ${meta.vondsten.toLocaleString('nl-NL')} vondsten van dit toestel verwijderen?`)) return
+  const gedeeld = !!meta.shareId && (meta.shareRol === 'ontvanger' || (meta.shareLeden || []).length > 0)
+  const handleDelete = async () => {
+    const ook = meta.shareRol === 'eigenaar' && meta.shareId && (meta.shareLeden || []).length > 0
+    if (!window.confirm(`Laag “${meta.naam}” met ${meta.vondsten.toLocaleString('nl-NL')} vondsten van dit toestel verwijderen?${ook ? ' Hij verdwijnt dan ook bij de mensen met wie je hem deelt.' : ''}`)) return
+    if (meta.shareRol === 'eigenaar' && meta.shareId) {
+      try { await deleteSharedDataset(meta.shareId) } catch { /* geen verbinding: alleen lokaal weg */ }
+    }
     void removeDataset(meta.id)
     setExpanded(false)
   }
@@ -40,6 +47,7 @@ export function DatasetLayerItem({ meta }: { meta: DatasetMeta }) {
         >
           {meta.naam}
         </button>
+        {gedeeld && <Share2 size={13} className="flex-shrink-0 text-gray-400" aria-label={meta.shareRol === 'ontvanger' ? 'Gedeeld met jou' : 'Gedeeld'} />}
         <span className="flex-shrink-0 text-[10px] text-gray-400">{meta.vondsten.toLocaleString('nl-NL')}</span>
         <button
           type="button"
@@ -61,12 +69,15 @@ export function DatasetLayerItem({ meta }: { meta: DatasetMeta }) {
       {expanded && (
         <div className="mx-1 mb-2 mt-1 space-y-2 rounded-lg border border-gray-200 bg-white p-2 shadow-sm">
           <p className="text-[11px] text-gray-600">
-            {meta.vondsten.toLocaleString('nl-NL')} vondsten op {meta.plekken.toLocaleString('nl-NL')} plekken. Staat alleen op dit toestel.
+            {meta.vondsten.toLocaleString('nl-NL')} vondsten op {meta.plekken.toLocaleString('nl-NL')} plekken.{meta.shareRol === 'ontvanger' ? '' : ' Staat op dit toestel.'}
             {meta.bron ? ` Bron: ${meta.bron}.` : ''}
           </p>
-          <button onClick={handleDelete} className="detect-danger-button flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium">
-            <Trash2 size={15} /> Laag verwijderen
-          </button>
+          <DatasetSharePanel meta={meta} />
+          {meta.shareRol !== 'ontvanger' && (
+            <button onClick={() => void handleDelete()} className="detect-danger-button flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium">
+              <Trash2 size={15} /> Laag verwijderen
+            </button>
+          )}
         </div>
       )}
     </div>

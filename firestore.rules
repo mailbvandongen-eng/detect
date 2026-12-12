@@ -116,5 +116,52 @@ service cloud.firestore {
       allow create, update, delete: if buddyPointEditor();
     }
 
+    // Grote vondstenlagen (detectDataset) delen: alleen leden lezen, alleen de eigenaar schrijft.
+    match /sharedDatasets/{shareId} {
+      function datasetMember() {
+        return signedIn()
+          && request.auth.token.email != null
+          && resource.data.memberEmails.hasAny([request.auth.token.email]);
+      }
+
+      function datasetOwner() {
+        return signedIn() && resource.data.ownerUid == request.auth.uid;
+      }
+
+      function validMembers(data) {
+        return data.memberEmails is list
+          && data.memberEmails.size() <= 50
+          && data.memberEmails.hasAny([data.ownerEmail]);
+      }
+
+      allow create: if signedIn()
+        && request.auth.token.email != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && validMembers(request.resource.data);
+
+      allow read: if datasetMember();
+
+      allow update: if datasetOwner()
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.ownerEmail == resource.data.ownerEmail
+        && validMembers(request.resource.data);
+
+      allow delete: if datasetOwner();
+    }
+
+    match /sharedDatasets/{shareId}/chunks/{chunkId} {
+      function datasetParent() {
+        return get(/databases/$(database)/documents/sharedDatasets/$(shareId)).data;
+      }
+
+      allow read: if signedIn()
+        && request.auth.token.email != null
+        && datasetParent().memberEmails.hasAny([request.auth.token.email]);
+
+      allow create, update, delete: if signedIn()
+        && datasetParent().ownerUid == request.auth.uid;
+    }
+
   }
 }
