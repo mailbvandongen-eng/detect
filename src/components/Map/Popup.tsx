@@ -2,7 +2,6 @@ import { useLayerStore } from '../../store/layerStore'
 import { lidarFlightLine } from '../../utils/lidarFlightDates'
 import { formatMunicipalExpectationPopup } from '../../utils/municipalExpectation'
 import { sanitizePopupHtml } from '../../utils/safePopupHtml'
-import { raap35PopupHtml } from '../../utils/raap35Seed'
 import { BuddyWriteStatus } from '../CustomPoints/BuddyWriteStatus'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, PanInfo } from 'framer-motion'
@@ -589,10 +588,7 @@ export function Popup() {
           // The popup header identifies the layer; the point name belongs in the body.
           let pointHtml = `<strong>${escapePopupHtml(layerName)}</strong><br/>`
 
-          const bundledHtml = raap35PopupHtml(point, layerColor)
-          if (bundledHtml) {
-            pointHtml += bundledHtml
-          } else if (point.popupContent) {
+          if (point.popupContent) {
             pointHtml += point.popupContent
           } else {
             pointHtml += `<strong style="color:${escapePopupHtml(layerColor)}">${escapePopupHtml(point.name)}</strong>`
@@ -612,16 +608,16 @@ export function Popup() {
             pointHtml += `<br/><a href="tel:${escapePopupHtml(phoneHref)}" class="text-sm text-blue-600 hover:underline">${escapePopupHtml(point.phone)}</a>`
           }
           // Notes (always show if available and no popup content)
-          if (point.notes && !point.popupContent && !bundledHtml) {
+          if (point.notes && !point.popupContent) {
             pointHtml += `<br/><span class="text-sm text-gray-600 mt-1">${escapePopupHtml(point.notes)}</span>`
           }
-          if (point.url && !bundledHtml) {
+          if (point.url) {
             const safeHref = getSafeExternalHref(point.url)
             if (safeHref) {
               pointHtml += `<br/><a href="${escapePopupHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline text-sm">Meer info</a>`
             }
           }
-          if (!bundledHtml) pointHtml += `<br/><span class="text-xs text-gray-400">${new Date(point.createdAt).toLocaleDateString('nl-NL')}</span>`
+          pointHtml += `<br/><span class="text-xs text-gray-400">${new Date(point.createdAt).toLocaleDateString('nl-NL')}</span>`
           collectedContents.push(pointHtml)
           collectedFeatureData.push({
             isOwnLayer: true,

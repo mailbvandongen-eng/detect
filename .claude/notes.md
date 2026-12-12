@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.38.0
+## Huidige versie: 2.38.1
 
 ---
 
@@ -141,4 +141,4 @@ npm run build && git add -A && git commit -m "vX.X.X: beschrijving" && git push
 - Repo: `mailbvandongen-eng/detect`
 - Branch: `main`
 - Productie: `https://detectapp.nl/` (GitHub Pages)
-- RAAP-rapport 35 (v2.38.0, 12 dec 2026, Bob: 'in de vondstenlaag'): de 76 catalogusvindplaatsen (Land van Maas en Waal, 1991; DANS doi:10.17026/dans-znk-6bzz) worden eenmalig per toestel als punten in Bobs puntenlaag 'Vondsten en locaties' gezet (categorie 'RAAP 35', sourceId raap35:cat-N); punten blijven klein (cloudbestand), de volledige tekst komt uit src/data/raap35MaasEnWaal.json via raap35PopupHtml in Popup.tsx. Code: src/utils/raap35Seed.ts (dubbele worden opgeruimd; verwijderde komen niet terug; alleen-lezen gedeelde laag blijft ongemoeid). Data opnieuw maken: OCR (Tesseract nld, --psm 4, 300 dpi, OMP_THREAD_LIMIT=1; PDF-blz. 91–92 180° draaien) van PDF-blz. 77–164 → `node scripts/build-raap35.mjs <ocr-map>`; handmatig nagekeken correcties staan in het script. Test: scripts/test-raap35.mjs. De losse boringen zelf staan alleen als rondjes op de boorpuntenkaartjes, zonder eigen gegevens.
+- RAAP-rapport 35: 2.38.0 zette de 76 vindplaatsen automatisch in 'Vondsten en locaties'; Bob (12-12): 'niet standaard in Detect, maar als persoonlijke laag die ik kan delen'. 2.38.1 haalt die punten weg (src/utils/retiredRaap35Cleanup.ts, sourceId raap35:cat-N; test scripts/test-raap35-cleanup.mjs). De laag is nu een los GeoJSON-bestand in /root/server/data/raap35-maas-en-waal/ (make-geojson.mjs, build-raap35.mjs); Bob importeert via Kaartlagen → Importeren. Lange teksten zijn in delen van ≤480 tekens gesplitst, omdat de import-popup op 500 tekens afkapt. Geen RAAP-data in de app zelf zetten.
