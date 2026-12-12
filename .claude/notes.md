@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.33.119
+## Huidige versie: 2.38.0
 
 ---
 
@@ -141,3 +141,4 @@ npm run build && git add -A && git commit -m "vX.X.X: beschrijving" && git push
 - Repo: `mailbvandongen-eng/detect`
 - Branch: `main`
 - Productie: `https://detectapp.nl/` (GitHub Pages)
+- RAAP-rapport 35 (v2.38.0, 12 dec 2026, Bob: 'in de vondstenlaag'): de 76 catalogusvindplaatsen (Land van Maas en Waal, 1991; DANS doi:10.17026/dans-znk-6bzz) worden eenmalig per toestel als punten in Bobs puntenlaag 'Vondsten en locaties' gezet (categorie 'RAAP 35', sourceId raap35:cat-N); punten blijven klein (cloudbestand), de volledige tekst komt uit src/data/raap35MaasEnWaal.json via raap35PopupHtml in Popup.tsx. Code: src/utils/raap35Seed.ts (dubbele worden opgeruimd; verwijderde komen niet terug; alleen-lezen gedeelde laag blijft ongemoeid). Data opnieuw maken: OCR (Tesseract nld, --psm 4, 300 dpi, OMP_THREAD_LIMIT=1; PDF-blz. 91–92 180° draaien) van PDF-blz. 77–164 → `node scripts/build-raap35.mjs <ocr-map>`; handmatig nagekeken correcties staan in het script. Test: scripts/test-raap35.mjs. De losse boringen zelf staan alleen als rondjes op de boorpuntenkaartjes, zonder eigen gegevens.

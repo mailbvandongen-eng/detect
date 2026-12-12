@@ -40,6 +40,8 @@ import { useBuddyLayers } from './hooks/useBuddyLayers'
 import { useSettingsStore, useUIStore, useWeatherStore, useGPSStore, useAuthStore } from './store'
 import { useCustomLayerStore } from './store/customLayerStore'
 import { seedFrance2026LayerIfPresent } from './utils/france2026Seed'
+import { seedRaap35IfPresent, loadRaap35Sites } from './utils/raap35Seed'
+import { useCustomPointLayerStore } from './store/customPointLayerStore'
 import { AnimatePresence } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useStartupWindows } from './hooks/useStartupWindows'
@@ -55,6 +57,14 @@ function App() {
   useEffect(() => {
     seedFrance2026LayerIfPresent()
   }, [customLayers])
+  // RAAP-rapport 35: vindplaatsen één keer in de laag "Vondsten en locaties".
+  const pointLayers = useCustomPointLayerStore(state => state.layers)
+  useEffect(() => {
+    void loadRaap35Sites().catch(() => undefined)
+  }, [])
+  useEffect(() => {
+    void seedRaap35IfPresent().catch(() => undefined)
+  }, [pointLayers, accountUid])
   // Keep a passive current position available for the blue startup dot.
   // iOS standalone PWAs can resume without remounting the React tree, so
   // refresh it on pageshow / when the app becomes visible again as well.
