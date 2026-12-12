@@ -6,10 +6,11 @@ import { useRouteRecordingStore } from '../store/routeRecordingStore'
 import { useSettingsStore } from '../store/settingsStore'
 import { usePresetStore } from '../store/presetStore'
 import { useUIStore } from '../store/uiStore'
+import { useDatasetStore } from '../store/datasetStore'
 import { accountStorage, beginAccountSwitch, finishAccountSwitch, lockAccountStorage, currentAccountScope } from '../utils/accountStorage'
 import { emptyPrivateRevision, latestRevision, trackChanges, type PrivateRevision, type SyncItem } from '../utils/privateSyncMerge'
 
-const stores = [useCustomPointLayerStore, useCustomLayerStore, useLocalVondstenStore, useRouteRecordingStore, useSettingsStore, usePresetStore, useBuddyWriteStore]
+const stores = [useCustomPointLayerStore, useCustomLayerStore, useLocalVondstenStore, useRouteRecordingStore, useSettingsStore, usePresetStore, useBuddyWriteStore, useDatasetStore]
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 let applying = false
 let initialized = false

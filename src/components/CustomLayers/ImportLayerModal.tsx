@@ -11,13 +11,23 @@ import { parseFile, validateFile, getAcceptedExtensions, getSupportedFormatsText
 import type { ParseResult } from '../../utils/fileImport'
 import { AppWindow } from '../UI/AppWindow'
 import { fingerprintFeatureCollection } from '../../services/importedLayerCloud'
+import { isDetectDataset, validateDataset, type DetectDatasetFile } from '../../datasets/detectDataset'
+import { useDatasetStore } from '../../store/datasetStore'
+
+const MAX_DATASET_BYTES = 150 * 1024 * 1024
+
+/** Een vondstenbestand (detectDataset) herken je aan het begin van het bestand. */
+async function looksLikeDataset(file: File): Promise<boolean> {
+  if (!/\.(json|geojson)$/i.test(file.name)) return false
+  try { return (await file.slice(0, 64).text()).includes('"detectDataset"') } catch { return false }
+}
 
 interface Props {
   isOpen: boolean
   onClose: () => void
 }
 
-type ImportState = 'idle' | 'parsing' | 'preview' | 'error'
+type ImportState = 'idle' | 'parsing' | 'preview' | 'dataset' | 'error'
 
 export function ImportLayerModal({ isOpen, onClose }: Props) {
   const addLayer = useCustomLayerStore(state => state.addLayer)
@@ -34,6 +44,9 @@ export function ImportLayerModal({ isOpen, onClose }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [styleDraft, setStyleDraft] = useState<CustomLayerStyle | null>(null)
+  const [dataset, setDataset] = useState<DetectDatasetFile | null>(null)
+  const [savingDataset, setSavingDataset] = useState(false)
+  const addDataset = useDatasetStore(state => state.addDataset)
 
   const resetState = useCallback(() => {
     setImportState('idle')
@@ -42,6 +55,8 @@ export function ImportLayerModal({ isOpen, onClose }: Props) {
     setLayerName('')
     setError(null)
     setStyleDraft(null)
+    setDataset(null)
+    setSavingDataset(false)
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
@@ -53,6 +68,32 @@ export function ImportLayerModal({ isOpen, onClose }: Props) {
   }, [resetState, onClose])
 
   const processFile = useCallback(async (file: File) => {
+    // Grote vondstenlaag met filters: eigen opslag en eigen voorbeeld.
+    if (await looksLikeDataset(file)) {
+      setSelectedFile(file)
+      setLayerName(file.name.replace(/\.[^/.]+$/, ''))
+      setError(null)
+      if (file.size > MAX_DATASET_BYTES) {
+        setError(`Bestand te groot (${(file.size / 1048576).toFixed(0)} MB). Maximum is 150 MB.`)
+        setImportState('error')
+        return
+      }
+      setImportState('parsing')
+      try {
+        const data = JSON.parse(await file.text())
+        if (!isDetectDataset(data)) throw new Error('Dit vondstenbestand wordt niet herkend.')
+        const problem = validateDataset(data)
+        if (problem) throw new Error(problem)
+        setDataset(data)
+        setLayerName(data.naam || file.name.replace(/\.[^/.]+$/, ''))
+        setImportState('dataset')
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Bestand kon niet gelezen worden')
+        setImportState('error')
+      }
+      return
+    }
+
     // Validate file first
     const validation = validateFile(file)
     if (!validation.valid) {
@@ -186,6 +227,19 @@ export function ImportLayerModal({ isOpen, onClose }: Props) {
     handleClose,
   ])
 
+  const handleDatasetImport = useCallback(async () => {
+    if (!dataset || !layerName.trim()) return
+    setSavingDataset(true)
+    try {
+      await addDataset(dataset, selectedFile?.name || 'vondsten.json', layerName.trim())
+      handleClose()
+    } catch (err) {
+      setError(err instanceof Error ? `Opslaan mislukt: ${err.message}` : 'Opslaan mislukt')
+      setImportState('error')
+      setSavingDataset(false)
+    }
+  }, [dataset, layerName, selectedFile, addDataset, handleClose])
+
   const previewCounts = parseResult
     ? getGeometryCounts(parseResult.features)
     : { points: 0, lines: 0, polygons: 0 }
@@ -212,9 +266,46 @@ export function ImportLayerModal({ isOpen, onClose }: Props) {
             Importeren
           </button>
         </div>
+      ) : importState === 'dataset' ? (
+        <div className="flex gap-2">
+          <button onClick={resetState} className="detect-window-secondary-button flex-1" disabled={savingDataset}>
+            Annuleren
+          </button>
+          <button
+            onClick={handleDatasetImport}
+            disabled={!layerName.trim() || savingDataset}
+            className="detect-window-primary-button flex-1 disabled:opacity-50"
+          >
+            {savingDataset ? 'Bezig…' : 'Importeren'}
+          </button>
+        </div>
       ) : undefined}
     >
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {importState === 'dataset' && dataset && (
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
+                    <CheckCircle size={20} className="text-green-500 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-medium text-green-700">Vondstenlaag geladen</p>
+                      <p className="text-sm text-green-600">
+                        {dataset.vondsten.p.length.toLocaleString('nl-NL')} vondsten op {dataset.plekken.lon.length.toLocaleString('nl-NL')} plekken
+                      </p>
+                    </div>
+                  </div>
+                  {dataset.bron && <p className="text-sm text-gray-600">Bron: {dataset.bron}{dataset.licentie ? ` (${dataset.licentie})` : ''}.</p>}
+                  <p className="text-sm text-gray-600">Filteren op periode, voorwerp en materiaal doe je met de knop met de edelsteen op de kaart. De laag blijft op dit toestel.</p>
+                  <label className="block">
+                    <span className="block text-sm font-medium text-gray-700 mb-1">Naam van de laag</span>
+                    <input
+                      type="text"
+                      value={layerName}
+                      onChange={e => setLayerName(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-base"
+                    />
+                  </label>
+                </div>
+              )}
               {/* Idle state - File drop zone */}
               {importState === 'idle' && (
                 <>

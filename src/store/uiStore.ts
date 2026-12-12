@@ -5,7 +5,7 @@ import type { UserLayerTarget } from '../utils/userLayerCatalog'
 export type UIWindowId =
   | 'menu' | 'layers' | 'layerControl' | 'legend' | 'backgrounds' | 'settings'
   | 'info' | 'manual' | 'welcome' | 'presets' | 'changeLog' | 'monumentSearch'
-  | 'monumentFilter' | 'vondstForm' | 'vondstDashboard' | 'createLayer' | 'addPoint'
+  | 'monumentFilter' | 'datasetFilter' | 'vondstForm' | 'vondstDashboard' | 'createLayer' | 'addPoint'
   | 'layerManager' | 'layerDashboard' | 'routeDashboard' | 'importLayer' | 'print'
   | 'placeList' | 'opacity' | 'timeTravel' | 'measure' | 'draw'
   | 'permissionEditor' | 'permissionOwners'

@@ -5,6 +5,8 @@ import { useLayerStore, useUIStore } from '../../store'
 import { useCustomPointLayerStore, type CustomPointLayer } from '../../store/customPointLayerStore'
 import { BuddyWriteStatus } from '../CustomPoints/BuddyWriteStatus'
 import { BuddyLayerPanel } from '../CustomPoints/BuddyLayerPanel'
+import { DatasetLayerItem } from '../Datasets/DatasetLayerItem'
+import { useDatasetStore } from '../../store/datasetStore'
 import { useCustomLayerStore } from '../../store/customLayerStore'
 import { LayerGroup } from './LayerGroup'
 import { LayerItem } from './LayerItem'
@@ -209,6 +211,7 @@ export function ThemesPanel() {
   const openWindow = useUIStore(state => state.openWindow)
   const { layers: customLayers, toggleVisibility, removeLayer, updateLayer } = useCustomPointLayerStore()
   const importedLayers = useCustomLayerStore(state => state.layers)
+  const datasetLayers = useDatasetStore(state => state.datasets)
   const standalonePointLayers = getStandalonePointLayers(customLayers, importedLayers, { includeReadOnly: true })
   const buddyError = useBuddySyncStore(state => state.error)
   const refreshBuddies = useBuddySyncStore(state => state.refresh)
@@ -624,9 +627,10 @@ export function ThemesPanel() {
                   <button onClick={refreshBuddies} className="mt-1 underline">Opnieuw proberen</button>
                 </div>
               )}
-              <UserLayerSection title="Imports" count={importedLayers.length}>
+              <UserLayerSection title="Imports" count={importedLayers.length + datasetLayers.length}>
               <p className="px-1 text-[11px] mb-1" style={{ color: 'var(--detect-window-muted)' }}>Geïmporteerde kaarten. Eigen lagen leg je hier overheen.</p>
-              {importedLayers.length === 0 && <p className="px-1 text-[11px]">Nog geen imports</p>}
+              {importedLayers.length === 0 && datasetLayers.length === 0 && <p className="px-1 text-[11px]">Nog geen imports</p>}
+              {datasetLayers.map(meta => <DatasetLayerItem key={meta.id} meta={meta} />)}
               {importedLayers.map(layer => (
                 <CustomLayerItem key={layer.id} layer={layer} compact />
               ))}

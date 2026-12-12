@@ -25,7 +25,7 @@ export const CONTROL_LAYOUT = {
   /** Linkerkolom onder het weerblok, van boven naar beneden. */
   left: ['measure', 'draw', 'print'],
   /** Linkerkolom onderaan, van beneden naar boven. */
-  bottomLeft: ['reset', 'presets', 'monumentFilter'],
+  bottomLeft: ['reset', 'presets', 'monumentFilter', 'datasetFilter'],
   /** Rechterkolom onderaan, van beneden naar boven; GPS staat in de hoek. */
   bottomRight: ['gps', 'opacity', 'timeTravel'],
   /** Onderste rij, van rechts naar links naast de GPS-knop. */

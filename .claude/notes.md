@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.38.1
+## Huidige versie: 2.39.0
 
 ---
 
@@ -142,3 +142,4 @@ npm run build && git add -A && git commit -m "vX.X.X: beschrijving" && git push
 - Branch: `main`
 - Productie: `https://detectapp.nl/` (GitHub Pages)
 - RAAP-rapport 35: 2.38.0 zette de 76 vindplaatsen automatisch in 'Vondsten en locaties'; Bob (12-12): 'niet standaard in Detect, maar als persoonlijke laag die ik kan delen'. 2.38.1 haalt die punten weg (src/utils/retiredRaap35Cleanup.ts, sourceId raap35:cat-N; test scripts/test-raap35-cleanup.mjs). De laag is nu een los GeoJSON-bestand in /root/server/data/raap35-maas-en-waal/ (make-geojson.mjs, build-raap35.mjs); Bob importeert via Kaartlagen → Importeren. Lange teksten zijn in delen van ≤480 tekens gesplitst, omdat de import-popup op 500 tekens afkapt. Geen RAAP-data in de app zelf zetten.
+- Grote vondstenlagen (v2.39.0, 12 dec 2026, Bob: ARCHIS-vondsten filteren op periode/voorwerp/materiaal, 'niet openbaar, importeren'): formaat `detectDataset: 1` (kolomsgewijs met opzoeklijsten), logica in src/datasets/detectDataset.ts (index, filter met tellingen per keuze, snelkeuzes, popup-HTML), opslag in IndexedDB (src/datasets/datasetDb.ts; sleutel = accountscope:id; localStorage is op iPhone te klein), overzicht+filters in src/store/datasetStore.ts ('detectorapp-datasets', in accountStoreNames en stores-lijst van privateAccountData). Kaart: src/components/Datasets/DatasetMarkers.tsx (WebGLVector; eigen tik-zoeker met tolerantie omdat WebGL-hitdetectie maar 1 pixel leest). Filtervenster: DatasetFilter.tsx (knop 'datasetFilter' in bottomLeft); één filter voor alle zichtbare vondstenlagen, op naam vertaald per laag. Import: ImportLayerModal herkent '"detectDataset"' in de eerste 64 bytes (max 150 MB). Lijst: DatasetLayerItem in Kaartlagen → Imports. Bestanden per provincie: /root/server/tools/archis-detect.py (ARCHIS 2 uit /root/data/archis, zonder namen van vinders/melders), op de privé-downloadpagina van bobvindt. Test: scripts/test-datasets.mjs (DATASET_FILE=<bestand> voor een echte set). Bekend en al eerder kapot: test-place-list-browser ('l.getSource is not a function', ook zonder deze wijziging).

@@ -2,6 +2,9 @@ import { useLayerStore } from '../../store/layerStore'
 import { lidarFlightLine } from '../../utils/lidarFlightDates'
 import { formatMunicipalExpectationPopup } from '../../utils/municipalExpectation'
 import { sanitizePopupHtml } from '../../utils/safePopupHtml'
+import { getLoadedDataset } from '../../store/datasetStore'
+import { plekPopupHtml, plekSamenvatting, isFilterActive } from '../../datasets/detectDataset'
+import { useDatasetStore } from '../../store/datasetStore'
 import { BuddyWriteStatus } from '../CustomPoints/BuddyWriteStatus'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, PanInfo } from 'framer-motion'
@@ -408,6 +411,17 @@ export function Popup() {
         const kind = p.layerType
         const sourceName = String(sourceLayer?.get('title') || sourceLayer?.get('name') || '')
         const isThedirac = /thedirac/i.test(sourceName) || /thedirac/i.test(String(p.layerName || ''))
+        if (kind === 'detectDataset') {
+          const entry = getLoadedDataset(String(p.datasetId))
+          if (!entry) return
+          const key = `ds:${p.datasetId}:${p.datasetPlek}`
+          if (seen.has(key)) return
+          seen.add(key)
+          const meta = useDatasetStore.getState().datasets.find(d => d.id === p.datasetId)
+          const summary = plekSamenvatting(entry.data, entry.index, Number(p.datasetPlek), meta && isFilterActive(meta.filter) ? entry.result.match : null)
+          matches.push({ layer: String(p.layerName || 'Vondsten'), name: summary.name, detail: summary.detail })
+          return
+        }
         if (kind !== 'importedLayer' && kind !== 'customPoint' && !p.vondst && !isThedirac) return
         const type = feature.getGeometry()?.getType()
         if (type !== 'Point' && type !== 'MultiPoint') return
@@ -623,6 +637,23 @@ export function Popup() {
             isOwnLayer: true,
             customPointRef: { layerId: dataProps.customLayerId, pointId: point.id },
             ...(dataProps.permissionParcel?.id ? { permissionParcelId: dataProps.permissionParcel.id } : {}),
+          })
+          continue
+        }
+
+        // Grote vondstenlagen (bijv. ARCHIS): alle vondsten op deze plek, passende eerst.
+        if (dataProps.layerType === 'detectDataset') {
+          const entry = getLoadedDataset(String(dataProps.datasetId))
+          if (!entry) continue
+          const meta = useDatasetStore.getState().datasets.find(d => d.id === dataProps.datasetId)
+          const html = plekPopupHtml(entry.data, entry.index, Number(dataProps.datasetPlek),
+            meta && isFilterActive(meta.filter) ? entry.result.match : null, String(dataProps.layerColor || '#b45309'))
+          collectedContents.push(html)
+          collectedFeatureData.push({
+            geometry: extractGeometry(geometry),
+            properties: { name: dataProps.layerName, layerName: dataProps.layerName },
+            popupHtml: html,
+            isOwnLayer: false,
           })
           continue
         }

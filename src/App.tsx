@@ -28,6 +28,8 @@ import { PermissionOwners } from './components/Permissions/PermissionOwners'
 import { OfflineIndicator } from './components/UI/OfflineIndicator'
 import { MonumentSearch } from './components/UI/MonumentSearch'
 import { MonumentFilter } from './components/UI/MonumentFilter'
+import { DatasetMarkers } from './components/Datasets/DatasetMarkers'
+import { DatasetFilter } from './components/Datasets/DatasetFilter'
 import { WelcomeModal } from './components/UI/WelcomeModal'
 import { ChangeLogModal } from './components/UI/ChangeLogModal'
 import { HandleidingModal } from './components/UI/HandleidingModal'
@@ -144,13 +146,14 @@ function App() {
       <GpsMarker />
       <LocalVondstMarkers />
       <CustomLayerMarkers />
+      <DatasetMarkers />
       <CustomPointMarkers />
       <PermissionParcelsLayer />
       <RouteRecordingLayer />
       <SavedRoutesLayer />
       <CoverageHeatmapLayer />
       <GridOverlayLayer />
-      <Popup key={accountUid || 'signed-out'} />
+      <Popup key={`popup-${accountUid || 'signed-out'}`} />
       <LongPressMenu />
       <SearchBox />
       <GpsButton />
@@ -167,7 +170,7 @@ function App() {
       <InfoButton />
       <CompassButton />
       <WeatherWidget />
-      <PlaceList key={accountUid || 'signed-out'} />
+      <PlaceList key={`places-${accountUid || 'signed-out'}`} />
       <RainRadarLayer
         isVisible={showBuienradar}
         onClose={() => setShowBuienradar(false)}
@@ -194,6 +197,7 @@ function App() {
         onClose={closeMonumentSearch}
       />
       <MonumentFilter />
+      <DatasetFilter />
       <WelcomeModal
         isOpen={welcomeModalOpen}
         onClose={handleWelcomeClose}

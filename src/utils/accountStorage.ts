@@ -6,6 +6,7 @@ export const accountStoreNames = [
   'detectorapp-custom-point-layers', 'detectorapp-custom-layers',
   'detectorapp-local-vondsten', 'detectorapp-route-recording',
   'detectorapp-settings', 'detectorapp-presets', 'detect-private-sync', 'detectorapp-buddy-writes',
+  'detectorapp-datasets',
 ]
 const savedOwner = localStorage.getItem(marker)
 // Never show the last signed-in person's data before Firebase resolves identity.
