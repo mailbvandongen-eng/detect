@@ -29,7 +29,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['favicon-23342.ico', 'favicon-23342.png', 'icon-192-23342.png', 'icon-512-23342.png'],
+      includeAssets: ['favicon-24602.ico', 'favicon-24602.png', 'icon-192-24602.png', 'icon-512-24602.png', 'apple-touch-icon-24602.png'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         globIgnores: ['**/data/**', '**/assets/arcgis/**'],
@@ -177,13 +177,13 @@ export default defineConfig({
         scope: './',
         icons: [
           {
-            src: 'icon-192-23342.png',
+            src: 'icon-192-24602.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: 'icon-512-23342.png',
+            src: 'icon-512-24602.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any'
