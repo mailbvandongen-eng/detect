@@ -113,14 +113,11 @@ function CarouselButton({ id, Icon, kleur, rechts }: { id: CarouselId; Icon: Luc
   )
 }
 
-/** Ondergrond-knop: staat klaar sinds 2.44.0, zichtbaar vanaf 2.45.0. */
-const ONDERGROND_ZICHTBAAR = false
-
 export function CarouselButtons() {
   return (
     <>
       <CarouselButton id="periode" Icon={Hourglass} kleur="amber" rechts={false} />
-      {ONDERGROND_ZICHTBAAR && <CarouselButton id="ondergrond" Icon={Mountain} kleur="emerald" rechts />}
+      <CarouselButton id="ondergrond" Icon={Mountain} kleur="emerald" rechts />
     </>
   )
 }

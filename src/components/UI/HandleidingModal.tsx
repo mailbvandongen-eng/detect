@@ -60,6 +60,7 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
 
                     <LocationGroup title="Rechtsonder" items={[
                       { icon: <Navigation size={14} />, name: "GPS", desc: "Je locatie volgen (in de hoek)" },
+                      { icon: <Star size={14} />, name: "Ondergrond", desc: "Boven de jaarkeuze: reliëf, LiDAR, hoogte, geomorfologie, bodem, stuifzand of veen" },
                       { icon: <SlidersHorizontal size={14} />, name: "Transparantie", desc: "Boven GPS, zodra een laag aan staat" },
                       { icon: <History size={14} />, name: "Jaarkeuze", desc: "Bij luchtfoto's met meerdere jaren" },
                     ]} />
@@ -243,6 +244,19 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                     <li>Veeg over de knop naar rechts voor de vorige periode, naar links voor de volgende. Houd de knop ingedrukt voor een lijst: Uit, alle perioden, Opslaan als mijn ... en Terug naar standaard.</li>
                     <li>Pas de lagen of de transparantie aan en kies Opslaan als mijn ...: daarna krijg je bij die periode jouw eigen versie. Die staat ook op je andere toestellen als je bent ingelogd.</li>
                     <li>Uit zet terug wat er stond voordat je de knop gebruikte. Een preset kiezen of Reset zet de knop ook uit. Lagen die de volgende periode niet nodig heeft, gaan uit en geven hun geheugen terug.</li>
+                  </ul>
+                </Section>
+
+                {/* Ondergrond */}
+                <Section title="Ondergrond" icon={<Star size={16} />}>
+                  <p className="text-xs text-gray-600 mb-2">
+                    De knop met de berg (rechtsonder, boven de transparantieknop) wisselt de ondergrond. Tik voor de volgende stand: Reliëf, LiDAR, Hoogte, Geomorf., Bodem, Stuifzand en Veen.
+                  </p>
+                  <ul className="text-xs text-gray-600 space-y-1 ml-4 list-disc">
+                    <li><strong>Reliëf</strong> - geomorfologie, AHN Multi-Hillshade en hoogtekaart, alle half doorzichtig. <strong>LiDAR</strong> - alleen Multi-Hillshade. <strong>Hoogte</strong> - alleen de hoogtekaart.</li>
+                    <li><strong>Geomorf.</strong> en <strong>Bodem</strong> - de geomorfologische kaart of de bodemkaart over een lichte hillshade. <strong>Stuifzand</strong> - actief, gefixeerd, relict en rond 1900 over de hillshade. <strong>Veen</strong> - veengebieden met de bodemkaart.</li>
+                    <li>Bediening zoals bij Periode: veeg voor vorige of volgende, houd ingedrukt voor de lijst, Opslaan als mijn ... voor je eigen versie, Terug naar standaard en Uit.</li>
+                    <li>Ondergrond en Periode hinderen elkaar niet: ze werken op verschillende lagen. Een preset kiezen of Reset zet beide knoppen uit.</li>
                   </ul>
                 </Section>
 
