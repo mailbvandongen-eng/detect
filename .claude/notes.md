@@ -39,6 +39,10 @@
 - Altijd de nieuwste AHN (v2.37.0, Bob: 'altijd de nieuwste'): de 4 AHN-lagen (sleutels blijven 'AHN4 …', in beeld 'AHN …' via src/config/layerDisplayNames.ts) zijn stapels AHN4/5/6 (src/layers/ahnVersions.ts); per kaartbeeld alleen de nodige versie(s) via public/data/ahn-dekking.json (1 km-vakken, scripts/build-ahn-coverage.mjs; gaten midden in een vlucht tellen als gedekt). Vliegdata AHN4/AHN5 per kaartblad in public/data/ahn-vliegdata.json (scripts/build-ahn-flight-dates.mjs, GeoTiles); AHN6 eerste deel = voorjaar 2025 (ahn.nl), vastgelegd als ahn6Voorjaar2025 in de dekking. Maandelijks ververst: .github/workflows/ahn-data.yml. Bekend: kleurnaad Hoogtekaart Kleur op de grens AHN5/AHN6 (eigen kleurstretch per versie). België: Vlaanderen DHMV III pas ~2028; Wallonië 2021–2022 is nieuwste (vliegdatum per 500 m: RELIEF/LIDAR_MAILLES, DATE_FIRST/DATE_LAST); Brussel open hillshade 2021 (geoservices-grid.irisnet.be/geoserver/urbisgrid/ows, laag Hillshade) nog niet in Detect.
 - Volgende vakantie: Bergerac / Dordogne; vaak Zuid-Frankrijk. Sjabloon-preset Vakantie-onderzoek FR.
 
+### Bouwen op de server (13-12-2026)
+- `docs/assets` is ca. 2,6 GB (bijna 20.000 oude asset-bestanden van eerdere builds). `npm run build` past daardoor niet meer in /tmp (tmpfs): bouw met `TMPDIR=/root/tmpbuild npm run build` en ruim die map daarna op. Ruim ook oude `/tmp/detect-assets-*` op.
+- Open punt: oude assets in `docs/assets` opschonen (GitHub Pages raadt max. 1 GB per site aan); eerst nagaan welke de service worker/oude clients nog nodig hebben.
+
 ### Venstersysteem (v2.33.1)
 - `src/store/uiStore.ts` beheert één actief hoofdvenster; een tweede venster vervangt altijd het eerste.
 - `src/components/UI/AppWindow.tsx` is het gedeelde sjabloon met vaste kop, scrollbaar midden en vaste voet.
