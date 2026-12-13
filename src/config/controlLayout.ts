@@ -25,12 +25,15 @@ export const INGANGEN = {
   presetKnop: false,
   /** Knop en link 'Zoek in monumenten' in de zoekbalk. */
   monumentZoeken: false,
+  /** Knop 'AMK doorzoeken' (monumentfilter) in de linkerkolom (13 dec 2026, Bob). */
+  amkDoorzoeken: false,
 }
 
 // Alleen voor tests: ?ingangen=aan zet beide ingangen terug, zodat de preset- en monumentschermen testbaar blijven.
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('ingangen') === 'aan') {
   INGANGEN.presetKnop = true
   INGANGEN.monumentZoeken = true
+  INGANGEN.amkDoorzoeken = true
 }
 
 export type ControlDockId = 'topRight' | 'topRow' | 'left' | 'bottomLeft' | 'bottomRight' | 'bottomRow'
@@ -42,11 +45,11 @@ export const CONTROL_LAYOUT = {
   topRow: ['search'],
   /** Linkerkolom onder het weerblok, van boven naar beneden. */
   left: ['measure', 'draw', 'print'],
-  /** Linkerkolom onderaan, van beneden naar boven; Periode onderaan, de vondstendiamant direct erboven. */
-  bottomLeft: ['periode', 'datasetFilter', 'reset', 'monumentFilter', 'presets'],
-  /** Rechterkolom onderaan, van beneden naar boven; Ondergrond staat op dezelfde hoogte als Periode (links). */
-  bottomRight: ['ondergrond', 'gps', 'opacity', 'timeTravel'],
-  /** Onderste rij, van rechts naar links naast de Ondergrond-knop. */
+  /** Linkerkolom onderaan, van beneden naar boven; Reset in de hoek, Periode erboven, de vondstendiamant direct boven Periode. */
+  bottomLeft: ['reset', 'periode', 'datasetFilter', 'monumentFilter', 'presets'],
+  /** Rechterkolom onderaan, van beneden naar boven; GPS in de hoek (gelijk met Reset), Ondergrond erboven (gelijk met Periode). */
+  bottomRight: ['gps', 'ondergrond', 'opacity', 'timeTravel'],
+  /** Onderste rij, van rechts naar links naast de GPS-knop. */
   bottomRow: ['vondst', 'route', 'routeExtra'],
 } as const satisfies Record<ControlDockId, readonly string[]>
 

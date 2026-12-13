@@ -1,4 +1,4 @@
-// Browsertest (iPhone 13, WebKit): 2.46.0 - presetknop en monumentenzoeker zijn standaard uit beeld (INGANGEN in controlLayout.ts),
+// Browsertest (iPhone 13, WebKit): 2.46.0 - presetknop, monumentenzoeker en AMK doorzoeken zijn standaard uit beeld (INGANGEN in controlLayout.ts),
 // maar met ?ingangen=aan werken ze nog: de knop Presets opent het presetvenster, de monumentknop in de zoekbalk opent de monumentzoeker.
 // Draaien: BUDDY_BROWSER_MODULE_ROOT=<map met node_modules/playwright dat WebKit start> node scripts/test-ingangen-browser.mjs
 import assert from 'node:assert/strict'
@@ -40,6 +40,16 @@ try {
       await page.getByTitle('Presets', { exact: true }).first().click({ force: true })
       await page.waitForTimeout(500)
       assert.ok(await page.getByRole('dialog', { name: /Presets/ }).count() >= 1 || await page.getByText('Metaal', { exact: true }).count() >= 1, 'presetvenster opent')
+    }
+    await page.evaluate(async () => { (await import('/src/store/uiStore.ts')).useUIStore.getState().closeWindow?.(); (await import('/src/store/layerStore.ts')).useLayerStore.getState().setLayerVisibility('AMK Monumenten', true) })
+    await page.waitForTimeout(500)
+    const amk = await page.getByRole('button', { name: 'AMK doorzoeken' }).count()
+    if (!aan) assert.equal(amk, 0, 'AMK doorzoeken onzichtbaar, ook met AMK aan')
+    else {
+      assert.equal(amk, 1, 'AMK doorzoeken terug met ?ingangen=aan')
+      await page.getByRole('button', { name: 'AMK doorzoeken' }).first().click({ force: true })
+      await page.waitForTimeout(400)
+      assert.equal(await page.evaluate(async () => (await import('/src/store/uiStore.ts')).useUIStore.getState().activeWindow), 'monumentFilter', 'AMK-filter opent')
     }
     assert.deepEqual(errors.filter(e => !/Load failed|fetch|NetworkError|Script error/i.test(e)), [], 'geen scriptfouten')
     console.log(`Ingangen (${aan ? '?ingangen=aan' : 'standaard'}) ok`)

@@ -31,7 +31,7 @@ function CarouselButton({ id, Icon, kleur }: { id: CarouselId; Icon: LucideIcon;
 
   const down = (e: React.PointerEvent) => {
     try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* niet overal mogelijk */ }
-    const timer = window.setTimeout(() => { if (gest.current) { gest.current.lang = true; openBeheer() } }, LANG)
+    const timer = window.setTimeout(() => { if (gest.current) { gest.current.lang = true; openBeheer(); window.getSelection()?.removeAllRanges(); window.setTimeout(() => window.getSelection()?.removeAllRanges(), 60) } }, LANG)
     gest.current = { x: e.clientX, timer, lang: false }
   }
   const move = (e: React.PointerEvent) => {
@@ -60,7 +60,7 @@ function CarouselButton({ id, Icon, kleur }: { id: CarouselId; Icon: LucideIcon;
       type="button"
       data-carousel={id}
       data-carousel-aan={stand ? 'ja' : 'nee'}
-      style={{ ...slot, minWidth: 44, touchAction: 'none', WebkitTouchCallout: 'none', userSelect: 'none' }}
+      style={{ ...slot, minWidth: 44, touchAction: 'none', WebkitTouchCallout: 'none', WebkitUserSelect: 'none', userSelect: 'none' }}
       className={`fixed z-[800] w-11 h-11 flex items-center justify-center rounded-xl shadow-sm border-0 outline-none transition-colors backdrop-blur-sm ${
         stand ? `${kleur === 'amber' ? 'bg-amber-700' : 'bg-emerald-700'} text-white` : `bg-white/80 hover:bg-white/90 ${kleur === 'amber' ? 'text-amber-700' : 'text-emerald-700'}`
       }`}

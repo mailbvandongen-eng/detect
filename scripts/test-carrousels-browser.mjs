@@ -36,7 +36,7 @@ const ONDER = [
 const ONDER_LAGEN = ['AHN4 Hoogtekaart Kleur', 'AHN4 Multi-Hillshade NL', 'AHN4 Hillshade NL', 'Geomorfologie', 'Bodemkaart', 'Stuifzand actief', 'Stuifzand gefixeerd', 'Stuifzandrelict', 'Stuifzand rond 1900', 'Veengebieden']
 const eq = (a, b, m) => assert.deepEqual(a, b, m)
 
-// Indeling van de kaartknoppen: Periode links en Ondergrond rechts op gelijke hoogte, de vondstendiamant direct boven Periode, niets overlapt.
+// Indeling van de kaartknoppen: Reset links en GPS rechts onderaan op gelijke hoogte, Periode links en Ondergrond rechts erboven, de vondstendiamant direct boven Periode, niets overlapt.
 async function controleerIndeling(page, tag) {
   const r = await page.evaluate(() => {
     const rect = el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom } }
@@ -46,12 +46,19 @@ async function controleerIndeling(page, tag) {
     return { vw: innerWidth, vh: innerHeight, lijst, schaal: schaal && rect(schaal), attr: attr && rect(attr) }
   })
   const per = r.lijst.find(k => k.naam === 'periode'), ond = r.lijst.find(k => k.naam === 'ondergrond')
-  assert.ok(per && ond, `${tag}: beide carrouselknoppen in beeld`)
+  const res = r.lijst.find(k => /^Reset/.test(k.naam)), gps = r.lijst.find(k => /gps|locatie/i.test(k.naam) && k.x > r.vw / 2)
+  assert.ok(per && ond && res && gps, `${tag}: Periode, Ondergrond, Reset en GPS in beeld (${r.lijst.map(k => k.naam).join(' | ')})`)
   assert.equal(Math.round(per.y), Math.round(ond.y), `${tag}: Periode en Ondergrond op dezelfde hoogte (${per.y} / ${ond.y})`)
-  assert.equal(Math.round(per.b), Math.round(ond.b), `${tag}: zelfde onderkant`)
-  assert.ok(per.x < r.vw / 2 && ond.x > r.vw / 2, `${tag}: Periode links, Ondergrond rechts`)
-  const gem = r.lijst.find(k => /vondst|filter/i.test(k.naam) && k.x < r.vw / 2 && k !== per && Math.abs(k.x - per.x) < 2)
+  assert.equal(Math.round(res.y), Math.round(gps.y), `${tag}: Reset en GPS op dezelfde hoogte (${res.y} / ${gps.y})`)
+  assert.equal(Math.round(res.b), Math.round(gps.b), `${tag}: Reset en GPS zelfde onderkant`)
+  assert.ok(per.b <= res.y + 0.5 && ond.b <= gps.y + 0.5, `${tag}: Periode en Ondergrond boven de onderste rij`)
+  assert.ok(res.y - per.b < 12 && gps.y - ond.b < 12, `${tag}: geen gat tussen de rijen`)
+  assert.ok(per.x < r.vw / 2 && ond.x > r.vw / 2 && res.x < r.vw / 2, `${tag}: Periode en Reset links, Ondergrond en GPS rechts`)
+  assert.ok(Math.abs(per.x - res.x) < 2 && Math.abs(ond.x - gps.x) < 2, `${tag}: kolommen onder elkaar`)
+  const gem = r.lijst.find(k => /vondst|filter/i.test(k.naam) && !/AMK/i.test(k.naam) && k.x < r.vw / 2 && k !== per && Math.abs(k.x - per.x) < 2)
   if (gem) assert.ok(gem.b <= per.y + 0.5 && per.y - gem.b < 12, `${tag}: diamant direct boven Periode`)
+  assert.equal(r.lijst.filter(k => /AMK doorzoeken/.test(k.naam)).length, 0, `${tag}: AMK doorzoeken niet in beeld`)
+  if (r.schaal && r.schaal.w > 0) assert.ok(r.schaal.r < ond.x && (r.schaal.y >= per.b || r.schaal.b <= per.y || r.schaal.r <= per.x || r.schaal.x >= per.r), `${tag}: schaalbalk niet onder of tegen Periode`)
   for (let i = 0; i < r.lijst.length; i++) {
     const a = r.lijst[i]
     assert.ok(a.x >= 0 && a.r <= r.vw && a.y >= 0 && a.b <= r.vh, `${tag}: ${a.naam} binnen beeld`)
@@ -161,6 +168,18 @@ try {
     // 4. Lang drukken: beheervenster met lijst, kiezen
     await lang('periode')
     await dlg('periode').waitFor()
+    // 2.46.1: na lang drukken geen tekstselectie en geen contextmenu; invoervelden blijven selecteerbaar
+    {
+      const r2 = await page.evaluate(() => {
+        const inp = document.createElement('input'); inp.type = 'text'; document.querySelector('[data-carousel-beheer]').appendChild(inp)
+        const stijl = e => { const c = getComputedStyle(e); return (c.userSelect || c.webkitUserSelect) }
+        const uit = { selectie: String(getSelection()), knop: stijl(document.querySelector('[data-carousel-beheer] button')), veld: stijl(inp), kaartknop: stijl(document.querySelector('button[data-carousel="periode"]')), callout: getComputedStyle(document.querySelector('button[data-carousel="periode"]')).getPropertyValue('-webkit-touch-callout') }
+        inp.remove(); return uit
+      })
+      assert.equal(r2.selectie, '', 'geen tekstselectie na lang drukken'); assert.equal(r2.knop, 'none'); assert.equal(r2.kaartknop, 'none'); assert.notEqual(r2.veld, 'none', 'invoerveld blijft selecteerbaar')
+      const prevented = await page.evaluate(() => { const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true }); document.querySelector('button[data-carousel="periode"]').dispatchEvent(ev); return ev.defaultPrevented })
+      assert.ok(prevented, 'contextmenu op carrouselknop voorkomen')
+    }
     const items = await page.locator('[data-carousel-beheer="lijst"] > button, [data-carousel-beheer="lijst"] [data-stand] > button:first-child').allInnerTexts()
     eq(items.map(x => x.trim()), ['Uit', ...PERIODE.map(p => p[0])], 'lijst')
     if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: `${SHOTS}/periode-beheer-lijst-${scheme}.png` }) }

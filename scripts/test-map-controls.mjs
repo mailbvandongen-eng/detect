@@ -79,6 +79,20 @@ assert.equal(layout.getControlPosition('gps', shown).bottom, 'calc(max(8px, env(
 for (const id of ['gps', 'reset', 'presets', 'vondst']) {
   assert.ok(String(layout.getControlPosition(id, shown).bottom).includes('safe-area-inset-bottom'), `${id} houdt rekening met de thuisbalk`)
 }
+// 2.46.1: Reset en GPS onderaan op gelijke hoogte, Periode en Ondergrond erboven, diamant direct boven Periode.
+{
+  const alles = new Set(['reset', 'periode', 'datasetFilter', 'gps', 'ondergrond', 'opacity', 'timeTravel', 'vondst', 'route'])
+  const b = id => layout.getControlPosition(id, alles).bottom
+  const hoek = 'calc(max(8px, env(safe-area-inset-bottom, 0px)) + 0px)'
+  assert.equal(b('reset'), hoek); assert.equal(b('gps'), hoek, 'Reset en GPS gelijk op de onderste rij')
+  assert.equal(b('periode'), b('ondergrond'), 'Periode en Ondergrond gelijk')
+  assert.ok(b('periode').endsWith('+ 48px)'), 'Periode direct boven Reset')
+  assert.ok(b('datasetFilter').endsWith('+ 96px)'), 'Diamant direct boven Periode')
+  assert.equal(layout.getControlPosition('vondst', alles).bottom, layout.SAFE_BOTTOM, 'Vondst op de onderste rij naast GPS')
+  const zonder = new Set(['reset', 'gps', 'ondergrond'])
+  assert.ok(layout.getControlPosition('ondergrond', zonder).bottom.endsWith('+ 48px)'), 'Zonder carrousel/diamant geen gat')
+  assert.equal(layout.INGANGEN.amkDoorzoeken, false, 'AMK doorzoeken standaard uit beeld')
+}
 assert.ok(readFileSync('index.html', 'utf8').includes('viewport-fit=cover'), 'viewport-fit=cover nodig voor de veilige zones op iOS')
 const compassShown = new Set(['menu', 'layers', 'compass'])
 assert.equal(layout.getControlPosition('layers', compassShown).top, layout.getControlPosition('layers', new Set(['menu'])).top, 'Kompas verschuift de lagenknop niet')

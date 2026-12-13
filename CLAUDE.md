@@ -137,8 +137,8 @@ Alle plekken staan in `src/config/controlLayout.ts`:
 | `topRight` | rechts, van boven naar beneden | menu, lagen, kompas |
 | `topRow` | boven, van rechts naar links naast menu | zoeken |
 | `left` | links onder het weerblok, naar beneden | meten, tekenen, exporteren |
-| `bottomLeft` | linksonder, naar boven | periode, vondstendiamant, reset, monumentfilter, presets (preset- en monumentzoekknop zijn uit beeld, zie `INGANGEN`) |
-| `bottomRight` | rechtsonder, naar boven (Ondergrond in de hoek, gelijk met Periode) | ondergrond, gps, transparantie, jaarkeuze |
+| `bottomLeft` | linksonder, naar boven | reset (hoek), periode, vondstendiamant, monumentfilter, presets (presetknop, monumentzoekknop en AMK doorzoeken zijn uit beeld, zie `INGANGEN`) |
+| `bottomRight` | rechtsonder, naar boven (GPS in de hoek gelijk met Reset; Ondergrond erboven gelijk met Periode) | gps, ondergrond, transparantie, jaarkeuze |
 | `bottomRow` | onder, van rechts naar links naast GPS | vondst, route, route-extra |
 
 Nieuwe knop: voeg de id op de juiste plek in het schema toe en gebruik in het component

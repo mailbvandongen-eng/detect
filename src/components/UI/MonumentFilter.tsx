@@ -9,6 +9,7 @@ import { useMonumentFilterStore } from '../../store/monumentFilterStore'
 import { useLayerStore, useUIStore } from '../../store'
 import { AppWindow } from './AppWindow'
 import { useControlSlot } from '../../hooks/useControlSlot'
+import { INGANGEN } from '../../config/controlLayout'
 
 const AMK_LAYERS = [
   'AMK Monumenten',
@@ -35,7 +36,7 @@ export function MonumentFilter() {
   const closeMonumentFilter = useUIStore(state => state.closeMonumentFilter)
 
   const visible = useLayerStore(state => state.visible)
-  const isAMKVisible = AMK_LAYERS.some(layer => visible[layer])
+  const isAMKVisible = INGANGEN.amkDoorzoeken && AMK_LAYERS.some(layer => visible[layer])
 
   const handleKeywordChange = (value: string) => {
     setKeyword(value)
