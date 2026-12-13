@@ -31,6 +31,8 @@ export interface DatasetMeta {
   shareEigenaar?: string
   shareLeden?: string[]
   shareSha?: string
+  /** Vingerafdruk van de inhoud (zie datasetFingerprint). */
+  rawSha?: string
 }
 
 export interface AddDatasetOptions {
@@ -39,6 +41,7 @@ export interface AddDatasetOptions {
   shareRol?: 'eigenaar' | 'ontvanger'
   shareEigenaar?: string
   shareSha?: string
+  rawSha?: string
   kleur?: string
 }
 
@@ -64,7 +67,7 @@ interface DatasetState {
   versie: number
   fout: string | null
   addDataset: (data: DetectDatasetFile, bestandsnaam: string, naamOfOpties?: string | AddDatasetOptions) => Promise<string>
-  updateShare: (id: string, share: Pick<DatasetMeta, 'shareId' | 'shareRol' | 'shareLeden' | 'shareSha' | 'shareEigenaar'>) => void
+  updateShare: (id: string, share: Partial<Pick<DatasetMeta, 'shareId' | 'shareRol' | 'shareLeden' | 'shareSha' | 'shareEigenaar' | 'rawSha'>>) => void
   removeDataset: (id: string) => Promise<void>
   toggleVisibility: (id: string) => void
   setFilter: (id: string, filter: Partial<DatasetFilter>) => void
@@ -106,6 +109,7 @@ export const useDatasetStore = create<DatasetState>()(
           bestandsnaam, toegevoegd: new Date().toISOString(),
           ...(bestaand?.shareId ? { shareId: bestaand.shareId, shareRol: bestaand.shareRol, shareLeden: bestaand.shareLeden, shareEigenaar: bestaand.shareEigenaar, shareSha: bestaand.shareSha } : {}),
           ...(opties.shareId ? { shareId: opties.shareId, shareRol: opties.shareRol, shareEigenaar: opties.shareEigenaar, shareSha: opties.shareSha } : {}),
+          ...(opties.rawSha ? { rawSha: opties.rawSha } : {}),
         }
         set(state => ({
           datasets: bestaand ? state.datasets.map(d => d.id === id ? meta : d) : [...state.datasets, meta],

@@ -67,11 +67,12 @@ export function DatasetSharePanel({ meta }: { meta: DatasetMeta }) {
     updateShare(meta.id, { shareLeden: members.filter(e => e !== normalizeEmail(user.email!)) })
   })
 
+  // Stoppen met delen haalt alleen de anderen weg; op je eigen toestellen blijft de laag staan.
   const handleStop = () => run('Bezig…', async () => {
-    if (!meta.shareId) return
+    if (!meta.shareId || !user?.email) return
     if (!window.confirm(`Stoppen met delen? “${meta.naam}” verdwijnt dan bij ${leden.length === 1 ? leden[0] : `${leden.length} mensen`}.`)) return
-    await deleteSharedDataset(meta.shareId)
-    updateShare(meta.id, { shareId: undefined, shareRol: undefined, shareEigenaar: undefined, shareLeden: undefined, shareSha: undefined })
+    await setSharedDatasetMembers(meta.shareId, user.email, [])
+    updateShare(meta.id, { shareLeden: [] })
   })
 
   return (

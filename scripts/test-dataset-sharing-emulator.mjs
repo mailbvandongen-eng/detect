@@ -128,6 +128,18 @@ try {
   })
   pass('stoppen met delen verwijdert kenmerken en alle stukken')
 
+  // Alleen voor jezelf (synchroniseren tussen eigen toestellen)
+  const a2 = client(owner) // tweede toestel, zelfde account
+  const id3 = a.newSharedDatasetId()
+  const r3 = await a.publishSharedDataset(owner, small, info, [], id3)
+  assert.ok(r3.rawSha && r3.rawSha === await a.datasetFingerprint(small), 'vingerafdruk van de inhoud')
+  const own = await firestore.getDocs(firestore.query(firestore.collection(a2.db, 'sharedDatasets'), firestore.where('memberEmails', 'array-contains', 'owner@example.com')))
+  const rec4 = own.docs.find(d => d.id === id3).data()
+  assert.deepEqual(rec4.memberEmails, ['owner@example.com']); assert.equal(rec4.rawSha, r3.rawSha)
+  assert.deepEqual(await a2.downloadSharedDataset(id3, rec4), small)
+  await assertFails(firestore.getDoc(firestore.doc(b.db, 'sharedDatasets', id3)))
+  pass('laag alleen voor jezelf: tweede toestel met hetzelfde account haalt hem op, een ander niet')
+
   console.log(`${count} deeltests met de echte regels geslaagd`)
 } finally {
   await env.cleanup()

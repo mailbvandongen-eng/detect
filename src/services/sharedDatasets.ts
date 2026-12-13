@@ -29,6 +29,8 @@ export interface SharedDatasetRecord {
   bytes: number
   compressed: boolean
   sha256: string
+  /** Vingerafdruk van de inhoud (los van de compressie), om hetzelfde bestand op twee toestellen te herkennen. */
+  rawSha?: string
   ready: boolean
   updatedAt: string
 }
@@ -49,6 +51,11 @@ async function sha256(bytes: Uint8Array): Promise<string> {
 async function streamBytes(stream: ReadableStream<Uint8Array>): Promise<Uint8Array> {
   const buffer = await new Response(stream).arrayBuffer()
   return new Uint8Array(buffer)
+}
+
+/** Vingerafdruk van de inhoud van een vondstenlaag. */
+export async function datasetFingerprint(data: DetectDatasetFile): Promise<string> {
+  return sha256(new TextEncoder().encode(JSON.stringify(data)))
 }
 
 export async function encodeDataset(data: DetectDatasetFile): Promise<{ bytes: Uint8Array; compressed: boolean }> {
@@ -95,11 +102,12 @@ export interface ShareInfo {
  */
 export async function publishSharedDataset(
   owner: ShareOwner, data: DetectDatasetFile, info: ShareInfo, emails: string[], existingId?: string,
-): Promise<{ id: string; sha256: string }> {
+): Promise<{ id: string; sha256: string; rawSha: string }> {
   const ownerEmail = normalizeEmail(owner.email)
   const members = [...new Set([ownerEmail, ...emails.map(normalizeEmail).filter(isValidEmail)])]
   const { bytes, compressed } = await encodeDataset(data)
   const hash = await sha256(bytes)
+  const rawSha = await datasetFingerprint(data)
   const ref = existingId ? doc(db, SHARED_DATASETS, existingId) : doc(collection(db, SHARED_DATASETS))
   const current = existingId ? await getDoc(ref).catch(() => null) : null
   const parts = splitBytes(bytes)
@@ -108,11 +116,11 @@ export async function publishSharedDataset(
     naam: info.naam, ...(info.bron ? { bron: info.bron } : {}), ...(info.bronUrl ? { bronUrl: info.bronUrl } : {}),
     ...(info.licentie ? { licentie: info.licentie } : {}), kleur: info.kleur,
     plekken: data.plekken.lon.length, vondsten: data.vondsten.p.length,
-    chunkCount: parts.length, bytes: bytes.length, compressed, sha256: hash, updatedAt: new Date().toISOString(),
+    chunkCount: parts.length, bytes: bytes.length, compressed, sha256: hash, rawSha, updatedAt: new Date().toISOString(),
   }
   if (current?.exists() && (current.data() as SharedDatasetRecord).sha256 === hash && (current.data() as SharedDatasetRecord).ready) {
     await updateDoc(ref, { memberEmails: members, naam: info.naam, kleur: info.kleur, updatedAt: base.updatedAt })
-    return { id: ref.id, sha256: hash }
+    return { id: ref.id, sha256: hash, rawSha }
   }
   // Eerst "niet klaar", dan de stukken, dan klaar: een ontvanger haalt nooit een half bestand op.
   await setDoc(ref, { ...base, ready: false })
@@ -122,7 +130,7 @@ export async function publishSharedDataset(
   const old = await getDocs(collection(db, SHARED_DATASETS, ref.id, 'chunks'))
   await Promise.all(old.docs.filter(d => Number(d.data().index) >= parts.length).map(d => deleteDoc(d.ref)))
   await updateDoc(ref, { ready: true })
-  return { id: ref.id, sha256: hash }
+  return { id: ref.id, sha256: hash, rawSha }
 }
 
 /** Nieuw id vooraf, zodat de eigen laag al gekoppeld is voordat de cloud antwoordt. */

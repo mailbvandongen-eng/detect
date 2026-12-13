@@ -13,11 +13,19 @@ export function DatasetLayerItem({ meta }: { meta: DatasetMeta }) {
   const filtered = datasetHasActiveFilter(meta)
 
   const gedeeld = !!meta.shareId && (meta.shareRol === 'ontvanger' || (meta.shareLeden || []).length > 0)
+  const inCloud = meta.shareRol === 'eigenaar' && !!meta.shareId
   const handleDelete = async () => {
-    const ook = meta.shareRol === 'eigenaar' && meta.shareId && (meta.shareLeden || []).length > 0
-    if (!window.confirm(`Laag “${meta.naam}” met ${meta.vondsten.toLocaleString('nl-NL')} vondsten van dit toestel verwijderen?${ook ? ' Hij verdwijnt dan ook bij de mensen met wie je hem deelt.' : ''}`)) return
-    if (meta.shareRol === 'eigenaar' && meta.shareId) {
-      try { await deleteSharedDataset(meta.shareId) } catch { /* geen verbinding: alleen lokaal weg */ }
+    const anderen = (meta.shareLeden || []).length > 0
+    const waar = inCloud ? `op al je toestellen${anderen ? ' en bij de mensen met wie je hem deelt' : ''}` : 'van dit toestel'
+    if (!window.confirm(`Laag “${meta.naam}” met ${meta.vondsten.toLocaleString('nl-NL')} vondsten ${waar} verwijderen?`)) return
+    if (inCloud && meta.shareId) {
+      try {
+        await deleteSharedDataset(meta.shareId)
+      } catch {
+        // Zonder verbinding niet alleen lokaal weghalen: dan zou hij later terugkomen.
+        window.alert('Verwijderen lukte niet: geen verbinding met de cloud. Probeer het straks opnieuw.')
+        return
+      }
     }
     void removeDataset(meta.id)
     setExpanded(false)
@@ -69,7 +77,7 @@ export function DatasetLayerItem({ meta }: { meta: DatasetMeta }) {
       {expanded && (
         <div className="mx-1 mb-2 mt-1 space-y-2 rounded-lg border border-gray-200 bg-white p-2 shadow-sm">
           <p className="text-[11px] text-gray-600">
-            {meta.vondsten.toLocaleString('nl-NL')} vondsten op {meta.plekken.toLocaleString('nl-NL')} plekken.{meta.shareRol === 'ontvanger' ? '' : ' Staat op dit toestel.'}
+            {meta.vondsten.toLocaleString('nl-NL')} vondsten op {meta.plekken.toLocaleString('nl-NL')} plekken.{meta.shareRol === 'ontvanger' ? '' : inCloud && meta.shareSha ? ' Staat op al je toestellen.' : ' Staat op dit toestel.'}
             {meta.bron ? ` Bron: ${meta.bron}.` : ''}
           </p>
           <DatasetSharePanel meta={meta} />
