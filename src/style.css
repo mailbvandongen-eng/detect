@@ -1291,3 +1291,6 @@ input[type="range"]:disabled {
 [data-detect-color-scheme="dark"] .legend-total {
   border-top-color: #4b5563;
 }
+
+/* Carrouselbeheer: alle knoppen minstens 44 px (vingervriendelijk op iPhone). */
+.detect-window [data-carousel-beheer] button { min-height: 44px; }

@@ -11,6 +11,7 @@ import { useMapStore } from './mapStore'
 import { useCustomLayerStore } from './customLayerStore'
 import { useCustomPointLayerStore } from './customPointLayerStore'
 import { useDatasetStore } from './datasetStore'
+import { normaliseerCarrousels, zetOudeEigenStandenOm, type CarouselConfig } from '../config/carouselDefaults'
 import { runCarouselReset } from './carouselReset'
 
 export interface PresetLayerState {
@@ -285,6 +286,8 @@ interface PresetState {
   presets: Preset[]
   customDefaults: Preset[] | null
   updatedAt: number
+  /** Eigen samenstelling van de carrousels (Periode, Ondergrond); ontbreekt = standaard. Gaat mee met de presets in de cloud-sync. */
+  carrousels: CarouselConfig
   applyPreset: (id: string) => void
   createPreset: (name: string, icon: string, rememberMapView?: boolean) => void
   updatePreset: (id: string, changes: Partial<Pick<Preset, 'name' | 'icon' | 'layers' | 'baseLayer' | 'layerOpacities' | 'layerStates' | 'customLayerStates' | 'mapView'>>) => void
@@ -402,6 +405,16 @@ export function normalizePresetCollection(presets: Preset[]): Preset[] {
 
   const saved = new Map(presets.map(preset => [preset.id, preset]))
   return [...BUILT_IN_PRESETS.map(preset => normalizePreset(saved.get(preset.id) ?? preset)), ...custom]
+}
+
+/**
+ * Cloud- of lokale gegevens naar een geldige toestand: presets genormaliseerd, carrouselsamenstelling
+ * geldig, en oude eigen versies per stand (verborgen presets stand-...) omgezet in de samenstelling.
+ */
+export function normaliseerPresetGegevens(value: { presets: Preset[]; carrousels?: unknown }): { presets: Preset[]; carrousels: CarouselConfig } {
+  const gewoon = normalizePresetCollection(value.presets)
+  const { presets, carrousels } = zetOudeEigenStandenOm(gewoon, normaliseerCarrousels(value.carrousels))
+  return { presets, carrousels }
 }
 
 /** Presets die in de lijst staan (verborgen presets blijven bewaard maar zijn niet te kiezen). */
@@ -597,6 +610,7 @@ export const usePresetStore = create<PresetState>()(
       presets: [...BUILT_IN_PRESETS],
       customDefaults: null,
       updatedAt: 0,
+      carrousels: {},
 
       applyPreset: (id: string) => {
         const rawPreset = get().presets.find(p => p.id === id)
@@ -669,13 +683,14 @@ export const usePresetStore = create<PresetState>()(
     {
       name: 'detectorapp-presets',
       storage: createJSONStorage(() => accountStorage),
-      version: 34,
+      version: 35,
       migrate: (persistedState: unknown, version: number) => {
         if (!persistedState || typeof persistedState !== 'object') {
           return {
             presets: [...BUILT_IN_PRESETS],
             customDefaults: null,
-            updatedAt: 0
+            updatedAt: 0,
+            carrousels: {}
           }
         }
 
@@ -684,15 +699,18 @@ export const usePresetStore = create<PresetState>()(
         if (version < 13) {
           return {
             presets: [...BUILT_IN_PRESETS],
-            customDefaults: null
+            customDefaults: null,
+            carrousels: {}
           }
         }
 
+        // Versie 35: eigen versies per carrouselstand worden onderdeel van de carrouselsamenstelling.
+        const gegevens = normaliseerPresetGegevens({ presets: Array.isArray(state.presets) ? state.presets : [...BUILT_IN_PRESETS], carrousels: state.carrousels })
+
         return {
           ...state,
-          presets: Array.isArray(state.presets)
-            ? normalizePresetCollection(state.presets)
-            : [...BUILT_IN_PRESETS],
+          presets: gegevens.presets,
+          carrousels: gegevens.carrousels,
           customDefaults: Array.isArray(state.customDefaults)
             ? normalizePresetCollection(state.customDefaults)
             : null,

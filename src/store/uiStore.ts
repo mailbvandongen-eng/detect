@@ -8,7 +8,7 @@ export type UIWindowId =
   | 'monumentFilter' | 'datasetFilter' | 'vondstForm' | 'vondstDashboard' | 'createLayer' | 'addPoint'
   | 'layerManager' | 'layerDashboard' | 'routeDashboard' | 'importLayer' | 'print'
   | 'placeList' | 'opacity' | 'timeTravel' | 'measure' | 'draw'
-  | 'permissionEditor' | 'permissionOwners'
+  | 'permissionEditor' | 'permissionOwners' | 'carousel'
 
 interface UIState {
   placeListScope: PlaceListScope

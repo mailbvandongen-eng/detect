@@ -31,7 +31,7 @@ const server=await createServer({configFile:false,optimizeDeps:{noDiscovery:true
 await server.listen();let browser,page
 try{
  browser=await webkit.launch({headless:true});const context=await browser.newContext({...devices['iPhone 13']});page=await context.newPage();page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('Browser error:',e.stack)});page.on('dialog',d=>d.accept());
- const url=server.resolvedUrls.local[0]+'list-test';await page.goto(url);await page.waitForFunction(()=>!!window.test);console.log('Fixture ready');
+ const url=server.resolvedUrls.local[0]+'list-test?ingangen=aan';await page.goto(url);await page.waitForFunction(()=>!!window.test);console.log('Fixture ready');
  const open=scope=>page.evaluate(scope=>window.test.ui.getState().openPlaceList(scope),scope)
  const row=name=>page.locator('.place-list-row').filter({has:page.locator('strong').filter({hasText:name})})
  const checkDropdownArrows=async()=>{const styles=await page.locator('.place-list-window select').evaluateAll(els=>els.map(el=>{const s=getComputedStyle(el);return {padding:s.paddingRight,repeat:s.backgroundRepeat,size:s.backgroundSize,position:s.backgroundPosition,image:s.backgroundImage}}));assert.ok(styles.length);for(const s of styles){assert.equal(s.padding,'32px');assert.equal(s.repeat,'no-repeat');assert.equal(s.size,'16px 16px');assert.ok(s.position.includes('10px'),JSON.stringify(s));assert.ok(s.image.includes('data:image/svg+xml'))}}

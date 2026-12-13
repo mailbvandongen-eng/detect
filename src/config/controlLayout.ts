@@ -15,6 +15,24 @@ const SAFE_TOP = 'max(0.5rem, env(safe-area-inset-top, 0.5rem))'
 // Onderaan boven de thuisbalk van de iPhone blijven (beginscherm-app).
 export const SAFE_BOTTOM = `max(${CONTROL_EDGE}px, env(safe-area-inset-bottom, 0px))`
 
+/**
+ * Ingangen die tijdelijk uit beeld zijn (13 dec 2026, Bob: de carrousels vervangen ze, hij test eerst).
+ * Code, opgeslagen presets, cloud-sync en de functies zelf blijven bestaan.
+ * Terugzetten: zet de waarde op true.
+ */
+export const INGANGEN = {
+  /** Knop Presets (bladwijzer) met het presetvenster. */
+  presetKnop: false,
+  /** Knop en link 'Zoek in monumenten' in de zoekbalk. */
+  monumentZoeken: false,
+}
+
+// Alleen voor tests: ?ingangen=aan zet beide ingangen terug, zodat de preset- en monumentschermen testbaar blijven.
+if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('ingangen') === 'aan') {
+  INGANGEN.presetKnop = true
+  INGANGEN.monumentZoeken = true
+}
+
 export type ControlDockId = 'topRight' | 'topRow' | 'left' | 'bottomLeft' | 'bottomRight' | 'bottomRow'
 
 export const CONTROL_LAYOUT = {
@@ -24,11 +42,11 @@ export const CONTROL_LAYOUT = {
   topRow: ['search'],
   /** Linkerkolom onder het weerblok, van boven naar beneden. */
   left: ['measure', 'draw', 'print'],
-  /** Linkerkolom onderaan, van beneden naar boven. */
-  bottomLeft: ['reset', 'presets', 'monumentFilter', 'datasetFilter', 'periode'],
-  /** Rechterkolom onderaan, van beneden naar boven; GPS staat in de hoek. */
-  bottomRight: ['gps', 'opacity', 'timeTravel', 'ondergrond'],
-  /** Onderste rij, van rechts naar links naast de GPS-knop. */
+  /** Linkerkolom onderaan, van beneden naar boven; Periode onderaan, de vondstendiamant direct erboven. */
+  bottomLeft: ['periode', 'datasetFilter', 'reset', 'monumentFilter', 'presets'],
+  /** Rechterkolom onderaan, van beneden naar boven; Ondergrond staat op dezelfde hoogte als Periode (links). */
+  bottomRight: ['ondergrond', 'gps', 'opacity', 'timeTravel'],
+  /** Onderste rij, van rechts naar links naast de Ondergrond-knop. */
   bottomRow: ['vondst', 'route', 'routeExtra'],
 } as const satisfies Record<ControlDockId, readonly string[]>
 

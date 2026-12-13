@@ -184,7 +184,17 @@ function verwijder(map: OlMap, item: Rendered) {
   map.removeLayer(item.layer)
   map.removeLayer(item.bollen)
   // Een laag die nog nooit getekend is (de bollenlaag in puntenstand) heeft geen WebGL-hulpmiddelen om op te ruimen.
-  for (const laag of [item.layer, item.bollen]) { try { laag.dispose() } catch { /* nooit getekend */ } }
+  // Pas opruimen na het volgende tekenen: het laatste kaartbeeld verwijst nog naar de laag, en een
+  // lettertype dat daarna laadt (redrawText) liep anders tegen een laag zonder staat aan.
+  let klaar = false
+  const ruim = () => {
+    if (klaar) return
+    klaar = true
+    for (const laag of [item.layer, item.bollen]) { try { laag.dispose() } catch { /* nooit getekend */ } }
+  }
+  map.once('postrender', ruim)
+  window.setTimeout(ruim, 1500)
+  map.render()
 }
 
 /** Zet de zichtbare grote puntenlagen op de kaart en houdt ze gelijk met het filter. */

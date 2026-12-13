@@ -21,7 +21,7 @@ try {
     const errors = [], archis = []
     page.on('pageerror', e => errors.push(e.message))
     page.on('request', r => { if (r.url().includes('/data/archis/')) archis.push(r.url().split('/').pop().split('?')[0]) })
-    await page.goto(base, { waitUntil: 'domcontentloaded' })
+    await page.goto(base + '?ingangen=aan', { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => document.querySelector('canvas'), null, { timeout: 60000 })
     await page.evaluate(async () => {
       window.__m = {
@@ -62,7 +62,7 @@ try {
     // 2. ARCHIS-lagen laden pas bij het kiezen
     assert.equal(archis.length, 0, 'nog niets van ARCHIS opgehaald')
     await openPresets()
-    await page.locator('[data-preset-id="detectie-metaal"] button').first().click()
+    await page.locator('[data-preset-id="detectie-metaal"] button').first().click({ force: true })
     await page.waitForFunction(() => Object.values(window.__m.ds.useDatasetStore.getState().vastStatus).some(x => x.status === 'klaar'), null, { timeout: 120000 })
     let s = await stand()
     assert.deepEqual(s.vast, ['vast:archis-metaal'], 'Metaal: alleen ARCHIS metaal')
@@ -79,7 +79,7 @@ try {
 
     // 3. Steentijd: stuifzand actief + AMK + geomorfologie + ARCHIS steentijd; metaal gaat uit
     await openPresets()
-    await page.locator('[data-preset-id="steentijd-stuifzand"] button').first().click()
+    await page.locator('[data-preset-id="steentijd-stuifzand"] button').first().click({ force: true })
     await page.waitForFunction(() => window.__m.ds.getLoadedDataset('vast:archis-steentijd') && window.__m.layer.getState().layers['Stuifzand actief'], null, { timeout: 120000 })
     s = await stand()
     assert.deepEqual(s.vast, ['vast:archis-steentijd'], 'Steentijd: metaal uit, steentijd aan')
@@ -98,7 +98,7 @@ try {
     const snap = await page.evaluate(() => window.__m.preset.captureCurrentPresetSnapshot())
     assert.deepEqual(snap.vasteLagen, ['vast:archis-steentijd'], 'momentopname onthoudt vaste lagen')
     await openPresets()
-    await page.locator('[data-preset-id="detectie-uitgebreid"] button').first().click()
+    await page.locator('[data-preset-id="detectie-uitgebreid"] button').first().click({ force: true })
     await page.waitForTimeout(500)
     s = await stand()
     assert.deepEqual(s.vast, [], 'Detectie: ARCHIS uit'); assert.deepEqual(s.geladen, [])

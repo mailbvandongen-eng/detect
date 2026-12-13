@@ -9,6 +9,7 @@ import { Popup } from './components/Map/Popup'
 import { LongPressMenu } from './components/Map/LongPressMenu'
 import { PresetButtons } from './components/UI/PresetButtons'
 import { CarouselButtons } from './components/UI/CarouselButtons'
+import { CarouselManager } from './components/UI/CarouselManager'
 import { CompassButton } from './components/UI/CompassButton'
 import { OpacitySliders } from './components/UI/OpacitySliders'
 import { SearchBox } from './components/UI/SearchBox'
@@ -168,6 +169,7 @@ function App() {
       <HamburgerMenu />
       <PresetButtons />
       <CarouselButtons />
+      <CarouselManager />
       <MeasureTool />
       <DrawTool />
       <PrintTool />

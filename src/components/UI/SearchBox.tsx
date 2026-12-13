@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { Search, X, ExternalLink, Landmark } from 'lucide-react'
+import { INGANGEN } from '../../config/controlLayout'
 import { useMapStore, useSettingsStore, useUIStore } from '../../store'
 import { fromLonLat } from 'ol/proj'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -264,14 +265,14 @@ export function SearchBox() {
           placeholder="Zoek adres of plaats in Europa..."
           className="search-input"
         />
-        <button
+        {INGANGEN.monumentZoeken && <button
           onClick={openMonuments}
           className="search-clear"
           title="Zoek in monumenten"
           aria-label="Zoek in monumenten"
         >
           <Landmark size={18} className="text-purple-500" />
-        </button>
+        </button>}
         <button
           onClick={collapse}
           className="search-clear"
@@ -325,8 +326,8 @@ export function SearchBox() {
 
       {isOpen && !searching && !searchError && query.trim().length >= 2 && results.length === 0 && (
         <div className="search-loading">
-          Geen locaties gevonden.{' '}
-          <button type="button" onClick={openMonuments} className="underline text-purple-600 bg-transparent border-0 p-0">Zoek in monumenten</button>
+          Geen locaties gevonden.
+          {INGANGEN.monumentZoeken && <>{' '}<button type="button" onClick={openMonuments} className="underline text-purple-600 bg-transparent border-0 p-0">Zoek in monumenten</button></>}
         </div>
       )}
     </div>

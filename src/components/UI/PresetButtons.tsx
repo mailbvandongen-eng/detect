@@ -10,6 +10,7 @@ import { runCarouselReset } from '../../store/carouselReset'
 import { useCustomLayerStore } from '../../store/customLayerStore'
 import { useCustomPointLayerStore } from '../../store/customPointLayerStore'
 import { useControlSlot } from '../../hooks/useControlSlot'
+import { INGANGEN } from '../../config/controlLayout'
 import { AppWindow } from './AppWindow'
 import { BASE_LAYER_NAMES } from '../../config/baseLayers'
 
@@ -211,7 +212,7 @@ export function PresetButtons() {
   }
 
   const resetSlot = useControlSlot('reset')
-  const presetsSlot = useControlSlot('presets')
+  const presetsSlot = useControlSlot('presets', INGANGEN.presetKnop)
 
   return (
     <>
@@ -226,7 +227,7 @@ export function PresetButtons() {
         <RotateCcw size={20} className="text-gray-600 drop-shadow-[1px_1px_1px_rgba(0,0,0,0.15)]" />
       </motion.button>
 
-      <motion.button
+      {INGANGEN.presetKnop && <motion.button
         onClick={togglePresetsPanel}
         style={presetsSlot}
         className="fixed z-[800] w-11 h-11 flex items-center justify-center bg-white/80 hover:bg-white/90 rounded-xl shadow-sm border-0 outline-none transition-colors backdrop-blur-sm"
@@ -239,7 +240,7 @@ export function PresetButtons() {
         ) : (
           <Bookmark size={20} className="text-gray-600 drop-shadow-[1px_1px_1px_rgba(0,0,0,0.15)]" />
         )}
-      </motion.button>
+      </motion.button>}
 
       {undoSnapshot && (
         <div
@@ -255,7 +256,7 @@ export function PresetButtons() {
       )}
 
       <AppWindow
-        isOpen={presetsPanelOpen}
+        isOpen={presetsPanelOpen && INGANGEN.presetKnop}
         title="Presets"
         icon={<Bookmark size={18} />}
         placement="left"

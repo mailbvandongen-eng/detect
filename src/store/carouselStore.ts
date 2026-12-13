@@ -2,216 +2,339 @@
  * Carrousels: één knop die per tik de volgende stand van een reeks kiest.
  *  - Periode: vondsten, monumenten en periodekaarten (Steentijd tot Nieuwe tijd).
  *  - Ondergrond: reliëf, bodem, stuifzand en veen.
- * Elke carrousel schakelt alleen zijn eigen lagen; die van de ander blijven staan.
- * De uit-stand zet terug wat er vóór de carrousel stond. Een eigen versie van een stand
- * wordt opgeslagen als verborgen preset (id stand-<carrousel>-<stand>), zodat opslag
- * en cloud-sync van presets ongewijzigd werken.
+ * De standen zijn van de gebruiker (2.46.0): standaard staan ze in src/config/carouselDefaults.ts,
+ * een eigen samenstelling staat in presetStore.carrousels (lokaal + cloud-sync mee met de presets).
+ * Elke carrousel schakelt alleen de lagen die in zijn eigen standen staan; die van de ander blijven staan.
+ * De uit-stand zet terug wat er vóór de carrousel stond.
  */
 import { create } from 'zustand'
 import { useLayerStore } from './layerStore'
 import { useDatasetStore } from './datasetStore'
-import { usePresetStore, eigenStandId, type Preset } from './presetStore'
+import { useCustomLayerStore } from './customLayerStore'
+import { useCustomPointLayerStore } from './customPointLayerStore'
+import { usePresetStore } from './presetStore'
 import { registerCarouselReset } from './carouselReset'
 import { EMPTY_FILTER, type DatasetFilter } from '../datasets/detectDataset'
 import { VASTE_LAGEN } from '../datasets/vasteLagen'
+import { BASE_LAYER_NAMES } from '../config/baseLayers'
+import {
+  CAROUSEL_NAMEN, STANDAARD_STANDEN, laagSleutel, standenVan,
+  type CarouselId, type Stand, type StandLaag,
+} from '../config/carouselDefaults'
 
-export type CarouselId = 'periode' | 'ondergrond'
-
-export interface StandDef {
-  id: string
-  /** Korte naam, op de knop. */
-  naam: string
-  /** Laag → dekking. */
-  lagen: Record<string, number>
-  /** Vaste ARCHIS-laag → hoofdperioden voor het filter (leeg = alles). */
-  vaste?: Record<string, string[]>
-}
-
-const STEEN = ['Paleolithicum', 'Mesolithicum', 'Neolithicum']
-const AMK = { 'AMK Monumenten': 0.6 }
-const STEENTIJD = 'vast:archis-steentijd', METAAL = 'vast:archis-metaal', AW_OUD = 'vast:archis-aardewerk-vroeg', AW_NIEUW = 'vast:archis-aardewerk-laat', BOT = 'vast:archis-verbrand-bot'
-
-/**
- * Per periode alleen lagen die in Detect echt bestaan. Metaal begint bij de bronstijd
- * (in de steentijd is er geen metaal). Paleokaarten: jaartal van de RCE-kaart bij de periode.
- */
-export const PERIODE_STANDEN: StandDef[] = [
-  { id: 'steentijd', naam: 'Steentijd', lagen: { ...AMK, 'Stuifzand actief': 0.85, 'Hunebedden': 1, 'Paleokaart 5500 v.Chr.': 0.5 },
-    vaste: { [STEENTIJD]: STEEN, [AW_OUD]: STEEN, [BOT]: STEEN } },
-  { id: 'bronstijd', naam: 'Bronstijd', lagen: { ...AMK, 'Grafheuvels': 1, 'Paleokaart 1500 v.Chr.': 0.5 },
-    vaste: { [METAAL]: ['Bronstijd'], [AW_OUD]: ['Bronstijd'], [BOT]: ['Bronstijd'] } },
-  { id: 'ijzertijd', naam: 'IJzertijd', lagen: { ...AMK, 'Paleokaart 500 v.Chr.': 0.5 },
-    vaste: { [METAAL]: ['IJzertijd'], [AW_OUD]: ['IJzertijd'], [BOT]: ['IJzertijd'] } },
-  { id: 'romeins', naam: 'Romeins', lagen: { ...AMK, 'Romeinse wegen (regio)': 1, 'Romeinse Forten': 1, 'Paleokaart 100 n.Chr.': 0.5 },
-    vaste: { [METAAL]: ['Romeinse tijd'], [AW_OUD]: ['Romeinse tijd'] } },
-  { id: 'vroege-me', naam: 'Vroege ME', lagen: { ...AMK, 'Paleokaart 800 n.Chr.': 0.5 },
-    vaste: { [METAAL]: ['Vroege middeleeuwen'], [AW_NIEUW]: ['Vroege middeleeuwen'] } },
-  { id: 'late-me', naam: 'Late ME', lagen: { ...AMK, 'Kastelen': 1 },
-    vaste: { [METAAL]: ['Late middeleeuwen'], [AW_NIEUW]: ['Late middeleeuwen'] } },
-  { id: 'nieuwe-tijd', naam: 'Nieuwe tijd', lagen: { ...AMK, 'TMK 1850': 0.55, 'Bonnebladen 1900': 0.5 },
-    vaste: { [METAAL]: ['Nieuwe tijd'], [AW_NIEUW]: ['Nieuwe tijd'] } },
-]
-
-const MULTI = 'AHN4 Multi-Hillshade NL', HOOGTE = 'AHN4 Hoogtekaart Kleur', HILL = 'AHN4 Hillshade NL'
-export const ONDERGROND_STANDEN: StandDef[] = [
-  { id: 'relief', naam: 'Reliëf', lagen: { [HOOGTE]: 0.5, [MULTI]: 0.5, 'Geomorfologie': 0.5 } },
-  { id: 'lidar', naam: 'LiDAR', lagen: { [MULTI]: 1 } },
-  { id: 'hoogte', naam: 'Hoogte', lagen: { [HOOGTE]: 1 } },
-  { id: 'geomorfologie', naam: 'Geomorf.', lagen: { [HILL]: 0.6, 'Geomorfologie': 0.6 } },
-  { id: 'bodem', naam: 'Bodem', lagen: { [HILL]: 0.6, 'Bodemkaart': 0.6 } },
-  { id: 'stuifzand', naam: 'Stuifzand', lagen: { [HILL]: 0.6, 'Stuifzand rond 1900': 0.7, 'Stuifzandrelict': 0.8, 'Stuifzand gefixeerd': 0.8, 'Stuifzand actief': 0.85 } },
-  { id: 'veen', naam: 'Veen', lagen: { 'Bodemkaart': 0.6, 'Veengebieden': 0.7 } },
-]
-
-export const CAROUSELS: Record<CarouselId, { standen: StandDef[]; naam: string }> = {
-  periode: { standen: PERIODE_STANDEN, naam: 'Periode' },
-  ondergrond: { standen: ONDERGROND_STANDEN, naam: 'Ondergrond' },
-}
-
-const beheerd = (c: CarouselId) => new Set(CAROUSELS[c].standen.flatMap(s => Object.keys(s.lagen)))
+export type { CarouselId, Stand, StandLaag }
+export { CAROUSEL_NAMEN }
 export const VASTE_IDS = VASTE_LAGEN.map(l => l.id)
 
-interface Snapshot {
-  lagen: Record<string, { visible: boolean; opacity: number }>
-  vaste: Record<string, { zichtbaar: boolean; filter: DatasetFilter }>
+const kopie = <T,>(x: T): T => JSON.parse(JSON.stringify(x))
+
+/** De standen van een carrousel nu: eigen samenstelling of standaard. */
+export function standenNu(c: CarouselId): Stand[] {
+  return standenVan(usePresetStore.getState().carrousels, c)
 }
 
-interface Effectief { lagen: Record<string, number>; vaste: Record<string, string[]> }
-
-function eigenPreset(c: CarouselId, standId: string): Preset | undefined {
-  const id = eigenStandId(c, standId)
-  return usePresetStore.getState().presets.find(p => p.id === id)
+/** Haakje voor schermen: ververst bij elke wijziging van de samenstelling. */
+export function useStanden(c: CarouselId): Stand[] {
+  return usePresetStore(s => standenVan(s.carrousels, c))
 }
 
-/** De eigen versie van de gebruiker, anders de standaard. */
-function effectief(c: CarouselId, def: StandDef): Effectief {
-  const eigen = eigenPreset(c, def.id)
-  if (!eigen) return { lagen: def.lagen, vaste: def.vaste ?? {} }
-  const lagen: Record<string, number> = {}
-  for (const naam of eigen.layers) if (beheerd(c).has(naam)) lagen[naam] = eigen.layerOpacities?.[naam] ?? def.lagen[naam] ?? 1
-  const vaste: Record<string, string[]> = {}
-  if (c === 'periode') for (const id of eigen.vasteLagen ?? []) vaste[id] = eigen.vasteFilters?.[id] ?? []
-  return { lagen, vaste }
+export const heeftEigenSamenstelling = (c: CarouselId) => !!usePresetStore.getState().carrousels[c]
+
+interface SnapLaag { aan: boolean; dekking?: number; filter?: DatasetFilter }
+interface Snapshot { lagen: Record<string, SnapLaag>; basis: string | null }
+
+const beheerd = (c: CarouselId): Map<string, StandLaag> => {
+  const m = new Map<string, StandLaag>()
+  for (const s of standenNu(c)) for (const l of s.lagen) if (!m.has(laagSleutel(l))) m.set(laagSleutel(l), l)
+  return m
 }
+
+const andere = (c: CarouselId): CarouselId => c === 'periode' ? 'ondergrond' : 'periode'
+
+/** Lagen die de andere carrousel nu nodig heeft. */
+function gedeeldDoorAndere(c: CarouselId, sleutel: string): boolean {
+  const o = andere(c)
+  const id = useCarouselStore.getState().actief[o]
+  const def = standenNu(o).find(s => s.id === id)
+  return !!def && def.lagen.some(l => laagSleutel(l) === sleutel)
+}
+
+function huidigeBasis(): string | null {
+  const v = useLayerStore.getState().visible
+  return (BASE_LAYER_NAMES as readonly string[]).find(n => v[n]) ?? null
+}
+
+function zetBasis(naam: string) {
+  const L = useLayerStore.getState()
+  for (const n of BASE_LAYER_NAMES) if (n !== naam && L.visible[n]) L.setLayerVisibility(n, false)
+  if (!L.visible[naam]) L.setLayerVisibility(naam, true)
+}
+
+function leesLaag(l: Pick<StandLaag, 'soort' | 'id'>): SnapLaag {
+  switch (l.soort) {
+    case 'laag': { const L = useLayerStore.getState(); return { aan: !!L.visible[l.id], dekking: L.opacity[l.id] ?? 1 } }
+    case 'vast': case 'dataset': { const d = useDatasetStore.getState().datasets.find(x => x.id === l.id); return { aan: !!d?.zichtbaar, filter: d?.filter } }
+    case 'import': { const x = useCustomLayerStore.getState().layers.find(y => y.id === l.id); return { aan: !!x?.visible, dekking: x?.opacity ?? 1 } }
+    case 'punten': { const x = useCustomPointLayerStore.getState().layers.find(y => y.id === l.id); return { aan: !!x?.visible } }
+  }
+}
+
+function schrijfLaag(c: CarouselId, l: Pick<StandLaag, 'soort' | 'id'>, wil: { aan: boolean; dekking?: number; filter?: DatasetFilter }) {
+  if (!wil.aan && gedeeldDoorAndere(c, laagSleutel(l))) return
+  switch (l.soort) {
+    case 'laag': {
+      const L = useLayerStore.getState()
+      if (typeof wil.dekking === 'number') L.setLayerOpacity(l.id, wil.dekking)
+      if (!!L.visible[l.id] !== wil.aan) L.setLayerVisibility(l.id, wil.aan)
+      return
+    }
+    case 'vast': case 'dataset': {
+      const ds = useDatasetStore.getState()
+      const meta = ds.datasets.find(d => d.id === l.id)
+      if (!meta) return
+      if (wil.filter) ds.setFilter(l.id, wil.filter)
+      if (meta.zichtbaar !== wil.aan) ds.toggleVisibility(l.id)
+      return
+    }
+    case 'import': {
+      const s = useCustomLayerStore.getState()
+      const x = s.layers.find(y => y.id === l.id)
+      if (!x) return
+      if (typeof wil.dekking === 'number') s.setOpacity(l.id, wil.dekking)
+      if (x.visible !== wil.aan) s.toggleVisibility(l.id)
+      return
+    }
+    case 'punten': {
+      const s = useCustomPointLayerStore.getState()
+      const x = s.layers.find(y => y.id === l.id)
+      if (x && x.visible !== wil.aan) s.toggleVisibility(l.id)
+    }
+  }
+}
+
+/** Legt de stand van een laag vast vóórdat de carrousel hem aanraakt (alleen als dat nog niet gebeurd is). */
+function zorgSnapshot(c: CarouselId, lagen: Iterable<StandLaag>) {
+  const st = useCarouselStore.getState()
+  const snap: Snapshot = st.voor[c] ?? { lagen: {}, basis: huidigeBasis() }
+  let veranderd = !st.voor[c]
+  for (const l of lagen) {
+    const k = laagSleutel(l)
+    if (!(k in snap.lagen)) { snap.lagen[k] = leesLaag(l); veranderd = true }
+  }
+  if (veranderd) useCarouselStore.setState(s => ({ voor: { ...s.voor, [c]: snap } }))
+}
+
+/** Laat staan wat de gebruiker zelf aan heeft: een laag die niet meer bestaat valt stil weg. */
+function pasToe(c: CarouselId, stand: Stand) {
+  const alles = beheerd(c)
+  zorgSnapshot(c, alles.values())
+  const inStand = new Set(stand.lagen.map(laagSleutel))
+  // Eerst uit (geheugen vrij), dan aan.
+  for (const [k, l] of alles) if (!inStand.has(k)) schrijfLaag(c, l, { aan: false })
+  for (const l of stand.lagen) {
+    schrijfLaag(c, l, {
+      aan: true,
+      dekking: l.soort === 'laag' || l.soort === 'import' ? (l.dekking ?? 1) : undefined,
+      filter: l.soort === 'vast' ? { ...EMPTY_FILTER, perioden: l.perioden ?? [] } : undefined,
+    })
+  }
+  const snap = useCarouselStore.getState().voor[c]
+  if (stand.basis) { zetBasis(stand.basis); useCarouselStore.setState(s => ({ basisGezet: { ...s.basisGezet, [c]: true } })) }
+  else if (useCarouselStore.getState().basisGezet[c] && snap?.basis) { zetBasis(snap.basis); useCarouselStore.setState(s => ({ basisGezet: { ...s.basisGezet, [c]: false } })) }
+}
+
+function zetCarrouselConfig(c: CarouselId, standen: Stand[] | null) {
+  usePresetStore.setState(state => {
+    const carrousels = { ...state.carrousels }
+    if (standen) carrousels[c] = standen; else delete carrousels[c]
+    return { carrousels, updatedAt: Date.now() }
+  })
+}
+
+let teller = 0
+const nieuwId = () => `eigen-${Date.now().toString(36)}${(teller++).toString(36)}`
+
+interface Ongedaan { c: CarouselId; standen: Stand[] | null; tekst: string }
 
 interface CarouselState {
   actief: Record<CarouselId, string | null>
   voor: Record<CarouselId, Snapshot | null>
+  basisGezet: Record<CarouselId, boolean>
+  /** Welke carrousel in het beheervenster openstaat. */
+  beheer: CarouselId | null
+  /** Laatste weghaal-actie, voor Ongedaan maken in het beheervenster. */
+  ongedaan: Ongedaan | null
   kies: (c: CarouselId, standId: string | null) => void
   volgende: (c: CarouselId) => void
   vorige: (c: CarouselId) => void
-  opslaanAlsEigen: (c: CarouselId) => boolean
+  /** Beheer. Elke wijziging past de actieve stand meteen toe. */
+  hernoem: (c: CarouselId, standId: string, naam: string) => void
+  verplaats: (c: CarouselId, standId: string, delta: -1 | 1) => void
+  verwijderStand: (c: CarouselId, standId: string) => void
+  voegStandToe: (c: CarouselId, bron: 'leeg' | 'huidige') => string
+  voegLaagToe: (c: CarouselId, standId: string, laag: StandLaag) => void
+  verwijderLaag: (c: CarouselId, standId: string, sleutel: string) => void
+  zetDekking: (c: CarouselId, standId: string, sleutel: string, dekking: number) => void
+  zetPerioden: (c: CarouselId, standId: string, sleutel: string, perioden: string[]) => void
+  zetBasisVanStand: (c: CarouselId, standId: string, basis: string | null) => void
   terugNaarStandaard: (c: CarouselId) => void
+  maakOngedaan: () => void
+  sluitBeheer: () => void
   /** Beide carrousels uit zonder terug te zetten (na een preset, Reset of Ongedaan maken). */
   wis: () => void
 }
 
-function maakSnapshot(c: CarouselId): Snapshot {
-  const L = useLayerStore.getState()
-  const lagen = Object.fromEntries([...beheerd(c)].map(n => [n, { visible: !!L.visible[n], opacity: L.opacity[n] ?? 1 }]))
-  const vaste = c === 'periode'
-    ? Object.fromEntries(useDatasetStore.getState().datasets.filter(d => d.vast).map(d => [d.id, { zichtbaar: d.zichtbaar, filter: d.filter }]))
-    : {}
-  return { lagen, vaste }
+/** Past een samenstelling aan en past de actieve stand opnieuw toe, zodat de kaart meeverandert. */
+function wijzig(c: CarouselId, maak: (standen: Stand[]) => Stand[], ongedaanTekst?: string) {
+  const voorheen = standenNu(c)
+  const oudBeheerd = beheerd(c)
+  const nieuw = maak(kopie(voorheen))
+  if (ongedaanTekst) useCarouselStore.setState({ ongedaan: { c, standen: usePresetStore.getState().carrousels[c] ? kopie(voorheen) : null, tekst: ongedaanTekst } })
+  zetCarrouselConfig(c, nieuw)
+  herpas(c, oudBeheerd)
 }
 
-function andere(c: CarouselId): CarouselId { return c === 'periode' ? 'ondergrond' : 'periode' }
-
-/** Lagen die de andere carrousel nu nodig heeft (alleen Stuifzand actief wordt door beide gebruikt). */
-function gedeeldDoorAndere(c: CarouselId, naam: string): boolean {
-  const o = andere(c)
-  const id = useCarouselStore.getState().actief[o]
-  if (!id) return false
-  const def = CAROUSELS[o].standen.find(s => s.id === id)
-  return !!def && naam in effectief(o, def).lagen
-}
-
-function zetLaag(c: CarouselId, naam: string, wil: { visible: boolean; opacity?: number }) {
-  const L = useLayerStore.getState()
-  if (typeof wil.opacity === 'number') L.setLayerOpacity(naam, wil.opacity)
-  if (!wil.visible && gedeeldDoorAndere(c, naam)) return
-  if (!!L.visible[naam] !== wil.visible) L.setLayerVisibility(naam, wil.visible)
-}
-
-function zetVast(id: string, zichtbaar: boolean, filter?: DatasetFilter) {
-  const ds = useDatasetStore.getState()
-  const meta = ds.datasets.find(d => d.id === id)
-  if (!meta) return
-  if (filter) ds.setFilter(id, filter)
-  if (meta.zichtbaar !== zichtbaar) ds.toggleVisibility(id)
+function herpas(c: CarouselId, oudBeheerd: Map<string, StandLaag>) {
+  const st = useCarouselStore.getState()
+  const id = st.actief[c]
+  if (!id) return
+  const standen = standenNu(c)
+  const stand = standen.find(s => s.id === id)
+  // Lagen die nergens meer in staan, gaan ook van de kaart.
+  const nu = beheerd(c)
+  for (const [k, l] of oudBeheerd) if (!nu.has(k)) schrijfLaag(c, l, { aan: false })
+  if (!stand) {
+    // De actieve stand is weg: naar de eerste die er is, of uit als er geen is.
+    if (standen[0]) st.kies(c, standen[0].id); else st.kies(c, null)
+    return
+  }
+  pasToe(c, stand)
 }
 
 export const useCarouselStore = create<CarouselState>()((set, get) => ({
   actief: { periode: null, ondergrond: null },
   voor: { periode: null, ondergrond: null },
+  basisGezet: { periode: false, ondergrond: false },
+  beheer: null,
+  ongedaan: null,
 
   kies: (c, standId) => {
-    const { standen } = CAROUSELS[c]
     if (standId === null) {
       const snap = get().voor[c]
-      set(s => ({ actief: { ...s.actief, [c]: null }, voor: { ...s.voor, [c]: null } }))
+      const basisWasGezet = get().basisGezet[c]
+      set(s => ({ actief: { ...s.actief, [c]: null }, voor: { ...s.voor, [c]: null }, basisGezet: { ...s.basisGezet, [c]: false } }))
       if (!snap) return
-      for (const [n, st] of Object.entries(snap.lagen)) zetLaag(c, n, st)
+      const items = Object.entries(snap.lagen).map(([k, v]) => ({ k, v, l: { soort: k.slice(0, k.indexOf(':')) as StandLaag['soort'], id: k.slice(k.indexOf(':') + 1) } }))
       // Eerst uit (geheugen vrij), dan aan.
-      const vaste = Object.entries(snap.vaste)
-      vaste.filter(([, v]) => !v.zichtbaar).forEach(([id, v]) => zetVast(id, false, v.filter))
-      vaste.filter(([, v]) => v.zichtbaar).forEach(([id, v]) => zetVast(id, true, v.filter))
+      items.filter(i => !i.v.aan).forEach(i => schrijfLaag(c, i.l, i.v))
+      items.filter(i => i.v.aan).forEach(i => schrijfLaag(c, i.l, i.v))
+      if (basisWasGezet && snap.basis) zetBasis(snap.basis)
       return
     }
-    const def = standen.find(s => s.id === standId)
+    const def = standenNu(c).find(s => s.id === standId)
     if (!def) return
-    if (!get().voor[c]) set(s => ({ voor: { ...s.voor, [c]: maakSnapshot(c) } }))
     set(s => ({ actief: { ...s.actief, [c]: standId } }))
-    const eff = effectief(c, def)
-    // Lagen uit die deze stand niet nodig heeft, dan aan wat wel nodig is.
-    for (const n of beheerd(c)) if (!(n in eff.lagen)) zetLaag(c, n, { visible: false })
-    for (const [n, op] of Object.entries(eff.lagen)) zetLaag(c, n, { visible: true, opacity: op })
-    if (c === 'periode') {
-      for (const id of VASTE_IDS) if (!(id in eff.vaste)) zetVast(id, false)
-      for (const [id, perioden] of Object.entries(eff.vaste)) zetVast(id, true, { ...EMPTY_FILTER, perioden })
-    }
+    pasToe(c, def)
   },
 
   volgende: c => {
-    const { standen } = CAROUSELS[c]
+    const standen = standenNu(c)
+    if (standen.length === 0) return
     const nu = standen.findIndex(s => s.id === get().actief[c])
     get().kies(c, standen[(nu + 1) % standen.length].id)
   },
 
   vorige: c => {
-    const { standen } = CAROUSELS[c]
+    const standen = standenNu(c)
+    if (standen.length === 0) return
     const nu = standen.findIndex(s => s.id === get().actief[c])
     get().kies(c, standen[(nu <= 0 ? standen.length : nu) - 1].id)
   },
 
-  opslaanAlsEigen: c => {
-    const id = get().actief[c]
-    const def = CAROUSELS[c].standen.find(s => s.id === id)
-    if (!def) return false
-    const L = useLayerStore.getState()
-    const layers = [...beheerd(c)].filter(n => L.visible[n])
-    const vastZichtbaar = c === 'periode' ? useDatasetStore.getState().datasets.filter(d => d.vast && d.zichtbaar) : []
-    const preset: Preset = {
-      id: eigenStandId(c, def.id), name: `Mijn ${def.naam}`, icon: 'Layers', isBuiltIn: false, verborgen: true,
-      layers, layerOpacities: Object.fromEntries(layers.map(n => [n, L.opacity[n] ?? 1])),
-      vasteLagen: vastZichtbaar.map(d => d.id),
-      vasteFilters: Object.fromEntries(vastZichtbaar.map(d => [d.id, d.filter.perioden])),
-    }
-    usePresetStore.setState(state => ({
-      presets: state.presets.some(p => p.id === preset.id) ? state.presets.map(p => p.id === preset.id ? preset : p) : [...state.presets, preset],
-      updatedAt: Date.now(),
-    }))
-    return true
+  hernoem: (c, standId, naam) => {
+    const n = naam.trim().slice(0, 24)
+    if (!n) return
+    wijzig(c, standen => standen.map(s => s.id === standId ? { ...s, naam: n } : s))
   },
+
+  verplaats: (c, standId, delta) => wijzig(c, standen => {
+    const i = standen.findIndex(s => s.id === standId), j = i + delta
+    if (i < 0 || j < 0 || j >= standen.length) return standen
+    const [x] = standen.splice(i, 1); standen.splice(j, 0, x)
+    return standen
+  }),
+
+  verwijderStand: (c, standId) => wijzig(c, standen => standen.filter(s => s.id !== standId), 'Stand verwijderd'),
+
+  voegStandToe: (c, bron) => {
+    const id = nieuwId()
+    const standen = standenNu(c)
+    let naam = `Stand ${standen.length + 1}`
+    while (standen.some(s => s.naam === naam)) naam += '+'
+    const stand: Stand = { id, naam, lagen: [] }
+    if (bron === 'huidige') {
+      const L = useLayerStore.getState()
+      const basisNamen = new Set<string>(BASE_LAYER_NAMES)
+      for (const [n, aan] of Object.entries(L.visible)) {
+        if (aan && !basisNamen.has(n) && n !== 'Labels Overlay' && n !== 'Mijn Vondsten') stand.lagen.push({ soort: 'laag', id: n, dekking: L.opacity[n] ?? 1 })
+      }
+      for (const d of useDatasetStore.getState().datasets) if (d.zichtbaar) stand.lagen.push(d.vast ? { soort: 'vast', id: d.id, perioden: [...d.filter.perioden] } : { soort: 'dataset', id: d.id, naam: d.naam })
+      for (const x of useCustomLayerStore.getState().layers) if (x.visible) stand.lagen.push({ soort: 'import', id: x.id, dekking: x.opacity, naam: x.name })
+      for (const x of useCustomPointLayerStore.getState().layers) if (x.visible && !x.archived) stand.lagen.push({ soort: 'punten', id: x.id, naam: x.name })
+      const b = huidigeBasis()
+      if (b) stand.basis = b
+    }
+    wijzig(c, s => [...s, stand])
+    return id
+  },
+
+  voegLaagToe: (c, standId, laag) => wijzig(c, standen => standen.map(s => {
+    if (s.id !== standId || s.lagen.some(x => laagSleutel(x) === laagSleutel(laag))) return s
+    const nieuw: StandLaag = { ...laag }
+    if ((nieuw.soort === 'laag' || nieuw.soort === 'import') && typeof nieuw.dekking !== 'number') {
+      nieuw.dekking = nieuw.soort === 'laag' ? (useLayerStore.getState().opacity[nieuw.id] ?? 1) : (useCustomLayerStore.getState().layers.find(y => y.id === nieuw.id)?.opacity ?? 1)
+    }
+    if (nieuw.soort === 'vast' && !nieuw.perioden) nieuw.perioden = []
+    return { ...s, lagen: [...s.lagen, nieuw] }
+  })),
+
+  verwijderLaag: (c, standId, sleutel) => wijzig(c, standen => standen.map(s => s.id === standId ? { ...s, lagen: s.lagen.filter(l => laagSleutel(l) !== sleutel) } : s), 'Laag verwijderd'),
+
+  zetDekking: (c, standId, sleutel, dekking) => wijzig(c, standen => standen.map(s => s.id === standId
+    ? { ...s, lagen: s.lagen.map(l => laagSleutel(l) === sleutel ? { ...l, dekking: Math.min(1, Math.max(0, dekking)) } : l) } : s)),
+
+  zetPerioden: (c, standId, sleutel, perioden) => wijzig(c, standen => standen.map(s => s.id === standId
+    ? { ...s, lagen: s.lagen.map(l => laagSleutel(l) === sleutel ? { ...l, perioden } : l) } : s)),
+
+  zetBasisVanStand: (c, standId, basis) => wijzig(c, standen => standen.map(s => {
+    if (s.id !== standId) return s
+    const { basis: _oud, ...rest } = s
+    return basis ? { ...rest, basis } : rest
+  })),
 
   terugNaarStandaard: c => {
-    const id = get().actief[c]
-    if (!id) return
-    usePresetStore.getState().deletePreset(eigenStandId(c, id))
-    get().kies(c, id)
+    const oudBeheerd = beheerd(c)
+    set({ ongedaan: { c, standen: usePresetStore.getState().carrousels[c] ? kopie(standenNu(c)) : null, tekst: 'Terug naar standaard' } })
+    zetCarrouselConfig(c, null)
+    // Is de actieve stand er niet meer, dan kiest herpas de eerste.
+    herpas(c, oudBeheerd)
   },
 
-  wis: () => set({ actief: { periode: null, ondergrond: null }, voor: { periode: null, ondergrond: null } }),
+  maakOngedaan: () => {
+    const o = get().ongedaan
+    if (!o) return
+    const oudBeheerd = beheerd(o.c)
+    set({ ongedaan: null })
+    zetCarrouselConfig(o.c, o.standen)
+    herpas(o.c, oudBeheerd)
+  },
+
+  sluitBeheer: () => set({ beheer: null, ongedaan: null }),
+
+  wis: () => set({ actief: { periode: null, ondergrond: null }, voor: { periode: null, ondergrond: null }, basisGezet: { periode: false, ondergrond: false } }),
 }))
 
 registerCarouselReset(() => useCarouselStore.getState().wis())
+
+// Voor tests en andere onderdelen: de standaardstanden en een samenstelling lezen.
+export { STANDAARD_STANDEN }

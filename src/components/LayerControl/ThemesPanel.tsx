@@ -207,29 +207,9 @@ function UserLayerSection({ title, count, children }: { title: string; count: nu
   </section>
 }
 
-export function ThemesPanel() {
-  const themesPanelOpen = useUIStore(state => state.activeWindow === 'layers')
-  const toggleThemesPanel = useUIStore(state => state.toggleThemesPanel)
-  const openWindow = useUIStore(state => state.openWindow)
-  const { layers: customLayers, toggleVisibility, removeLayer, updateLayer } = useCustomPointLayerStore()
-  const importedLayers = useCustomLayerStore(state => state.layers)
-  const alleDatasets = useDatasetStore(state => state.datasets)
-  const datasetLayers = alleDatasets.filter(d => !d.vast)
-  const standalonePointLayers = getStandalonePointLayers(customLayers, importedLayers, { includeReadOnly: true })
-  const buddyError = useBuddySyncStore(state => state.error)
-  const refreshBuddies = useBuddySyncStore(state => state.refresh)
-  const visible = useLayerStore(state => state.visible)
-  const [query, setQuery] = useState('')
-  const [activeOpen, setActiveOpen] = useState(false)
-
-  // State for special projects section
-  const [specialProjectsOpen, setSpecialProjectsOpen] = useState(false)
-
-  useEffect(() => {
-    if (!themesPanelOpen) setQuery('')
-  }, [themesPanelOpen])
-
-  const themeTree = (
+/** De themaboom van Kaartlagen. Zuivere JSX zonder toestand: ook bruikbaar om de laagcatalogus uit te lezen. */
+export function themeLayerTree(): ReactNode {
+  return (
     <>
               {/* Steentijd (Stone Age) */}
               {isThemeVisible('Steentijd & Prehistorie') && (
@@ -470,6 +450,31 @@ export function ThemesPanel() {
 
     </>
   )
+}
+
+export function ThemesPanel() {
+  const themesPanelOpen = useUIStore(state => state.activeWindow === 'layers')
+  const toggleThemesPanel = useUIStore(state => state.toggleThemesPanel)
+  const openWindow = useUIStore(state => state.openWindow)
+  const { layers: customLayers, toggleVisibility, removeLayer, updateLayer } = useCustomPointLayerStore()
+  const importedLayers = useCustomLayerStore(state => state.layers)
+  const alleDatasets = useDatasetStore(state => state.datasets)
+  const datasetLayers = alleDatasets.filter(d => !d.vast)
+  const standalonePointLayers = getStandalonePointLayers(customLayers, importedLayers, { includeReadOnly: true })
+  const buddyError = useBuddySyncStore(state => state.error)
+  const refreshBuddies = useBuddySyncStore(state => state.refresh)
+  const visible = useLayerStore(state => state.visible)
+  const [query, setQuery] = useState('')
+  const [activeOpen, setActiveOpen] = useState(false)
+
+  // State for special projects section
+  const [specialProjectsOpen, setSpecialProjectsOpen] = useState(false)
+
+  useEffect(() => {
+    if (!themesPanelOpen) setQuery('')
+  }, [themesPanelOpen])
+
+  const themeTree = themeLayerTree()
 
   const catalog = buildCatalog(themeTree)
   const activeEntries = catalog.filter(entry => entry.kind !== 'base' && (entry.kind === 'vast' ? alleDatasets.some(d => d.id === entry.name && d.zichtbaar) : visible[entry.name]))
@@ -675,7 +680,7 @@ export function ThemesPanel() {
   )
 }
 
-interface CatalogEntry {
+export interface CatalogEntry {
   key: string
   name: string
   label: string
@@ -697,12 +702,12 @@ const HISTORIC_OVERLAY_ENTRIES = [
   { name: 'Bonnebladen 1900' },
 ]
 
-function normalize(value: string) {
+export function normalize(value: string) {
   return value.toLocaleLowerCase('nl').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 }
 
 /** Leest alle lagen uit de themaboom, zodat zoeken en Actief altijd gelijk lopen met de boom. */
-function buildCatalog(themeTree: ReactNode): CatalogEntry[] {
+export function buildCatalog(themeTree: ReactNode): CatalogEntry[] {
   const entries: CatalogEntry[] = [
     ...BASE_ENTRIES.map(entry => ({ key: `base:${entry.name}`, name: entry.name, label: entry.label, path: 'Basiskaart', kind: 'base' as const, hasOverlay: entry.hasOverlay })),
     { key: 'base:Hybride (wereld)', name: 'Hybride (wereld)', label: 'Hybride (wereld)', path: 'Basiskaart', kind: 'base' },

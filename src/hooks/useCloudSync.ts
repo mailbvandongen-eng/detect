@@ -21,6 +21,7 @@ import {
   type CloudSettings
 } from '../store/settingsStore'
 import {
+  normaliseerPresetGegevens,
   normalizePresetCollection,
   usePresetStore,
   type Preset
@@ -34,6 +35,7 @@ interface CloudPresetState {
   presets: Preset[]
   customDefaults: Preset[] | null
   updatedAt: number
+  carrousels?: unknown
 }
 
 interface SyncCounts {
@@ -54,22 +56,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function getPresetCloudState(): CloudPresetState {
-  const { presets, customDefaults, updatedAt } = usePresetStore.getState()
+  const { presets, customDefaults, updatedAt, carrousels } = usePresetStore.getState()
 
   // Strip optional undefined values because Firestore only accepts JSON-like data.
-  return JSON.parse(JSON.stringify({ presets, customDefaults, updatedAt })) as CloudPresetState
+  return JSON.parse(JSON.stringify({ presets, customDefaults, updatedAt, carrousels })) as CloudPresetState
 }
 
 function applyPresetCloudState(value: unknown): boolean {
   if (!isRecord(value) || !Array.isArray(value.presets)) return false
 
-  const presets = normalizePresetCollection(value.presets as Preset[])
+  const { presets, carrousels } = normaliseerPresetGegevens({ presets: value.presets as Preset[], carrousels: value.carrousels })
   const customDefaults = Array.isArray(value.customDefaults)
     ? normalizePresetCollection(value.customDefaults as Preset[])
     : null
 
   const updatedAt = typeof value.updatedAt === 'number' ? value.updatedAt : 0
-  usePresetStore.setState({ presets, customDefaults, updatedAt })
+  usePresetStore.setState({ presets, customDefaults, updatedAt, carrousels })
   return true
 }
 
