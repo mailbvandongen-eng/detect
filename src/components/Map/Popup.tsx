@@ -1,6 +1,7 @@
 import { useLayerStore } from '../../store/layerStore'
 import { lidarFlightLine } from '../../utils/lidarFlightDates'
 import { formatMunicipalExpectationPopup } from '../../utils/municipalExpectation'
+import { formatStuifzandPopup, formatStuifzand1900Popup } from '../../utils/stuifzandPopup'
 import { sanitizePopupHtml } from '../../utils/safePopupHtml'
 import { getLoadedDataset } from '../../store/datasetStore'
 import { plekPopupHtml, plekSamenvatting, isFilterActive } from '../../datasets/detectDataset'
@@ -571,6 +572,13 @@ export function Popup() {
         // Gemeentelijke archeologische verwachtingskaart
         if (dataProps.gv) {
           collectedContents.push(formatMunicipalExpectationPopup(dataProps, dataProps.gvSource))
+          collectedFeatureData.push(null)
+          continue
+        }
+
+        // Stuifzandlagen (Steentijdatlas)
+        if (dataProps.stuifzand || dataProps.stuifzand1900) {
+          collectedContents.push(dataProps.stuifzand ? formatStuifzandPopup(dataProps) : formatStuifzand1900Popup(dataProps))
           collectedFeatureData.push(null)
           continue
         }

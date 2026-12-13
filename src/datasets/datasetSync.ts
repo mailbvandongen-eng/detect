@@ -31,6 +31,7 @@ export function planDatasetSync(
   myUid: string,
   fromServer: boolean,
 ): SyncPlan {
+  local = local.filter(d => !d.vast) // vaste lagen horen bij de app, niet bij het account
   const plan: SyncPlan = { download: [], link: [], remove: [], upload: [] }
   const linked = new Set(local.filter(d => d.shareId).map(d => d.shareId as string))
   const claimed = new Set<string>()

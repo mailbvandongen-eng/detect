@@ -97,7 +97,8 @@ export function validateDataset(data: DetectDatasetFile): string | null {
 /** Voorbereide index: per vondst de hoofdperioden als bitmasker en de zoektekst. */
 export interface DatasetIndex {
   periodMask: Uint16Array
-  searchText: string[]
+  /** Zoektekst per vondst; pas gemaakt bij de eerste zoekopdracht (spaart geheugen bij grote lagen). */
+  searchText?: string[]
   plekVondsten: number[][]
 }
 
@@ -114,7 +115,6 @@ export function buildIndex(data: DetectDatasetFile): DatasetIndex {
   const { vondsten, lijsten, plekken } = data
   const n = vondsten.p.length
   const periodMask = new Uint16Array(n)
-  const searchText: string[] = new Array(n)
   const plekVondsten: number[][] = Array.from({ length: plekken.lon.length }, () => [])
   for (let i = 0; i < n; i++) {
     const begin = hoofdIndexen(lijsten.periode[vondsten.pb[i]])
@@ -129,14 +129,26 @@ export function buildIndex(data: DetectDatasetFile): DatasetIndex {
       periodMask[i] = mask
     }
     const p = vondsten.p[i]
+    plekVondsten[p].push(i)
+  }
+  return { periodMask, plekVondsten }
+}
+
+function ensureSearchText(data: DetectDatasetFile, index: DatasetIndex): string[] {
+  if (index.searchText) return index.searchText
+  const { vondsten, lijsten, plekken } = data
+  const n = vondsten.p.length
+  const searchText: string[] = new Array(n)
+  for (let i = 0; i < n; i++) {
+    const p = vondsten.p[i]
     searchText[i] = [
       lijsten.voorwerp[vondsten.v[i]] ?? '', lijsten.subsoort[vondsten.s[i]] ?? '',
       lijsten.materiaal[vondsten.m[i]] ?? '', vondsten.t[i] ?? '',
       plekken.plaats?.[p] ?? '', plekken.toponiem?.[p] ?? '',
     ].join(' ').toLowerCase()
-    plekVondsten[p].push(i)
   }
-  return { periodMask, searchText, plekVondsten }
+  index.searchText = searchText
+  return searchText
 }
 
 function periodBits(perioden: string[]): number {
@@ -173,6 +185,7 @@ export function applyFilter(data: DetectDatasetFile, index: DatasetIndex, filter
   const pMask = periodBits(filter.perioden)
   const vSet = new Set(filter.voorwerpen), sSet = new Set(filter.subsoorten), mSet = new Set(filter.materialen)
   const woorden = filter.tekst.trim().length >= 2 ? filter.tekst.toLowerCase().split(/\s+/).filter(Boolean) : []
+  const zoektekst = woorden.length > 0 ? ensureSearchText(data, index) : null
   const match = new Uint8Array(n)
   let matchCount = 0
   const telPeriode = new Map<string, number>(), telVoorwerp = new Map<number, number>()
@@ -185,7 +198,7 @@ export function applyFilter(data: DetectDatasetFile, index: DatasetIndex, filter
     const okP = pMask === 0 || (mask & pMask) !== 0
     const okV = (vSet.size === 0 && sSet.size === 0) || vSet.has(vondsten.v[i]) || sSet.has(vondsten.s[i])
     const okM = mSet.size === 0 || mSet.has(vondsten.m[i])
-    const okT = woorden.length === 0 || woorden.every(w => index.searchText[i].includes(w))
+    const okT = woorden.length === 0 || woorden.every(w => zoektekst![i].includes(w))
     const aantal = 1
     if (okV && okM && okT) {
       for (let k = 0; k <= HOOFDPERIODEN.length; k++) {

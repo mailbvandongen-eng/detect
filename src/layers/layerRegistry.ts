@@ -92,6 +92,30 @@ export const layerRegistry: Record<string, LayerDefinition> = {
     immediateLoad: false,
     regions: ['nl']
   },
+  'Stuifzand actief': {
+    name: 'Stuifzand actief',
+    factory: async () => (await import('./stuifzandOL')).createStuifzandLayerOL('cat1'),
+    immediateLoad: false,
+    regions: ['nl']
+  },
+  'Stuifzand gefixeerd': {
+    name: 'Stuifzand gefixeerd',
+    factory: async () => (await import('./stuifzandOL')).createStuifzandLayerOL('cat2'),
+    immediateLoad: false,
+    regions: ['nl']
+  },
+  'Stuifzandrelict': {
+    name: 'Stuifzandrelict',
+    factory: async () => (await import('./stuifzandOL')).createStuifzandLayerOL('cat3'),
+    immediateLoad: false,
+    regions: ['nl']
+  },
+  'Stuifzand rond 1900': {
+    name: 'Stuifzand rond 1900',
+    factory: async () => (await import('./stuifzandOL')).createStuifzand1900LayerOL(),
+    immediateLoad: false,
+    regions: ['nl']
+  },
   'FAMKE Steentijd': {
     name: 'FAMKE Steentijd',
     factory: async () => {

@@ -11,6 +11,7 @@ import {
   type DatasetFilter, type DatasetIndex, type DetectDatasetFile, type FilterResult,
 } from '../datasets/detectDataset'
 import { deleteDatasetData, loadDatasetData, saveDatasetData } from '../datasets/datasetDb'
+import { loadVasteLaag, vasteLaagInfo, vasteMetas, type VasteLaagStaat } from '../datasets/vasteLagen'
 
 export interface DatasetMeta {
   id: string
@@ -33,6 +34,8 @@ export interface DatasetMeta {
   shareSha?: string
   /** Vingerafdruk van de inhoud (zie datasetFingerprint). */
   rawSha?: string
+  /** Vaste laag (hoort bij de app, niet bij het account): niet delen, niet verwijderen. */
+  vast?: boolean
 }
 
 export interface AddDatasetOptions {
@@ -54,6 +57,19 @@ export interface LoadedDataset {
 // Kleuren die goed zichtbaar zijn op luchtfoto én lichte kaart.
 const KLEUREN = ['#d97706', '#be123c', '#7c3aed', '#0e7490', '#15803d', '#c2410c']
 
+/**
+ * Een vaste laag wordt niet getekend als je een eigen import van dezelfde laag aan hebt
+ * staan (zelfde bestand of zelfde naam): anders stonden alle punten dubbel op de kaart.
+ */
+export function isOverschaduwd(meta: DatasetMeta, datasets: DatasetMeta[]): boolean {
+  return !!meta.vast && datasets.some(d => !d.vast && d.zichtbaar && (d.bestandsnaam === meta.bestandsnaam || d.naam === meta.naam))
+}
+
+/** Zichtbaar op de kaart en in het filter: aan, en niet overschaduwd door een import. */
+export function isZichtbaar(meta: DatasetMeta, datasets: DatasetMeta[]): boolean {
+  return meta.zichtbaar && !isOverschaduwd(meta, datasets)
+}
+
 const loaded = new Map<string, LoadedDataset>()
 const loading = new Map<string, Promise<LoadedDataset | null>>()
 
@@ -66,6 +82,8 @@ interface DatasetState {
   /** Telt op bij elke wijziging in geladen gegevens of filterresultaat (voor kaart en vensters). */
   versie: number
   fout: string | null
+  /** Laadstand van de vaste lagen (niet bewaard). */
+  vastStatus: Record<string, { status: 'laden' | 'klaar' | 'fout'; fout?: string }>
   addDataset: (data: DetectDatasetFile, bestandsnaam: string, naamOfOpties?: string | AddDatasetOptions) => Promise<string>
   updateShare: (id: string, share: Partial<Pick<DatasetMeta, 'shareId' | 'shareRol' | 'shareLeden' | 'shareSha' | 'shareEigenaar' | 'rawSha'>>) => void
   removeDataset: (id: string) => Promise<void>
@@ -86,9 +104,10 @@ export function datasetHasActiveFilter(meta: DatasetMeta): boolean {
 export const useDatasetStore = create<DatasetState>()(
   persist(
     (set, get) => ({
-      datasets: [],
+      datasets: vasteMetas(undefined),
       versie: 0,
       fout: null,
+      vastStatus: {},
 
       addDataset: async (data, bestandsnaam, naamOfOpties) => {
         const opties: AddDatasetOptions = typeof naamOfOpties === 'string' ? { naam: naamOfOpties } : (naamOfOpties || {})
@@ -96,7 +115,7 @@ export const useDatasetStore = create<DatasetState>()(
         // Zelfde bestand opnieuw importeren vervangt de oude versie; een gedeelde laag herken je aan zijn id.
         const bestaand = opties.shareId
           ? get().datasets.find(d => d.shareId === opties.shareId)
-          : get().datasets.find(d => d.shareRol !== 'ontvanger' && (d.bestandsnaam === bestandsnaam || d.naam === (naam || data.naam)))
+          : get().datasets.find(d => !d.vast && d.shareRol !== 'ontvanger' && (d.bestandsnaam === bestandsnaam || d.naam === (naam || data.naam)))
         const id = bestaand?.id || (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `ds-${Date.now()}`)
         await saveDatasetData(dbKey(id), data)
         const index = buildIndex(data)
@@ -129,8 +148,11 @@ export const useDatasetStore = create<DatasetState>()(
       },
 
       toggleVisibility: (id) => {
-        set(state => ({ datasets: state.datasets.map(d => d.id === id ? { ...d, zichtbaar: !d.zichtbaar } : d) }))
-        void get().ensureLoaded(id)
+        const wasZichtbaar = !!get().datasets.find(d => d.id === id)?.zichtbaar
+        // Een vaste laag die uitgaat geeft zijn geheugen terug; aanzetten leest hem weer in.
+        if (wasZichtbaar && vasteLaagInfo(id)) loaded.delete(id)
+        set(state => ({ datasets: state.datasets.map(d => d.id === id ? { ...d, zichtbaar: !d.zichtbaar } : d), versie: state.versie + 1 }))
+        if (!wasZichtbaar) void get().ensureLoaded(id)
       },
 
       setFilter: (id, partial) => {
@@ -152,8 +174,10 @@ export const useDatasetStore = create<DatasetState>()(
         const scope = currentAccountScope()
         if (scope === 'locked') return Promise.resolve(null)
         const promise = (async () => {
+          const vastInfo = vasteLaagInfo(id)
+          if (vastInfo) set(state => ({ vastStatus: { ...state.vastStatus, [id]: { status: 'laden' } } }))
           try {
-            const data = await loadDatasetData(dbKey(id))
+            const data = vastInfo ? await loadVasteLaag(vastInfo) : await loadDatasetData(dbKey(id))
             const meta = get().datasets.find(d => d.id === id)
             if (!data || !meta) {
               if (meta) set({ fout: `${meta.naam} is niet meer op dit toestel bewaard. Importeer het bestand opnieuw.` })
@@ -162,10 +186,11 @@ export const useDatasetStore = create<DatasetState>()(
             const index = buildIndex(data)
             const entry = { data, index, result: applyFilter(data, index, meta.filter) }
             loaded.set(id, entry)
-            set(state => ({ versie: state.versie + 1 }))
+            set(state => ({ versie: state.versie + 1, ...(vastInfo ? { vastStatus: { ...state.vastStatus, [id]: { status: 'klaar' as const } } } : {}) }))
             return entry
           } catch (error) {
-            set({ fout: error instanceof Error ? error.message : 'Laag laden mislukt' })
+            const melding = error instanceof Error ? error.message : 'Laag laden mislukt'
+            set(state => ({ fout: melding, ...(vastInfo ? { vastStatus: { ...state.vastStatus, [id]: { status: 'fout' as const, fout: melding } } } : {}) }))
             return null
           } finally {
             loading.delete(id)
@@ -179,7 +204,15 @@ export const useDatasetStore = create<DatasetState>()(
       name: 'detectorapp-datasets',
       storage: createJSONStorage(() => accountStorage),
       version: 1,
-      partialize: state => ({ datasets: state.datasets }),
+      // Vaste lagen horen bij de app: alleen hun keuzes (aan/uit, filter, kleur) worden bewaard.
+      partialize: state => ({
+        datasets: state.datasets.filter(d => !d.vast),
+        vast: Object.fromEntries(state.datasets.filter(d => d.vast).map(d => [d.id, { zichtbaar: d.zichtbaar, filter: d.filter, kleur: d.kleur }])),
+      }),
+      merge: (persisted, current) => {
+        const p = (persisted || {}) as { datasets?: DatasetMeta[]; vast?: Record<string, Partial<VasteLaagStaat>> }
+        return { ...current, datasets: [...vasteMetas(p.vast), ...(p.datasets || []).filter(d => !d.vast)] }
+      },
       onRehydrateStorage: () => () => { loaded.clear(); loading.clear() },
     }
   )

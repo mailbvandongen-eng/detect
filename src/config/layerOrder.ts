@@ -10,6 +10,10 @@
 export const LAYER_STACK_ORDER = [
   'Kadastrale Grenzen',
   'Geomorfologie',
+  'Stuifzand rond 1900',
+  'Stuifzandrelict',
+  'Stuifzand gefixeerd',
+  'Stuifzand actief',
   'Gewaspercelen',
   'Bodemkaart',
   'Gemeentelijke verwachtingen',

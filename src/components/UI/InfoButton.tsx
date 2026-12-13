@@ -115,6 +115,16 @@ function InfoTab() {
             <span className="text-xs">Luchtfoto, AHN Hoogtekaarten, IKAW, Bodemkaart, Geomorfologie, Kadastrale Grenzen, Gewaspercelen</span>
           </li>
           <li>
+            <strong>Steentijdatlas / stuifzand</strong> (CC BY 4.0 en open overheidsdata)
+            <br />
+            <span className="text-xs">Stuifzand actief, gefixeerd en relict: habitattypenkaart (BIJ12), BRO Geomorfologische kaart, TOP10NL; Stuifzand rond 1900: HGN 1900, Wageningen Environmental Research (CC BY 4.0, bewerkt). Gelezen uit de gepubliceerde Steentijdatlas</span>
+          </li>
+          <li>
+            <strong>ARCHIS 2</strong> (RCE, via DANS, CC0)
+            <br />
+            <span className="text-xs">ARCHIS-vondsten: steentijd, metaal, aardewerk (oud en nieuw) en verbrand bot, heel Nederland (stand 2002–2015)</span>
+          </li>
+          <li>
             <strong>OpenStreetMap</strong> (ODbL)
             <br />
             <span className="text-xs">Hunebedden, Grafheuvels, Bunkers, Kastelen, Terpen, Parken, Speeltuinen, Strandjes</span>

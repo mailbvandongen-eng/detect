@@ -124,7 +124,7 @@ export function useSharedDatasets() {
     const unsubStore = useDatasetStore.subscribe(state => {
       if (state.datasets === vorige) return
       vorige = state.datasets
-      if (fromServer && state.datasets.some(d => !d.shareId && d.shareRol !== 'ontvanger')) sync()
+      if (fromServer && state.datasets.some(d => !d.vast && !d.shareId && d.shareRol !== 'ontvanger')) sync()
     })
 
     return () => { active = false; unsubscribe(); unsubStore() }

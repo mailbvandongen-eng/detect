@@ -6,6 +6,8 @@ import { useCustomPointLayerStore, type CustomPointLayer } from '../../store/cus
 import { BuddyWriteStatus } from '../CustomPoints/BuddyWriteStatus'
 import { BuddyLayerPanel } from '../CustomPoints/BuddyLayerPanel'
 import { DatasetLayerItem } from '../Datasets/DatasetLayerItem'
+import { VasteLaagItem } from '../Datasets/VasteLaagItem'
+import { vasteLaagInfo } from '../../datasets/vasteLagen'
 import { useDatasetStore } from '../../store/datasetStore'
 import { useCustomLayerStore } from '../../store/customLayerStore'
 import { LayerGroup } from './LayerGroup'
@@ -211,7 +213,8 @@ export function ThemesPanel() {
   const openWindow = useUIStore(state => state.openWindow)
   const { layers: customLayers, toggleVisibility, removeLayer, updateLayer } = useCustomPointLayerStore()
   const importedLayers = useCustomLayerStore(state => state.layers)
-  const datasetLayers = useDatasetStore(state => state.datasets)
+  const alleDatasets = useDatasetStore(state => state.datasets)
+  const datasetLayers = alleDatasets.filter(d => !d.vast)
   const standalonePointLayers = getStandalonePointLayers(customLayers, importedLayers, { includeReadOnly: true })
   const buddyError = useBuddySyncStore(state => state.error)
   const refreshBuddies = useBuddySyncStore(state => state.refresh)
@@ -270,6 +273,14 @@ export function ThemesPanel() {
                     <LayerItem name="Romeinse wegen (regio)" type="overlay" />
                     <LayerItem name="Romeinse wegen (Wereld)" type="overlay" />
                     <LayerItem name="Romeinse Forten" type="overlay" />
+                  </LayerGroup>
+                  {/* Vaste ARCHIS-vondstenlagen: laden pas als je ze aanzet */}
+                  <LayerGroup title="ARCHIS-vondsten (heel Nederland)" defaultExpanded={false}>
+                    <VasteLaagItem id="vast:archis-steentijd" />
+                    <VasteLaagItem id="vast:archis-metaal" />
+                    <VasteLaagItem id="vast:archis-aardewerk-vroeg" />
+                    <VasteLaagItem id="vast:archis-aardewerk-laat" />
+                    <VasteLaagItem id="vast:archis-verbrand-bot" />
                   </LayerGroup>
                 </LayerGroup>
               )}
@@ -337,9 +348,15 @@ export function ThemesPanel() {
 
               {/* Terrain Layers */}
               {isThemeVisible('Terrein & Bodem') && (
-                <LayerGroup title="Terrein & Bodem" defaultExpanded={false} layerNames={['Veengebieden', 'Geomorfologie', 'Bodemkaart', 'Essen']}>
+                <LayerGroup title="Terrein & Bodem" defaultExpanded={false} layerNames={['Veengebieden', 'Geomorfologie', 'Stuifzand actief', 'Stuifzand gefixeerd', 'Stuifzandrelict', 'Stuifzand rond 1900', 'Bodemkaart', 'Essen']}>
                   <LayerItem name="Veengebieden" type="overlay" />
                   <LayerItem name="Geomorfologie" type="overlay" />
+                  <LayerGroup title="Stuifzand" defaultExpanded={false} layerNames={['Stuifzand actief', 'Stuifzand gefixeerd', 'Stuifzandrelict', 'Stuifzand rond 1900']}>
+                    <LayerItem name="Stuifzand actief" type="overlay" />
+                    <LayerItem name="Stuifzand gefixeerd" type="overlay" />
+                    <LayerItem name="Stuifzandrelict" type="overlay" />
+                    <LayerItem name="Stuifzand rond 1900" type="overlay" />
+                  </LayerGroup>
                   <LayerItem name="Bodemkaart" type="overlay" />
                   <LayerItem name="Essen" type="overlay" />
                 </LayerGroup>
@@ -455,7 +472,7 @@ export function ThemesPanel() {
   )
 
   const catalog = buildCatalog(themeTree)
-  const activeEntries = catalog.filter(entry => entry.kind !== 'base' && visible[entry.name])
+  const activeEntries = catalog.filter(entry => entry.kind !== 'base' && (entry.kind === 'vast' ? alleDatasets.some(d => d.id === entry.name && d.zichtbaar) : visible[entry.name]))
   const searchTerm = normalize(query.trim())
   const results = searchTerm.length >= 2
     ? catalog.filter(entry => normalize(`${entry.label} ${entry.name} ${entry.path}`).includes(searchTerm))
@@ -663,7 +680,7 @@ interface CatalogEntry {
   name: string
   label: string
   path: string
-  kind: 'base' | 'overlay' | 'france'
+  kind: 'base' | 'overlay' | 'france' | 'vast'
   hasOverlay?: boolean
 }
 
@@ -695,6 +712,12 @@ function buildCatalog(themeTree: ReactNode): CatalogEntry[] {
     Children.forEach(node, child => {
       if (!isValidElement(child)) return
       const props = child.props as { children?: ReactNode, title?: string, name?: string, displayName?: string }
+      if (child.type === VasteLaagItem && (props as { id?: string }).id) {
+        const id = (props as { id: string }).id
+        const info = vasteLaagInfo(id)
+        if (info) entries.push({ key: `vast:${id}`, name: id, label: info.naam, path: path.join(' › '), kind: 'vast' })
+        return
+      }
       if (child.type === LayerItem && props.name) {
         entries.push({ key: `overlay:${props.name}`, name: props.name, label: props.displayName || layerDisplayName(props.name), path: path.join(' › '), kind: 'overlay' })
         return
@@ -722,6 +745,7 @@ function CatalogRow({ entry }: { entry: CatalogEntry }) {
     const layer = FRANCE_RESEARCH_LAYER_DEFINITIONS.find(definition => definition.name === entry.name)
     return layer ? <FranceResearchRow layer={layer} note={entry.path} /> : null
   }
+  if (entry.kind === 'vast') return <VasteLaagItem id={entry.name} note={entry.path} />
   if (entry.name === 'Hybride (wereld)') {
     return <LayerItem name="Satelliet (wereld)" type="base" hasOverlay note="Basiskaart · met Hybride als variant" />
   }

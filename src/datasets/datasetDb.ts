@@ -48,3 +48,12 @@ export function loadDatasetData(key: string): Promise<DetectDatasetFile | undefi
 export function deleteDatasetData(key: string): Promise<undefined> {
   return run('readwrite', store => store.delete(key) as IDBRequest<undefined>)
 }
+
+/** Losse bewaarplek voor vaste lagen (gecomprimeerde bytes + versie), buiten de accountscope. */
+export function saveRawData(key: string, value: unknown): Promise<IDBValidKey> {
+  return run('readwrite', store => store.put(value, `vast-kopie:${key}`))
+}
+
+export function loadRawData(key: string): Promise<unknown> {
+  return run('readonly', store => store.get(`vast-kopie:${key}`))
+}

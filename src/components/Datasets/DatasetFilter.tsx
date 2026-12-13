@@ -9,7 +9,7 @@ import { Gem, Search, X } from 'lucide-react'
 import { AppWindow } from '../UI/AppWindow'
 import { useControlSlot } from '../../hooks/useControlSlot'
 import { useUIStore } from '../../store'
-import { getLoadedDataset, useDatasetStore, type DatasetMeta } from '../../store/datasetStore'
+import { getLoadedDataset, isZichtbaar, useDatasetStore, type DatasetMeta } from '../../store/datasetStore'
 import {
   buildPresets, EMPTY_FILTER, HOOFDPERIODEN, isFilterActive, ONBEKENDE_PERIODE, presetIsActive,
   type DatasetFilter as IndexFilter, type DetectDatasetFile,
@@ -88,7 +88,7 @@ export function DatasetFilter() {
   const [voorwerpZoek, setVoorwerpZoek] = useState('')
   const [meerMateriaal, setMeerMateriaal] = useState(false)
 
-  const visible: DatasetMeta[] = datasets.filter(d => d.zichtbaar)
+  const visible: DatasetMeta[] = datasets.filter(d => isZichtbaar(d, datasets))
   const loaded = visible.map(meta => ({ meta, entry: getLoadedDataset(meta.id) })).filter(x => x.entry) as Array<{ meta: DatasetMeta; entry: NonNullable<ReturnType<typeof getLoadedDataset>> }>
   const primary = loaded[0]
   const slotStyle = useControlSlot('datasetFilter', visible.length > 0)

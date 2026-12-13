@@ -1,7 +1,7 @@
 {
   "name": "detect",
   "private": true,
-  "version": "2.41.0",
+  "version": "2.42.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -20,6 +20,9 @@
     "test:permissions": "node scripts/test-permissions.mjs",
     "test:imagery-labels": "node scripts/test-imagery-labels.mjs",
     "test:municipal-expectations": "node scripts/test-municipal-expectations.mjs",
+    "test:vaste-lagen": "node scripts/test-vaste-lagen.mjs",
+    "test:vaste-lagen-browser": "node scripts/test-vaste-lagen-browser.mjs",
+    "build:archis-lagen": "node scripts/build-archis-vaste-lagen.mjs",
     "test:lidar-flight-dates": "node scripts/test-lidar-flight-dates.mjs",
     "test:france-geology": "node scripts/test-france-geology.mjs",
     "test:buddy-sharing": "node scripts/test-buddy-sharing-browser.mjs",
