@@ -8,6 +8,7 @@ import { ThemesPanel } from './components/LayerControl/ThemesPanel'
 import { Popup } from './components/Map/Popup'
 import { LongPressMenu } from './components/Map/LongPressMenu'
 import { PresetButtons } from './components/UI/PresetButtons'
+import { CarouselButtons } from './components/UI/CarouselButtons'
 import { CompassButton } from './components/UI/CompassButton'
 import { OpacitySliders } from './components/UI/OpacitySliders'
 import { SearchBox } from './components/UI/SearchBox'
@@ -166,6 +167,7 @@ function App() {
       <OpacitySliders />
       <HamburgerMenu />
       <PresetButtons />
+      <CarouselButtons />
       <MeasureTool />
       <DrawTool />
       <PrintTool />

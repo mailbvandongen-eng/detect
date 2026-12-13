@@ -6,6 +6,7 @@ import { useMonumentFilterStore } from '../../store/monumentFilterStore'
 import { applyPresetSnapshot, captureCurrentPresetSnapshot, zichtbarePresets, type Preset } from '../../store/presetStore'
 import { fromLonLat, toLonLat } from 'ol/proj'
 import { useDatasetStore } from '../../store/datasetStore'
+import { runCarouselReset } from '../../store/carouselReset'
 import { useCustomLayerStore } from '../../store/customLayerStore'
 import { useCustomPointLayerStore } from '../../store/customPointLayerStore'
 import { useControlSlot } from '../../hooks/useControlSlot'
@@ -125,6 +126,7 @@ export function PresetButtons() {
     }
     setLayerVisibility('Labels Overlay', true)
 
+    runCarouselReset()
     // Ook de vaste ARCHIS-lagen gaan uit (en geven hun geheugen terug).
     const datasets = useDatasetStore.getState()
     datasets.datasets.filter(d => d.vast && d.zichtbaar).forEach(d => datasets.toggleVisibility(d.id))

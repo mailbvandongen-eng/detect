@@ -25,9 +25,9 @@ export const CONTROL_LAYOUT = {
   /** Linkerkolom onder het weerblok, van boven naar beneden. */
   left: ['measure', 'draw', 'print'],
   /** Linkerkolom onderaan, van beneden naar boven. */
-  bottomLeft: ['reset', 'presets', 'monumentFilter', 'datasetFilter'],
+  bottomLeft: ['reset', 'presets', 'monumentFilter', 'datasetFilter', 'periode'],
   /** Rechterkolom onderaan, van beneden naar boven; GPS staat in de hoek. */
-  bottomRight: ['gps', 'opacity', 'timeTravel'],
+  bottomRight: ['gps', 'opacity', 'timeTravel', 'ondergrond'],
   /** Onderste rij, van rechts naar links naast de GPS-knop. */
   bottomRow: ['vondst', 'route', 'routeExtra'],
 } as const satisfies Record<ControlDockId, readonly string[]>

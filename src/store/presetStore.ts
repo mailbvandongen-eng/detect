@@ -11,6 +11,7 @@ import { useMapStore } from './mapStore'
 import { useCustomLayerStore } from './customLayerStore'
 import { useCustomPointLayerStore } from './customPointLayerStore'
 import { useDatasetStore } from './datasetStore'
+import { runCarouselReset } from './carouselReset'
 
 export interface PresetLayerState {
   visible: boolean
@@ -38,12 +39,19 @@ export interface Preset {
    * 'vast:archis-metaal'. Zonder deze lijst gaan alle vaste ARCHIS-lagen uit.
    */
   vasteLagen?: string[]
+  /** Hoofdperioden per vaste laag (alleen eigen carrouselstanden). */
+  vasteFilters?: Record<string, string[]>
   /**
    * Tijdelijk verborgen: staat niet in de presetlijst, maar de definitie blijft.
    * Zet de vlag in BUILT_IN_PRESETS weg (of op false) om de preset terug te brengen.
    */
   verborgen?: boolean
   isBuiltIn: boolean
+}
+
+/** Id van een eigen versie van een carrouselstand (verborgen preset, zo synct hij mee). */
+export function eigenStandId(carrousel: string, stand: string): string {
+  return `stand-${carrousel}-${stand}`
 }
 
 export const ARCHIS_METAAL_ID = 'vast:archis-metaal'
@@ -415,6 +423,8 @@ function isOverlayLayer(layerName: string): boolean {
 }
 
 export function applyPresetSnapshot(rawPreset: Preset) {
+  // Een preset (of Ongedaan maken) zet de carrousels op uit; hun oude toestand hoort hier niet terug.
+  runCarouselReset()
   const preset = normalizePreset(rawPreset)
   const layerStore = useLayerStore.getState()
   const currentBaseLayer = BASE_LAYER_NAMES.find((layerName) => layerStore.visible[layerName])

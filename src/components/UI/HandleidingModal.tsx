@@ -68,6 +68,7 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                       { icon: <RotateCcw size={14} />, name: "Reset", desc: "Kaart en lagen terugzetten; daarna even Ongedaan maken" },
                       { icon: <Star size={14} />, name: "Presets", desc: "Snel een lagencombinatie kiezen" },
                       { icon: <Filter size={14} />, name: "Monumentfilter", desc: "AMK-monumenten op periode filteren" },
+                      { icon: <Star size={14} />, name: "Periode", desc: "Per tik de volgende periode, met passende vondsten en kaarten" },
                     ]} />
 
                     <LocationGroup title="Optioneel onderaan, naast GPS" items={[
@@ -222,14 +223,27 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                     <li><strong>Hoogtekaart</strong> - Lichte kaart met AHN Hoogtekaart Kleur, monumenten en Romeinse wegen</li>
                     <li><strong>Thuisonderzoek</strong> - Luchtfoto met hoogtekaart en LiDAR, monumenten en Romeinse wegen</li>
                     <li><strong>Geomorfologie</strong> - Geomorfologische kaart en AMK</li>
+                    <li><strong>Metaal</strong> - Alle ARCHIS-metaalvondsten van Nederland op de luchtfoto, met geomorfologie, monumenten en Romeinse wegen</li>
+                    <li><strong>Steentijd</strong> - Actief stuifzand, ARCHIS-steentijdvondsten, monumenten en geomorfologie</li>
                     <li><strong>1850 / 1900</strong> - TMK of Bonnebladen over de luchtfoto, met AMK</li>
-                    <li><strong>Frankrijk historie</strong> - Luchtfoto 1950–1965, IGN 1950, État-major, Cassini en Napoleon-kadaster met de BRGM-bodemkaart; tik voor eenheid en legenda</li>
-                    <li><strong>Vakantie-onderzoek FR</strong> - Sjabloon voor een nieuwe bestemming: geologie met legenda, LiDAR HD, waterlopen, oude bossen, monuments historiques, INRAP-sites en Romeinse wegen. Kies de preset, zoek de plek op en sla via Preset toevoegen een eigen kopie op met ‘Locatie &amp; zoom onthouden’.</li>
                     <li>In alle Nederlandse presets staan AMK-monumenten en Romeinse wegen altijd aan.</li>
                   </ul>
                   <p className="text-xs text-gray-500 mt-2 italic">
                     Tik op de naam om een preset te kiezen. Via ⋯ naast een preset leg je de huidige lagen erin vast, pas je de naam en ‘Locatie & zoom onthouden’ aan, verwijder je een eigen preset of open je de lijst. Standaardpresets herstellen bewaart je eigen presets.
                   </p>
+                </Section>
+
+                {/* Periode */}
+                <Section title="Periode" icon={<Star size={16} />}>
+                  <p className="text-xs text-gray-600 mb-2">
+                    De knop met het zandlopertje (linksonder) laat per periode de passende vondsten en kaarten zien. Tik voor de volgende periode: Steentijd, Bronstijd, IJzertijd, Romeins, Vroege ME, Late ME, Nieuwe tijd, en weer Steentijd.
+                  </p>
+                  <ul className="text-xs text-gray-600 space-y-1 ml-4 list-disc">
+                    <li>Per periode gaan de ARCHIS-vondsten van die periode aan (metaal, aardewerk, verbrand bot of steentijd), de monumenten en de periodekaarten, zoals de paleokaart van die tijd, Romeinse wegen of de kaarten van 1850 en 1900.</li>
+                    <li>Veeg over de knop naar rechts voor de vorige periode, naar links voor de volgende. Houd de knop ingedrukt voor een lijst: Uit, alle perioden, Opslaan als mijn ... en Terug naar standaard.</li>
+                    <li>Pas de lagen of de transparantie aan en kies Opslaan als mijn ...: daarna krijg je bij die periode jouw eigen versie. Die staat ook op je andere toestellen als je bent ingelogd.</li>
+                    <li>Uit zet terug wat er stond voordat je de knop gebruikte. Een preset kiezen of Reset zet de knop ook uit. Lagen die de volgende periode niet nodig heeft, gaan uit en geven hun geheugen terug.</li>
+                  </ul>
                 </Section>
 
                 {/* Toestemmingen */}
