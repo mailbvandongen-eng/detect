@@ -3,8 +3,9 @@ import { RotateCcw, Compass, TreePalm, Layers, ChevronUp, Mountain, Waves, Searc
 import { motion } from 'framer-motion'
 import { useLayerStore, useGPSStore, useUIStore, usePresetStore, useSettingsStore, useMapStore } from '../../store'
 import { useMonumentFilterStore } from '../../store/monumentFilterStore'
-import { applyPresetSnapshot, captureCurrentPresetSnapshot, type Preset } from '../../store/presetStore'
+import { applyPresetSnapshot, captureCurrentPresetSnapshot, zichtbarePresets, type Preset } from '../../store/presetStore'
 import { fromLonLat, toLonLat } from 'ol/proj'
+import { useDatasetStore } from '../../store/datasetStore'
 import { useCustomLayerStore } from '../../store/customLayerStore'
 import { useCustomPointLayerStore } from '../../store/customPointLayerStore'
 import { useControlSlot } from '../../hooks/useControlSlot'
@@ -123,6 +124,10 @@ export function PresetButtons() {
       useLayerStore.getState().setLayerOpacity(layerName, 1)
     }
     setLayerVisibility('Labels Overlay', true)
+
+    // Ook de vaste ARCHIS-lagen gaan uit (en geven hun geheugen terug).
+    const datasets = useDatasetStore.getState()
+    datasets.datasets.filter(d => d.vast && d.zichtbaar).forEach(d => datasets.toggleVisibility(d.id))
 
     for (const store of [useCustomLayerStore, useCustomPointLayerStore]) {
       const state = store.getState()
@@ -313,7 +318,7 @@ export function PresetButtons() {
         }
       >
         <div className="p-1.5">
-          {presets.map((preset: Preset) => {
+          {zichtbarePresets(presets).map((preset: Preset) => {
             const IconComponent = ICON_MAP[preset.icon] || Layers
             const iconColor = ICON_COLORS[preset.icon] || 'text-blue-600'
             const hoverColor = HOVER_COLORS[preset.icon] || 'hover:bg-blue-50'

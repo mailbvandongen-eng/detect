@@ -127,6 +127,8 @@ export function getScopedSources(sources: PlaceSource[], scope: PlaceListScope, 
   if (!scope.startsWith('preset:')) return sources.filter(s => s.key === scope)
   const preset = presets.find(p => `preset:${p.id}` === scope)
   if (!preset) return []
+  // Een verborgen preset staat niet meer in de lijst: val terug op de zichtbare lagen.
+  if (preset.verborgen) return sources.filter(s => s.visible)
   return sources.filter(source => {
     if (source.kind === 'builtin') return preset.layerStates?.[source.name]?.visible ?? preset.layers.includes(source.name)
     const snapshot = preset.customLayerStates?.[source.snapshotKey]

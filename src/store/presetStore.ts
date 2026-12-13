@@ -10,6 +10,7 @@ import { useLayerStore } from './layerStore'
 import { useMapStore } from './mapStore'
 import { useCustomLayerStore } from './customLayerStore'
 import { useCustomPointLayerStore } from './customPointLayerStore'
+import { useDatasetStore } from './datasetStore'
 
 export interface PresetLayerState {
   visible: boolean
@@ -32,8 +33,21 @@ export interface Preset {
   historicalMapsAdded?: boolean
   cassiniAdded?: boolean
   detectieRevision?: number
+  /**
+   * Vaste ARCHIS-lagen (heel Nederland) die bij deze preset aan staan, bijvoorbeeld
+   * 'vast:archis-metaal'. Zonder deze lijst gaan alle vaste ARCHIS-lagen uit.
+   */
+  vasteLagen?: string[]
+  /**
+   * Tijdelijk verborgen: staat niet in de presetlijst, maar de definitie blijft.
+   * Zet de vlag in BUILT_IN_PRESETS weg (of op false) om de preset terug te brengen.
+   */
+  verborgen?: boolean
   isBuiltIn: boolean
 }
+
+export const ARCHIS_METAAL_ID = 'vast:archis-metaal'
+export const ARCHIS_STEENTIJD_ID = 'vast:archis-steentijd'
 
 const FRANCE_RESEARCH_LAYER_NAMES = new Set(FRANCE_RESEARCH_LAYER_ORDER)
 const THEDIRAC_ARCHAEOLOGY_LAYER = THEDIRAC_RESEARCH_LAYER_NAME
@@ -53,6 +67,22 @@ const BUILT_IN_PRESETS: Preset[] = [
     baseLayer: 'Luchtfoto',
     layerOpacities: {
       'Geomorfologie': 0.70,
+      'AMK Monumenten': 0.60,
+      'Romeinse wegen (regio)': 1
+    },
+    isBuiltIn: true
+  },
+  {
+    id: 'detectie-metaal',
+    name: 'Metaal',
+    icon: 'Target',
+    // Metaaldetectie op data: alle ARCHIS-metaalvondsten van Nederland (bollen/punten),
+    // met de geomorfologie lichter eronder (als bij Detectie), monumenten en Romeinse wegen.
+    layers: ['Geomorfologie', 'AMK Monumenten', 'Romeinse wegen (regio)'],
+    vasteLagen: [ARCHIS_METAAL_ID],
+    baseLayer: 'Luchtfoto',
+    layerOpacities: {
+      'Geomorfologie': 0.5,
       'AMK Monumenten': 0.60,
       'Romeinse wegen (regio)': 1
     },
@@ -115,6 +145,23 @@ const BUILT_IN_PRESETS: Preset[] = [
     isBuiltIn: true
   },
   {
+    id: 'steentijd-stuifzand',
+    name: 'Steentijd',
+    icon: 'Mountain',
+    // Steentijdzoeken: ARCHIS-steentijdvondsten op actief stuifzand (dekzandruggen en
+    // -kopjes), met de geomorfologie als ondergrond en de monumenten erboven.
+    layers: ['Geomorfologie', 'Stuifzand actief', 'AMK Monumenten', 'Romeinse wegen (regio)'],
+    vasteLagen: [ARCHIS_STEENTIJD_ID],
+    baseLayer: 'Esri (licht)',
+    layerOpacities: {
+      'Geomorfologie': 0.45,
+      'Stuifzand actief': 0.85,
+      'AMK Monumenten': 0.60,
+      'Romeinse wegen (regio)': 1
+    },
+    isBuiltIn: true
+  },
+  {
     id: 'veld-tmk-1850',
     name: '1850',
     icon: 'Map',
@@ -142,6 +189,7 @@ const BUILT_IN_PRESETS: Preset[] = [
   },
   {
     id: 'frankrijk-historie',
+    verborgen: true, // tijdelijk weg (13-12-2026); regel weghalen = terug
     name: 'Frankrijk historie',
     icon: 'Map',
     // Alle werkende historische kaarten gestapeld (luchtfoto 1950–1965 boven,
@@ -167,6 +215,7 @@ const BUILT_IN_PRESETS: Preset[] = [
   },
   {
     id: 'vakantie-onderzoek-fr',
+    verborgen: true, // tijdelijk weg (13-12-2026); regel weghalen = terug
     name: 'Vakantie-onderzoek FR',
     icon: 'Search',
     // Sjabloon om een bestemming in Frankrijk voor te bereiden: alleen lagen
@@ -195,7 +244,7 @@ const BUILT_IN_PRESETS: Preset[] = [
   }
 ]
 
-const ALWAYS_VISIBLE_PRESET_IDS = new Set(['detectie-uitgebreid', 'lidar-50cm', 'hoogtekaart-kleur', 'thuis-onderzoek', 'veld-geomorfologie', 'veld-tmk-1850', 'veld-bonnebladen-1900'])
+const ALWAYS_VISIBLE_PRESET_IDS = new Set(['detectie-uitgebreid', 'detectie-metaal', 'steentijd-stuifzand', 'lidar-50cm', 'hoogtekaart-kleur', 'thuis-onderzoek', 'veld-geomorfologie', 'veld-tmk-1850', 'veld-bonnebladen-1900'])
 
 const LEGACY_STANDARD_PRESET_IDS = new Set([
   'veld-hoogte-lidar',
@@ -327,6 +376,8 @@ function normalizePreset(preset: Preset): Preset {
   return {
     ...builtInPreset,
     ...preset,
+    // De vlag 'verborgen' komt altijd uit de huidige definitie, niet uit een oude kopie.
+    verborgen: builtInPreset.verborgen,
     layers: configuredLayers.filter((layer) => !REMOVED_LAYERS.has(layer)),
     baseLayer: migrateLegacyBaseLayer(preset.baseLayer ?? builtInPreset.baseLayer),
     layerStates,
@@ -343,6 +394,20 @@ export function normalizePresetCollection(presets: Preset[]): Preset[] {
 
   const saved = new Map(presets.map(preset => [preset.id, preset]))
   return [...BUILT_IN_PRESETS.map(preset => normalizePreset(saved.get(preset.id) ?? preset)), ...custom]
+}
+
+/** Presets die in de lijst staan (verborgen presets blijven bewaard maar zijn niet te kiezen). */
+export function zichtbarePresets(presets: Preset[]): Preset[] {
+  return presets.filter(preset => !preset.verborgen)
+}
+
+/** Zet de vaste ARCHIS-lagen aan of uit; andere lagen in de datasetstore blijven ongemoeid. */
+function applyVasteLagen(ids: string[] | undefined) {
+  const want = new Set(ids ?? [])
+  for (const meta of useDatasetStore.getState().datasets) {
+    if (!meta.vast || meta.zichtbaar === want.has(meta.id)) continue
+    useDatasetStore.getState().toggleVisibility(meta.id)
+  }
 }
 
 function isOverlayLayer(layerName: string): boolean {
@@ -372,6 +437,8 @@ export function applyPresetSnapshot(rawPreset: Preset) {
       }
       layerStore.setLayerVisibility(layerName, shouldShow)
     })
+
+  applyVasteLagen(preset.vasteLagen)
 
   const customLayerStore = useCustomLayerStore.getState()
   customLayerStore.layers.forEach(layer => {
@@ -448,7 +515,10 @@ export function captureCurrentPresetSnapshot() {
     ] as const)
   ])
 
+  const vasteLagen = useDatasetStore.getState().datasets.filter(d => d.vast && d.zichtbaar).map(d => d.id)
+
   return {
+    vasteLagen,
     layers: Object.entries(layerStates)
       .filter(([, state]) => state.visible)
       .map(([layerName]) => layerName),
@@ -589,7 +659,7 @@ export const usePresetStore = create<PresetState>()(
     {
       name: 'detectorapp-presets',
       storage: createJSONStorage(() => accountStorage),
-      version: 33,
+      version: 34,
       migrate: (persistedState: unknown, version: number) => {
         if (!persistedState || typeof persistedState !== 'object') {
           return {
