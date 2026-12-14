@@ -45,8 +45,8 @@ export const CONTROL_LAYOUT = {
   topRow: ['search'],
   /** Linkerkolom onder het weerblok, van boven naar beneden. */
   left: ['measure', 'draw', 'print'],
-  /** Linkerkolom onderaan, van beneden naar boven; Reset in de hoek, Periode erboven, de vondstendiamant direct boven Periode. */
-  bottomLeft: ['reset', 'periode', 'datasetFilter', 'monumentFilter', 'presets'],
+  /** Linkerkolom onderaan, van beneden naar boven; Reset in de hoek, Periode erboven, dan Archis en de vondstendiamant. */
+  bottomLeft: ['reset', 'periode', 'archis', 'datasetFilter', 'monumentFilter', 'presets'],
   /** Rechterkolom onderaan, van beneden naar boven; GPS in de hoek (gelijk met Reset), Ondergrond erboven (gelijk met Periode). */
   bottomRight: ['gps', 'ondergrond', 'opacity', 'timeTravel'],
   /** Onderste rij, van rechts naar links naast de GPS-knop. */

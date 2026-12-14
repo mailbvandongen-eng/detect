@@ -3,10 +3,11 @@
  * zodat presetStore (bewaren, cloud-sync, omzetten van oude eigen versies) en
  * carouselStore (toepassen) hem allebei kunnen gebruiken.
  *
- *  - Periode: vondsten, monumenten en periodekaarten (Steentijd tot Nieuwe tijd).
- *  - Ondergrond: reliëf, bodem, stuifzand en veen.
+ *  - Periode: Metaaldetectie en Steentijd (Bob, 14 dec 2026).
+ *  - Ondergrond: Geomorfologie, Reliëf, LiDAR en Hoogte.
+ *  - Archis: ARCHIS-vondsten (metaal, steentijd, oude scherven).
  */
-export type CarouselId = 'periode' | 'ondergrond'
+export type CarouselId = 'periode' | 'ondergrond' | 'archis'
 
 /** laag = kaartlaag uit het laagregister; vast = vaste ARCHIS-laag; import = geïmporteerde kaart;
  *  dataset = eigen vondstenlaag (import); punten = eigen puntenlaag. */
@@ -32,46 +33,49 @@ export interface Stand {
   basis?: string
 }
 
-export const CAROUSEL_IDS: CarouselId[] = ['periode', 'ondergrond']
-export const CAROUSEL_NAMEN: Record<CarouselId, string> = { periode: 'Periode', ondergrond: 'Ondergrond' }
+export const CAROUSEL_IDS: CarouselId[] = ['periode', 'ondergrond', 'archis']
+export const CAROUSEL_NAMEN: Record<CarouselId, string> = { periode: 'Periode', ondergrond: 'Ondergrond', archis: 'Archis' }
 
 export const laagSleutel = (l: Pick<StandLaag, 'soort' | 'id'>) => `${l.soort}:${l.id}`
 
-const STEEN = ['Paleolithicum', 'Mesolithicum', 'Neolithicum']
-const STEENTIJD = 'vast:archis-steentijd', METAAL = 'vast:archis-metaal', AW_OUD = 'vast:archis-aardewerk-vroeg', AW_NIEUW = 'vast:archis-aardewerk-laat', BOT = 'vast:archis-verbrand-bot'
+const STEENTIJD = 'vast:archis-steentijd', METAAL = 'vast:archis-metaal', AW_OUD = 'vast:archis-aardewerk-vroeg'
 
 const l = (id: string, dekking: number): StandLaag => ({ soort: 'laag', id, dekking })
-const v = (id: string, perioden: string[]): StandLaag => ({ soort: 'vast', id, perioden })
-const AMK = l('AMK Monumenten', 0.6)
+const v = (id: string): StandLaag => ({ soort: 'vast', id, perioden: [] })
 
-/**
- * Per periode alleen lagen die in Detect echt bestaan. Metaal begint bij de bronstijd
- * (in de steentijd is er geen metaal). Paleokaarten: jaartal van de RCE-kaart bij de periode.
- */
+/** Bob, 14 dec 2026: twee hoofdstanden. */
 export const PERIODE_STANDEN: Stand[] = [
-  { id: 'steentijd', naam: 'Steentijd', lagen: [AMK, l('Stuifzand actief', 0.85), l('Hunebedden', 1), l('Paleokaart 5500 v.Chr.', 0.5), v(STEENTIJD, STEEN), v(AW_OUD, STEEN), v(BOT, STEEN)] },
-  { id: 'bronstijd', naam: 'Bronstijd', lagen: [AMK, l('Grafheuvels', 1), l('Paleokaart 1500 v.Chr.', 0.5), v(METAAL, ['Bronstijd']), v(AW_OUD, ['Bronstijd']), v(BOT, ['Bronstijd'])] },
-  { id: 'ijzertijd', naam: 'IJzertijd', lagen: [AMK, l('Paleokaart 500 v.Chr.', 0.5), v(METAAL, ['IJzertijd']), v(AW_OUD, ['IJzertijd']), v(BOT, ['IJzertijd'])] },
-  { id: 'romeins', naam: 'Romeins', lagen: [AMK, l('Romeinse wegen (regio)', 1), l('Romeinse Forten', 1), l('Paleokaart 100 n.Chr.', 0.5), v(METAAL, ['Romeinse tijd']), v(AW_OUD, ['Romeinse tijd'])] },
-  { id: 'vroege-me', naam: 'Vroege ME', lagen: [AMK, l('Paleokaart 800 n.Chr.', 0.5), v(METAAL, ['Vroege middeleeuwen']), v(AW_NIEUW, ['Vroege middeleeuwen'])] },
-  { id: 'late-me', naam: 'Late ME', lagen: [AMK, l('Kastelen', 1), v(METAAL, ['Late middeleeuwen']), v(AW_NIEUW, ['Late middeleeuwen'])] },
-  { id: 'nieuwe-tijd', naam: 'Nieuwe tijd', lagen: [AMK, l('TMK 1850', 0.55), l('Bonnebladen 1900', 0.5), v(METAAL, ['Nieuwe tijd']), v(AW_NIEUW, ['Nieuwe tijd'])] },
+  { id: 'metaaldetectie', naam: 'Metaaldetectie', basis: 'Esri (licht)', lagen: [l('AMK Monumenten', 0.6), l('Romeinse wegen (regio)', 1), l('Gewaspercelen', 0.6)] },
+  { id: 'steentijd', naam: 'Steentijd', lagen: [l('Hunebedden', 1), l('Grafheuvels', 1), l('Terpen', 1), l('Stuifzand rond 1900', 0.7), l('Stuifzandrelict', 0.8), l('Stuifzand gefixeerd', 0.8), l('Stuifzand actief', 0.85)] },
 ]
 
 const MULTI = 'AHN4 Multi-Hillshade NL', HOOGTE = 'AHN4 Hoogtekaart Kleur', HILL = 'AHN4 Hillshade NL'
 export const ONDERGROND_STANDEN: Stand[] = [
+  { id: 'geomorfologie', naam: 'Geomorfologie', lagen: [l(HILL, 0.6), l('Geomorfologie', 0.6)] },
   { id: 'relief', naam: 'Reliëf', lagen: [l(HOOGTE, 0.5), l(MULTI, 0.5), l('Geomorfologie', 0.5)] },
   { id: 'lidar', naam: 'LiDAR', lagen: [l(MULTI, 1)] },
   { id: 'hoogte', naam: 'Hoogte', lagen: [l(HOOGTE, 1)] },
-  { id: 'geomorfologie', naam: 'Geomorf.', lagen: [l(HILL, 0.6), l('Geomorfologie', 0.6)] },
-  { id: 'bodem', naam: 'Bodem', lagen: [l(HILL, 0.6), l('Bodemkaart', 0.6)] },
-  { id: 'stuifzand', naam: 'Stuifzand', lagen: [l(HILL, 0.6), l('Stuifzand rond 1900', 0.7), l('Stuifzandrelict', 0.8), l('Stuifzand gefixeerd', 0.8), l('Stuifzand actief', 0.85)] },
-  { id: 'veen', naam: 'Veen', lagen: [l('Bodemkaart', 0.6), l('Veengebieden', 0.7)] },
 ]
 
-export const STANDAARD_STANDEN: Record<CarouselId, Stand[]> = { periode: PERIODE_STANDEN, ondergrond: ONDERGROND_STANDEN }
+/** ARCHIS-vondsten van heel Nederland, alle perioden (filter per laag aan te passen). */
+export const ARCHIS_STANDEN: Stand[] = [
+  { id: 'metaal', naam: 'Metaal', lagen: [v(METAAL)] },
+  { id: 'steentijd', naam: 'Steentijd', lagen: [v(STEENTIJD)] },
+  { id: 'metaal-scherven', naam: 'Metaal + scherven', lagen: [v(METAAL), v(AW_OUD)] },
+  { id: 'alles', naam: 'Steentijd + scherven + metaal', lagen: [v(STEENTIJD), v(AW_OUD), v(METAAL)] },
+]
 
-export type CarouselConfig = Partial<Record<CarouselId, Stand[]>>
+export const STANDAARD_STANDEN: Record<CarouselId, Stand[]> = { periode: PERIODE_STANDEN, ondergrond: ONDERGROND_STANDEN, archis: ARCHIS_STANDEN }
+
+export type CarouselConfig = Partial<Record<CarouselId, Stand[]>> & {
+  /** 2 = indeling van 14 dec 2026 (Metaaldetectie/Steentijd, vier ondergronden, Archis). */
+  versie?: number
+  /** Eigen samenstelling van vóór de nieuwe indeling, bewaard voor als Bob iets terug wil. */
+  archief?: Partial<Record<CarouselId, Stand[]>>
+}
+
+/** Huidige versie van de standaardindeling. */
+export const CAROUSEL_VERSIE = 2
 
 const kopie = <T,>(x: T): T => JSON.parse(JSON.stringify(x))
 
@@ -110,6 +114,17 @@ export function normaliseerCarrousels(waarde: unknown): CarouselConfig {
     // Een samenstelling zonder standen telt als bewust leeg; die blijft zo.
     uit[c] = standen
   }
+  const w = waarde as { versie?: unknown; archief?: unknown }
+  const versie = typeof w.versie === 'number' ? w.versie : 1
+  if (w.archief && typeof w.archief === 'object') uit.archief = kopie(w.archief) as CarouselConfig['archief']
+  if (versie < CAROUSEL_VERSIE) {
+    // Nieuwe indeling (14 dec 2026): Periode en Ondergrond terug naar de nieuwe standaard.
+    // De oude eigen samenstelling gaat het archief in, niets gaat verloren.
+    const oud: Partial<Record<CarouselId, Stand[]>> = { ...(uit.archief ?? {}) }
+    for (const c of ['periode', 'ondergrond'] as const) if (uit[c]) { oud[c] = uit[c]; delete uit[c] }
+    if (Object.keys(oud).length) uit.archief = oud
+  }
+  uit.versie = CAROUSEL_VERSIE
   return kopie(uit)
 }
 

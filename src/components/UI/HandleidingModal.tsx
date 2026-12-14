@@ -68,7 +68,8 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                     <LocationGroup title="Linksonder" items={[
                       { icon: <RotateCcw size={14} />, name: "Reset", desc: "Kaart en lagen terugzetten; daarna even Ongedaan maken" },
                       { icon: <Filter size={14} />, name: "Monumentfilter", desc: "AMK-monumenten op periode filteren" },
-                      { icon: <Star size={14} />, name: "Periode", desc: "Zandloper. Per tik de volgende periode; houd ingedrukt om de standen zelf samen te stellen" },
+                      { icon: <Star size={14} />, name: "Periode", desc: "Zandloper. Per tik Metaaldetectie of Steentijd; houd ingedrukt om aan te passen" },
+                      { icon: <Star size={14} />, name: "Archis", desc: "Amfoor, boven Periode. Per tik andere ARCHIS-vondsten; houd ingedrukt om aan te passen" },
                     ]} />
 
                     <LocationGroup title="Optioneel onderaan, naast GPS" items={[
@@ -215,7 +216,7 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                 {/* Presets */}
                 <Section title="Presets" icon={<Star size={16} />}>
                   <p className="text-xs text-gray-600 mb-2">
-                    De presetknop is tijdelijk uit beeld: de twee carrouselknoppen (Periode en Ondergrond) nemen die taak over. De presets zelf, je eigen presets en de cloud-sync blijven bewaard. Presets zijn vooraf ingestelde combinaties van kaartlagen, zoals:
+                    De presetknop is tijdelijk uit beeld: de drie carrouselknoppen (Periode, Ondergrond en Archis) nemen die taak over. De presets zelf, je eigen presets en de cloud-sync blijven bewaard. Presets zijn vooraf ingestelde combinaties van kaartlagen, zoals:
                   </p>
                   <ul className="text-xs text-gray-600 space-y-1 ml-4 list-disc">
                     <li><strong>Detectie</strong> - Luchtfoto NL met geomorfologie, monumenten en Romeinse wegen</li>
@@ -236,27 +237,36 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                 {/* Periode */}
                 <Section title="Periode" icon={<Star size={16} />}>
                   <p className="text-xs text-gray-600 mb-2">
-                    De knop met het zandlopertje (linksonder) laat per periode de passende vondsten en kaarten zien. Er staat geen tekst op: de knop is gekleurd met een stipje als de carrousel aan staat. Tik voor de volgende stand. Standaard zijn dat Steentijd, Bronstijd, IJzertijd, Romeins, Vroege ME, Late ME en Nieuwe tijd.
+                    De zandloper (linksonder) wisselt tussen twee standen. Er staat geen tekst op: de knop is gekleurd met een stipje als hij aan staat.
                   </p>
                   <ul className="text-xs text-gray-600 space-y-1 ml-4 list-disc">
-                    <li>Veeg over de knop naar rechts voor de vorige stand, naar links voor de volgende.</li>
-                    <li>Houd de knop ingedrukt voor het beheervenster. Daar kies je een stand of Uit, zet je standen in een andere volgorde, geef je ze een andere naam en haal je ze weg.</li>
-                    <li>Met + voeg je een stand toe (leeg, of de kaart zoals hij nu is). Open een stand met het potlood: met + voeg je een laag toe uit alle Detect-lagen, ook de ARCHIS-lagen (met hun periodefilter) en je eigen imports. Met de schuif stel je de transparantie in, met de prullenbak haal je een laag weg, en je kunt een basiskaart bij de stand kiezen.</li>
-                    <li>Terug naar standaard zet de hele carrousel terug naar de standaardstanden (na een vraag; met Ongedaan maken). Je eigen samenstelling staat ook op je andere toestellen als je bent ingelogd.</li>
-                    <li>Uit zet terug wat er stond voordat je de knop gebruikte. Een preset kiezen of Reset zet de knop ook uit. Lagen die de volgende stand niet nodig heeft, gaan uit en geven hun geheugen terug.</li>
+                    <li><strong>Metaaldetectie</strong> - lichte kaart met AMK-monumenten, Romeinse wegen en gewaspercelen.</li>
+                    <li><strong>Steentijd</strong> - hunebedden, grafheuvels, terpen en alle stuifzandlagen.</li>
+                    <li>Tik voor de volgende stand, veeg voor de vorige. Houd ingedrukt om te kiezen of uit te zetten.</li>
+                    <li>Aanpassen: houd ingedrukt en tik op het potlood. Voeg met + een laag toe, stel de transparantie in of haal een laag weg. Je ziet het meteen op de kaart; met Opslaan blijft het bewaard, met Annuleren gaat alles terug.</li>
+                    <li>Met + onder de lijst maak je een nieuwe stand (leeg, of de kaart zoals hij nu is).</li>
                   </ul>
                 </Section>
 
                 {/* Ondergrond */}
                 <Section title="Ondergrond" icon={<Star size={16} />}>
                   <p className="text-xs text-gray-600 mb-2">
-                    De knop met de berg (rechtsonder, op dezelfde hoogte als Periode) wisselt de ondergrond. Standaard: Reliëf, LiDAR, Hoogte, Geomorf., Bodem, Stuifzand en Veen.
+                    De berg (rechtsonder) wisselt de ondergrond: Geomorfologie, Reliëf, LiDAR en Hoogte.
                   </p>
                   <ul className="text-xs text-gray-600 space-y-1 ml-4 list-disc">
-                    <li><strong>Reliëf</strong> - geomorfologie, AHN Multi-Hillshade en hoogtekaart, alle half doorzichtig. <strong>LiDAR</strong> - alleen Multi-Hillshade. <strong>Hoogte</strong> - alleen de hoogtekaart.</li>
-                    <li><strong>Geomorf.</strong> en <strong>Bodem</strong> - de geomorfologische kaart of de bodemkaart over een lichte hillshade. <strong>Stuifzand</strong> - actief, gefixeerd, relict en rond 1900 over de hillshade. <strong>Veen</strong> - veengebieden met de bodemkaart.</li>
-                    <li>Bediening en beheer zoals bij Periode: tik, veeg, of houd ingedrukt om zelf standen en lagen samen te stellen.</li>
-                    <li>Ondergrond en Periode hinderen elkaar niet: een laag hoort bij de carrousel waar je hem hebt toegevoegd. Staat een laag in beide, dan gaat hij pas uit als geen van beide hem nodig heeft.</li>
+                    <li><strong>Geomorfologie</strong> - de geomorfologische kaart over een lichte hillshade. <strong>Reliëf</strong> - geomorfologie, hoogtekaart en LiDAR, alle half doorzichtig. <strong>LiDAR</strong> - alleen Multi-Hillshade. <strong>Hoogte</strong> - alleen de hoogtekaart.</li>
+                    <li>Bediening en aanpassen zoals bij Periode.</li>
+                    <li>De drie knoppen hinderen elkaar niet. Staat een laag in meer standen tegelijk, dan gaat hij pas uit als geen enkele hem nog nodig heeft.</li>
+                  </ul>
+                </Section>
+
+                {/* Archis */}
+                <Section title="Archis" icon={<Star size={16} />}>
+                  <p className="text-xs text-gray-600 mb-2">
+                    De amfoor (linksonder, boven Periode) toont ARCHIS-vondsten van heel Nederland. Per tik: Metaal, Steentijd, Metaal + scherven, en Steentijd + scherven + metaal. Scherven zijn de oude scherven (aardewerk tot en met de Romeinse tijd).
+                  </p>
+                  <ul className="text-xs text-gray-600 space-y-1 ml-4 list-disc">
+                    <li>Aanpassen zoals bij Periode. Per ARCHIS-laag kies je ook de perioden.</li>
                   </ul>
                 </Section>
 

@@ -1,11 +1,11 @@
 /**
- * Twee carrouselknoppen: Periode (zandloper) en Ondergrond (berg), alleen een icoon.
+ * Drie carrouselknoppen: Periode (zandloper), Ondergrond (berg) en Archis (amfoor), alleen een icoon.
  * Tik = volgende stand, vegen = vorige of volgende, lang drukken = beheervenster
  * (standen en lagen zelf samenstellen, zie CarouselManager).
  * Staat de carrousel aan, dan is de knop gekleurd en heeft hij een wit stipje; tekst staat er niet op.
  */
 import { useEffect, useRef } from 'react'
-import { Hourglass, Mountain, type LucideIcon } from 'lucide-react'
+import { Amphora, Hourglass, Mountain, type LucideIcon } from 'lucide-react'
 import { useControlSlot } from '../../hooks/useControlSlot'
 import { CAROUSEL_NAMEN, useCarouselStore, useStanden, type CarouselId } from '../../store/carouselStore'
 import { useUIStore } from '../../store/uiStore'
@@ -13,7 +13,13 @@ import { useUIStore } from '../../store/uiStore'
 const LANG = 450
 const VEEG = 28
 
-function CarouselButton({ id, Icon, kleur }: { id: CarouselId; Icon: LucideIcon; kleur: string }) {
+const KLEUREN = {
+  amber: { aan: 'bg-amber-700', uit: 'text-amber-700' },
+  emerald: { aan: 'bg-emerald-700', uit: 'text-emerald-700' },
+  indigo: { aan: 'bg-indigo-700', uit: 'text-indigo-700' },
+} as const
+
+function CarouselButton({ id, Icon, kleur }: { id: CarouselId; Icon: LucideIcon; kleur: keyof typeof KLEUREN }) {
   const slot = useControlSlot(id)
   const naam = CAROUSEL_NAMEN[id]
   const actief = useCarouselStore(s => s.actief[id])
@@ -62,7 +68,7 @@ function CarouselButton({ id, Icon, kleur }: { id: CarouselId; Icon: LucideIcon;
       data-carousel-aan={stand ? 'ja' : 'nee'}
       style={{ ...slot, minWidth: 44, touchAction: 'none', WebkitTouchCallout: 'none', WebkitUserSelect: 'none', userSelect: 'none' }}
       className={`fixed z-[800] w-11 h-11 flex items-center justify-center rounded-xl shadow-sm border-0 outline-none transition-colors backdrop-blur-sm ${
-        stand ? `${kleur === 'amber' ? 'bg-amber-700' : 'bg-emerald-700'} text-white` : `bg-white/80 hover:bg-white/90 ${kleur === 'amber' ? 'text-amber-700' : 'text-emerald-700'}`
+        stand ? `${KLEUREN[kleur].aan} text-white` : `bg-white/80 hover:bg-white/90 ${KLEUREN[kleur].uit}`
       }`}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
       onContextMenu={e => e.preventDefault()} onKeyDown={onKey}
@@ -80,6 +86,7 @@ export function CarouselButtons() {
     <>
       <CarouselButton id="periode" Icon={Hourglass} kleur="amber" />
       <CarouselButton id="ondergrond" Icon={Mountain} kleur="emerald" />
+      <CarouselButton id="archis" Icon={Amphora} kleur="indigo" />
     </>
   )
 }

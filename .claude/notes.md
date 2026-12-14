@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.46.0
+## Huidige versie: 2.47.0
 
 ---
 
@@ -38,6 +38,12 @@
 - LiDAR-vliegdatum in popup (v2.35.0): src/utils/lidarFlightDates.ts. NL = public/data/ahn4-vliegdata.json, gemaakt met `node scripts/build-ahn-flight-dates.mjs` (GPS-tijd uit lasinfo per AHN4-kaartblad op TU Delft GeoTiles; AHN4 verandert niet, dus eenmalig). Vlaanderen = live GetFeatureInfo DHMVII_vdc (text/plain, kop en waarden op één regel). Test: scripts/test-lidar-flight-dates.mjs. AHN5 en AHN6 staan al op ahn.arcgisonline.nl (Hoogtebestand/AHN5_DTM_50cm, AHN6_DTM_50cm), nog niet in Detect.
 - Altijd de nieuwste AHN (v2.37.0, Bob: 'altijd de nieuwste'): de 4 AHN-lagen (sleutels blijven 'AHN4 …', in beeld 'AHN …' via src/config/layerDisplayNames.ts) zijn stapels AHN4/5/6 (src/layers/ahnVersions.ts); per kaartbeeld alleen de nodige versie(s) via public/data/ahn-dekking.json (1 km-vakken, scripts/build-ahn-coverage.mjs; gaten midden in een vlucht tellen als gedekt). Vliegdata AHN4/AHN5 per kaartblad in public/data/ahn-vliegdata.json (scripts/build-ahn-flight-dates.mjs, GeoTiles); AHN6 eerste deel = voorjaar 2025 (ahn.nl), vastgelegd als ahn6Voorjaar2025 in de dekking. Maandelijks ververst: .github/workflows/ahn-data.yml. Bekend: kleurnaad Hoogtekaart Kleur op de grens AHN5/AHN6 (eigen kleurstretch per versie). België: Vlaanderen DHMV III pas ~2028; Wallonië 2021–2022 is nieuwste (vliegdatum per 500 m: RELIEF/LIDAR_MAILLES, DATE_FIRST/DATE_LAST); Brussel open hillshade 2021 (geoservices-grid.irisnet.be/geoserver/urbisgrid/ows, laag Hillshade) nog niet in Detect.
 - Volgende vakantie: Bergerac / Dordogne; vaak Zuid-Frankrijk. Sjabloon-preset Vakantie-onderzoek FR.
+
+### Carrousels (v2.47.0, 14-12-2026, Bob)
+- Drie carrousels: Periode (Metaaldetectie met basis Esri licht + AMK + Romeinse wegen + Gewaspercelen; Steentijd: hunebedden, grafheuvels, terpen, 4 stuifzandlagen), Ondergrond (Geomorfologie, Reliëf, LiDAR, Hoogte), Archis (Metaal, Steentijd, Metaal + scherven, Steentijd + scherven + metaal; scherven = archis-aardewerk-vroeg). Standaard in src/config/carouselDefaults.ts.
+- Beheer: bewerken is een concept (carouselStore.concept): Opslaan bewaart, Annuleren/terug/sluiten zet terug. Pijltjes en 'Terug naar standaard' weg uit het venster (store-functies bestaan nog).
+- CarouselConfig heeft versie (2) en archief: oude eigen Periode/Ondergrond (versie 1) staan in carrousels.archief. Elke wijziging zet versie mee.
+- Tests: scripts/test-carrousels.mjs (indeling, omzetting), scripts/test-carrousels-browser.mjs (herschreven; oude versie testte de 7 periodestanden).
 
 ### Bouwen op de server (13-12-2026)
 - `docs/assets` is ca. 2,6 GB (bijna 20.000 oude asset-bestanden van eerdere builds). `npm run build` past daardoor niet meer in /tmp (tmpfs): bouw met `TMPDIR=/root/tmpbuild npm run build` en ruim die map daarna op. Ruim ook oude `/tmp/detect-assets-*` op.

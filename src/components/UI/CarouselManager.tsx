@@ -1,10 +1,11 @@
 /**
- * Beheervenster van een carrousel (lang drukken op Periode of Ondergrond).
+ * Beheervenster van een carrousel (lang drukken op Periode, Ondergrond of Archis).
  * Weergaven: lijst met standen -> één stand (lagen, transparantie, basiskaart) -> laag toevoegen.
- * Past de actieve stand bij elke wijziging meteen toe. Eén venster tegelijk (AppWindow).
+ * Een wijziging is meteen op de kaart te zien, maar blijft pas bewaard na Opslaan
+ * (Bob, 14 dec 2026). Eén venster tegelijk (AppWindow).
  */
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Check, ChevronRight, Hourglass, Mountain, Pencil, Plus, Search, Trash2, Undo2, X } from 'lucide-react'
+import { Amphora, Check, ChevronRight, Hourglass, Mountain, Pencil, Plus, Save, Search, Trash2, X } from 'lucide-react'
 import { AppWindow } from './AppWindow'
 import { useUIStore } from '../../store/uiStore'
 import { CAROUSEL_NAMEN, useCarouselStore, useStanden, type CarouselId, type Stand, type StandLaag } from '../../store/carouselStore'
@@ -49,22 +50,19 @@ function Lijst({ c, naarStand, sluit }: { c: CarouselId; naarStand: (id: string)
   const standen = useStanden(c)
   const actief = useCarouselStore(s => s.actief[c])
   const st = useCarouselStore.getState
-  const eigen = usePresetStore(s => !!s.carrousels[c])
   const [plus, setPlus] = useState(false)
-  const [zeker, setZeker] = useState(false)
+  const nieuw = (bron: 'leeg' | 'huidige') => { st().beginBewerking(c); const id = st().voegStandToe(c, bron); setPlus(false); naarStand(id) }
   return (
     <div className="p-2 space-y-1" data-carousel-beheer="lijst">
       <button type="button" className={rij} style={{ fontWeight: !actief ? 700 : 400 }} onClick={() => { st().kies(c, null); sluit() }}>
         {!actief ? <Check size={16} /> : <span style={{ width: 16 }} />}<span>Uit</span>
       </button>
-      {standen.map((s, i) => (
+      {standen.map(s => (
         <div key={s.id} className="flex items-center" data-stand={s.id}>
           <button type="button" className={rij} style={{ fontWeight: actief === s.id ? 700 : 400 }} onClick={() => { st().kies(c, s.id); sluit() }}>
             {actief === s.id ? <Check size={16} /> : <span style={{ width: 16 }} />}<span className="truncate">{s.naam}</span>
           </button>
-          <button type="button" className={iconKnop} aria-label={`${s.naam} omhoog`} disabled={i === 0} style={{ opacity: i === 0 ? 0.3 : 1 }} onClick={() => st().verplaats(c, s.id, -1)}><ArrowUp size={16} /></button>
-          <button type="button" className={iconKnop} aria-label={`${s.naam} omlaag`} disabled={i === standen.length - 1} style={{ opacity: i === standen.length - 1 ? 0.3 : 1 }} onClick={() => st().verplaats(c, s.id, 1)}><ArrowDown size={16} /></button>
-          <button type="button" className={iconKnop} aria-label={`${s.naam} bewerken`} onClick={() => naarStand(s.id)}><Pencil size={16} /></button>
+          <button type="button" className={iconKnop} aria-label={`${s.naam} bewerken`} onClick={() => { st().beginBewerking(c); naarStand(s.id) }}><Pencil size={16} /></button>
         </div>
       ))}
       <div style={rand} className="pt-2 space-y-1">
@@ -72,18 +70,9 @@ function Lijst({ c, naarStand, sluit }: { c: CarouselId; naarStand: (id: string)
           <button type="button" className={`${rij} detect-window-secondary-button`} aria-label="Stand toevoegen" onClick={() => setPlus(true)}><Plus size={18} /><span>Stand</span></button>
         ) : (
           <div className="flex gap-2">
-            <button type="button" className="detect-window-secondary-button min-h-[44px] flex-1" onClick={() => { const id = st().voegStandToe(c, 'leeg'); setPlus(false); naarStand(id) }}>Lege stand</button>
-            <button type="button" className="detect-window-secondary-button min-h-[44px] flex-1" onClick={() => { const id = st().voegStandToe(c, 'huidige'); setPlus(false); naarStand(id) }}>Huidige kaart</button>
+            <button type="button" className="detect-window-secondary-button min-h-[44px] flex-1" onClick={() => nieuw('leeg')}>Lege stand</button>
+            <button type="button" className="detect-window-secondary-button min-h-[44px] flex-1" onClick={() => nieuw('huidige')}>Huidige kaart</button>
             <button type="button" className={iconKnop} aria-label="Annuleren" onClick={() => setPlus(false)}><X size={18} /></button>
-          </div>
-        )}
-        {!zeker ? (
-          <button type="button" className={rij} disabled={!eigen} style={{ opacity: eigen ? 1 : 0.4 }} onClick={() => setZeker(true)}>Terug naar standaard</button>
-        ) : (
-          <div className="flex items-center gap-2 px-2" role="alertdialog" aria-label="Terug naar standaard">
-            <span className="flex-1">Alles terug naar standaard?</span>
-            <button type="button" className="detect-window-primary-button min-h-[44px]" onClick={() => { st().terugNaarStandaard(c); setZeker(false) }}>Ja</button>
-            <button type="button" className="detect-window-secondary-button min-h-[44px]" onClick={() => setZeker(false)}>Nee</button>
           </div>
         )}
       </div>
@@ -148,7 +137,7 @@ function StandWeergave({ c, stand, naarKies, terug }: { c: CarouselId; stand: St
           {BASE_LAYER_NAMES.map(n => <option key={n} value={n}>{BASIS_NAMEN[n] ?? n}</option>)}
         </select>
       </div>
-      <button type="button" className={`${rij} detect-danger-button`} onClick={() => { st().verwijderStand(c, stand.id); terug() }}><Trash2 size={17} /><span>Stand verwijderen</span></button>
+      <button type="button" className={`${rij} detect-danger-button`} onClick={() => { st().verwijderStand(c, stand.id); st().bewaar(); terug() }}><Trash2 size={17} /><span>Stand verwijderen</span></button>
     </div>
   )
 }
@@ -215,7 +204,10 @@ function Kies({ c, stand, klaar }: { c: CarouselId; stand: Stand; klaar: () => v
 export function CarouselManager() {
   const isOpen = useUIStore(s => s.activeWindow === 'carousel')
   const c = useCarouselStore(s => s.beheer)
-  const ongedaan = useCarouselStore(s => s.ongedaan)
+  const concept = useCarouselStore(s => s.concept)
+  const huidigeConfig = usePresetStore(s => (c ? s.carrousels[c] : undefined))
+  // Is er sinds het begin van het bewerken echt iets veranderd?
+  const gewijzigd = !!concept && !!c && concept.c === c && JSON.stringify(concept.standen) !== JSON.stringify(huidigeConfig ?? null)
   const [weergave, setWeergave] = useState<{ type: 'lijst' } | { type: 'stand'; id: string } | { type: 'kies'; id: string }>({ type: 'lijst' })
   const standen = useStanden(c ?? 'periode')
   const sluit = () => { useUIStore.getState().closeWindow(); useCarouselStore.getState().sluitBeheer(); setWeergave({ type: 'lijst' }) }
@@ -224,8 +216,11 @@ export function CarouselManager() {
 
   if (!isOpen || !c) return null
   const stand = weergave.type !== 'lijst' ? standen.find(s => s.id === weergave.id) : undefined
-  const Icon = c === 'periode' ? Hourglass : Mountain
+  const Icon = c === 'periode' ? Hourglass : c === 'ondergrond' ? Mountain : Amphora
   const lijst = () => setWeergave({ type: 'lijst' })
+  const st = useCarouselStore.getState
+  // Terug naar de lijst zonder Opslaan: wijzigingen vervallen.
+  const naarLijst = () => { st().annuleer(); lijst() }
   const titel = weergave.type === 'lijst' || !stand ? CAROUSEL_NAMEN[c] : weergave.type === 'kies' ? 'Laag toevoegen' : stand.naam
 
   return (
@@ -236,11 +231,12 @@ export function CarouselManager() {
       icon={<Icon size={18} />}
       placement="left"
       onClose={sluit}
-      onBack={weergave.type === 'lijst' || !stand ? undefined : () => setWeergave(weergave.type === 'kies' ? { type: 'stand', id: weergave.id } : { type: 'lijst' })}
-      footer={ongedaan && ongedaan.c === c ? (
-        <button type="button" className="detect-window-secondary-button min-h-[44px] w-full" onClick={() => useCarouselStore.getState().maakOngedaan()}>
-          <Undo2 size={16} /> {ongedaan.tekst}: Ongedaan maken
-        </button>
+      onBack={weergave.type === 'lijst' || !stand ? undefined : () => (weergave.type === 'kies' ? setWeergave({ type: 'stand', id: weergave.id }) : naarLijst())}
+      footer={gewijzigd ? (
+        <div className="flex gap-2">
+          <button type="button" className="detect-window-secondary-button min-h-[44px] flex-1" onClick={naarLijst}><X size={16} /> Annuleren</button>
+          <button type="button" className="detect-window-primary-button min-h-[44px] flex-1" onClick={() => { st().bewaar(); lijst() }}><Save size={16} /> Opslaan</button>
+        </div>
       ) : undefined}
     >
       {weergave.type === 'lijst' || !stand

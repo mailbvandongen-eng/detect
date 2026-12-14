@@ -1,10 +1,12 @@
 /**
  * Carrousels: één knop die per tik de volgende stand van een reeks kiest.
- *  - Periode: vondsten, monumenten en periodekaarten (Steentijd tot Nieuwe tijd).
- *  - Ondergrond: reliëf, bodem, stuifzand en veen.
+ *  - Periode: Metaaldetectie en Steentijd.
+ *  - Ondergrond: Geomorfologie, Reliëf, LiDAR en Hoogte.
+ *  - Archis: ARCHIS-vondsten (metaal, steentijd, oude scherven).
  * De standen zijn van de gebruiker (2.46.0): standaard staan ze in src/config/carouselDefaults.ts,
  * een eigen samenstelling staat in presetStore.carrousels (lokaal + cloud-sync mee met de presets).
- * Elke carrousel schakelt alleen de lagen die in zijn eigen standen staan; die van de ander blijven staan.
+ * Elke carrousel schakelt alleen de lagen die in zijn eigen standen staan; die van de andere blijven staan.
+ * Bewerken in het beheervenster is een concept: pas Opslaan bewaart het, anders gaat alles terug.
  * De uit-stand zet terug wat er vóór de carrousel stond.
  */
 import { create } from 'zustand'
@@ -18,7 +20,7 @@ import { EMPTY_FILTER, type DatasetFilter } from '../datasets/detectDataset'
 import { VASTE_LAGEN } from '../datasets/vasteLagen'
 import { BASE_LAYER_NAMES } from '../config/baseLayers'
 import {
-  CAROUSEL_NAMEN, STANDAARD_STANDEN, laagSleutel, standenVan,
+  CAROUSEL_IDS, CAROUSEL_NAMEN, CAROUSEL_VERSIE, STANDAARD_STANDEN, laagSleutel, standenVan,
   type CarouselId, type Stand, type StandLaag,
 } from '../config/carouselDefaults'
 
@@ -49,14 +51,16 @@ const beheerd = (c: CarouselId): Map<string, StandLaag> => {
   return m
 }
 
-const andere = (c: CarouselId): CarouselId => c === 'periode' ? 'ondergrond' : 'periode'
+const leeg = <T,>(waarde: T) => Object.fromEntries(CAROUSEL_IDS.map(c => [c, waarde])) as Record<CarouselId, T>
 
-/** Lagen die de andere carrousel nu nodig heeft. */
+/** Lagen die een andere carrousel nu nodig heeft. */
 function gedeeldDoorAndere(c: CarouselId, sleutel: string): boolean {
-  const o = andere(c)
-  const id = useCarouselStore.getState().actief[o]
-  const def = standenNu(o).find(s => s.id === id)
-  return !!def && def.lagen.some(l => laagSleutel(l) === sleutel)
+  return CAROUSEL_IDS.some(o => {
+    if (o === c) return false
+    const id = useCarouselStore.getState().actief[o]
+    const def = standenNu(o).find(s => s.id === id)
+    return !!def && def.lagen.some(l => laagSleutel(l) === sleutel)
+  })
 }
 
 function huidigeBasis(): string | null {
@@ -147,6 +151,8 @@ function zetCarrouselConfig(c: CarouselId, standen: Stand[] | null) {
   usePresetStore.setState(state => {
     const carrousels = { ...state.carrousels }
     if (standen) carrousels[c] = standen; else delete carrousels[c]
+    // Altijd met versie: anders zou een nieuwe eigen samenstelling bij de volgende start het archief in gaan.
+    carrousels.versie = CAROUSEL_VERSIE
     return { carrousels, updatedAt: Date.now() }
   })
 }
@@ -164,6 +170,14 @@ interface CarouselState {
   beheer: CarouselId | null
   /** Laatste weghaal-actie, voor Ongedaan maken in het beheervenster. */
   ongedaan: Ongedaan | null
+  /** Samenstelling van vóór het bewerken; zolang dit er is, is er iets niet opgeslagen. */
+  concept: { c: CarouselId; standen: Stand[] | null } | null
+  /** Begin met bewerken (concept). */
+  beginBewerking: (c: CarouselId) => void
+  /** Wijzigingen bewaren. */
+  bewaar: () => void
+  /** Wijzigingen weggooien: alles terug zoals vóór het bewerken. */
+  annuleer: () => void
   kies: (c: CarouselId, standId: string | null) => void
   volgende: (c: CarouselId) => void
   vorige: (c: CarouselId) => void
@@ -212,11 +226,28 @@ function herpas(c: CarouselId, oudBeheerd: Map<string, StandLaag>) {
 }
 
 export const useCarouselStore = create<CarouselState>()((set, get) => ({
-  actief: { periode: null, ondergrond: null },
-  voor: { periode: null, ondergrond: null },
-  basisGezet: { periode: false, ondergrond: false },
+  actief: leeg<string | null>(null),
+  voor: leeg<Snapshot | null>(null),
+  basisGezet: leeg(false),
   beheer: null,
   ongedaan: null,
+  concept: null,
+
+  beginBewerking: c => {
+    if (get().concept) return
+    set({ concept: { c, standen: usePresetStore.getState().carrousels[c] ? kopie(standenNu(c)) : null } })
+  },
+
+  bewaar: () => set({ concept: null, ongedaan: null }),
+
+  annuleer: () => {
+    const k = get().concept
+    if (!k) return
+    const oudBeheerd = beheerd(k.c)
+    set({ concept: null, ongedaan: null })
+    zetCarrouselConfig(k.c, k.standen)
+    herpas(k.c, oudBeheerd)
+  },
 
   kies: (c, standId) => {
     if (standId === null) {
@@ -329,9 +360,9 @@ export const useCarouselStore = create<CarouselState>()((set, get) => ({
     herpas(o.c, oudBeheerd)
   },
 
-  sluitBeheer: () => set({ beheer: null, ongedaan: null }),
+  sluitBeheer: () => { get().annuleer(); set({ beheer: null, ongedaan: null }) },
 
-  wis: () => set({ actief: { periode: null, ondergrond: null }, voor: { periode: null, ondergrond: null }, basisGezet: { periode: false, ondergrond: false } }),
+  wis: () => set({ actief: leeg<string | null>(null), voor: leeg<Snapshot | null>(null), basisGezet: leeg(false) }),
 }))
 
 registerCarouselReset(() => useCarouselStore.getState().wis())
