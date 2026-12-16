@@ -23,7 +23,10 @@ const user = { uid: 'owner', email: 'owner@example.com' }
 const record = { id: 'new-buddy', name: 'Frankrijk gedeeld', color: '#06b6d4',
   ownerUid: user.uid, ownerEmail: user.email, memberEmails: [user.email], editEmails: [], readEmails: [] }
 let pointState = { layers: [{ id: 'private', name: 'Privé', color: '#ff0000', points: [], archived: false }] }
-const pointStore = Object.assign(() => ({ addLayer: name => { pointState.layers.push({ id: 'new-private', name, color: '#7c5ac7', points: [], archived: false }) } }), {
+const pointStore = Object.assign(() => ({
+  addLayer: name => { pointState.layers.push({ id: 'new-private', name, color: '#7c5ac7', points: [], archived: false }); return 'new-private' },
+  updateLayer: (id, updates) => { pointState.layers = pointState.layers.map(l => l.id === id ? { ...l, ...updates } : l) },
+}), {
   getState: () => pointState,
   setState: update => { pointState = { ...pointState, ...(typeof update === 'function' ? update(pointState) : update) } },
 })
@@ -36,15 +39,17 @@ let authUser = user
 const authStore = Object.assign(selector => selector({ user: authUser }), { getState: () => ({ user: authUser }) })
 let returnedToLayers = false
 let stateIndex = 0
-const fields = [record.name]
+const fields = [record.name, null, 0.25] // naam, eigen kleur (geen), dekking vlakken
 const jsx = (type, props) => ({ type, props })
 const modal = load('src/components/CustomPoints/CreateLayerModal.tsx', {
   react: { useState: () => [fields[stateIndex++], () => {}] },
   'react/jsx-runtime': { jsx, jsxs: jsx },
   'lucide-react': { Layers: () => null },
   '../../store': { useUIStore: selector => selector({ activeWindow: 'createLayer', backWindow: () => { returnedToLayers = true } }), useAuthStore: authStore },
-  '../../store/customPointLayerStore': { useCustomPointLayerStore: pointStore },
+  '../../store/customPointLayerStore': { useCustomPointLayerStore: pointStore, standaardLaagKleur: () => '#7c5ac7' },
   '../UI/AppWindow': { AppWindow: () => null },
+  '../UI/LayerColorSettings': { LayerColorSettings: () => null },
+  '../../utils/color': { STANDAARD_VLAK_DEKKING: 0.25 },
   '../../services/buddyLayers': { createBuddyLayer: async () => record.id, normalizeBuddyEmail: email => email.trim().toLowerCase() },
   '../../utils/buddyLayerState': stateHelpers,
   '../../store/buddySyncStore': { useBuddySyncStore: syncStore },

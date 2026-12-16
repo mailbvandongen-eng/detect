@@ -7,6 +7,7 @@ export function upsertBuddyLayer(layers: CustomPointLayer[], record: BuddyLayerR
     id: existing?.id || (record.ownerUid === uid ? record.sourceLayerId : undefined) || `buddy-${record.id}`,
     name: record.name || 'Buddy-laag',
     color: record.color || '#06b6d4',
+    ...(typeof record.fillOpacity === 'number' ? { fillOpacity: record.fillOpacity } : existing?.fillOpacity !== undefined ? { fillOpacity: existing.fillOpacity } : {}),
     categories: existing?.categories || [],
     points: existing?.points || [],
     visible: existing?.visible ?? true,

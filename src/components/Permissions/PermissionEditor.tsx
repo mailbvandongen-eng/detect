@@ -8,9 +8,11 @@ import { Fill, Stroke, Style, Text } from 'ol/style'
 import { fromLonLat, toLonLat, transformExtent } from 'ol/proj'
 import type { MapBrowserEvent } from 'ol'
 import { useMapStore, useUIStore } from '../../store'
-import { useCustomPointLayerStore } from '../../store/customPointLayerStore'
+import { useCustomPointLayerStore, standaardLaagKleur } from '../../store/customPointLayerStore'
 import { usePermissionStore } from '../../store/permissionStore'
 import { AppWindow } from '../UI/AppWindow'
+import { LayerColorSettings } from '../UI/LayerColorSettings'
+import { STANDAARD_VLAK_DEKKING, metDekking, vlakDekking } from '../../utils/color'
 import {
   centerOf, containsPoint, fetchParcelAt, fetchParcelsInBbox, formatArea, getParcelGeometry,
   type Parcel, type ParcelRef,
@@ -21,10 +23,11 @@ const MIN_PICK_ZOOM = 15
 const format = new GeoJSON()
 const outlineStyle = new Style({ stroke: new Stroke({ color: 'rgba(17,24,39,0.75)', width: 1.2 }), fill: new Fill({ color: 'rgba(255,255,255,0.01)' }) })
 
-function selectedStyle(label: string) {
+/** Gekozen percelen in de kleur en dekking van hun laag (rand altijd vol). */
+function selectedStyle(label: string, color: string, fillOpacity: number | undefined) {
   return new Style({
-    fill: new Fill({ color: 'rgba(250,204,21,0.45)' }),
-    stroke: new Stroke({ color: '#ca8a04', width: 3 }),
+    fill: new Fill({ color: metDekking(color, vlakDekking(fillOpacity)) }),
+    stroke: new Stroke({ color, width: 3 }),
     text: new Text({ text: label, font: '600 12px system-ui, sans-serif', fill: new Fill({ color: '#1f2937' }), stroke: new Stroke({ color: '#ffffff', width: 3 }), overflow: true }),
   })
 }
@@ -54,6 +57,9 @@ export function PermissionEditor() {
   const [zoomTooLow, setZoomTooLow] = useState(false)
   const [error, setError] = useState('')
   const [targetLayerId, setTargetLayerId] = useState<string>('')
+  // Kleur en vlakken voor een nieuwe toestemmingenlaag (bij een bestaande laag direct op de laag).
+  const [newColor, setNewColor] = useState<string | null>(null)
+  const [newFill, setNewFill] = useState(STANDAARD_VLAK_DEKKING)
   const selectedRef = useRef<Parcel[]>([])
   selectedRef.current = selected
   const inViewRef = useRef<Parcel[]>([])
@@ -63,6 +69,12 @@ export function PermissionEditor() {
   const permissionLayers = layers.filter(layer => !layer.archived && layer.buddyRole !== 'read' && isPermissionLayer(layer))
   const existingLayer = layers.find(layer => layer.id === editor.layerId)
   const existingPoint = existingLayer?.points.find(point => point.id === editor.pointId)
+  const targetLayer = existingLayer ?? layers.find(layer => layer.id === targetLayerId && targetLayerId !== '__new__')
+  const layerColor = targetLayer ? targetLayer.color : (newColor ?? standaardLaagKleur())
+  const layerFill = targetLayer ? targetLayer.fillOpacity : newFill
+  const kleurAanpasbaar = !targetLayer || !targetLayer.buddyLayerId || targetLayer.buddyRole === 'owner'
+  const zetKleur = (color: string) => { if (targetLayer) updateLayer(targetLayer.id, { color }); else setNewColor(color) }
+  const zetVlakken = (fillOpacity: number) => { if (targetLayer) updateLayer(targetLayer.id, { fillOpacity }); else setNewFill(fillOpacity) }
 
   // Formulier vullen bij openen.
   useEffect(() => {
@@ -73,6 +85,8 @@ export function PermissionEditor() {
     setPhone(existingPoint?.phone || '')
     setNotes(existingPoint?.notes || '')
     setTargetLayerId(editor.layerId || permissionLayers[0]?.id || '')
+    setNewColor(null)
+    setNewFill(STANDAARD_VLAK_DEKKING)
     setSelected([])
     const refs = existingPoint ? getPermissionParcels(existingPoint) || [] : []
     void Promise.all(refs.map(getParcelGeometry)).then(parcels => setSelected(parcels.filter((p): p is Parcel => !!p)))
@@ -143,10 +157,10 @@ export function PermissionEditor() {
     }
     for (const parcel of selected) {
       const feature = new Feature(format.readGeometry(parcel.geometry, { featureProjection: 'EPSG:3857' }))
-      feature.setStyle(selectedStyle(parcel.label))
+      feature.setStyle(selectedStyle(parcel.label, layerColor, layerFill))
       source.addFeature(feature)
     }
-  }, [isOpen, map, selected, inView])
+  }, [isOpen, map, selected, inView, layerColor, layerFill])
 
   // Tik op de kaart: perceel aan- of uitzetten.
   useEffect(() => {
@@ -173,7 +187,7 @@ export function PermissionEditor() {
     let layerId = targetLayerId
     if (!layerId || layerId === '__new__') {
       layerId = addLayer(DEFAULT_PERMISSION_LAYER_NAME, [PERMISSION_CATEGORY])
-      updateLayer(layerId, { kind: 'permissions' })
+      updateLayer(layerId, { kind: 'permissions', color: newColor ?? standaardLaagKleur(), fillOpacity: newFill })
     }
     const refs = selected.map(toRef)
     const center = centerOf(selected) || editor.location || [0, 0]
@@ -256,6 +270,7 @@ export function PermissionEditor() {
             </select>
           </label>
         )}
+        <LayerColorSettings color={layerColor} fillOpacity={layerFill} onColor={zetKleur} onFillOpacity={zetVlakken} disabled={!kleurAanpasbaar} />
       </div>
     </AppWindow>
   )

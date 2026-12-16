@@ -1,3 +1,4 @@
+import { LayerColorSettings } from '../UI/LayerColorSettings'
 import { layerDisplayName } from '../../config/layerDisplayNames'
 import { Children, isValidElement, useEffect, useId, useState, type ReactNode } from 'react'
 import { Layers, Check, Upload, Plus, ExternalLink, Globe, ChevronDown, ChevronRight, Settings2, Trash2, List, Search, X } from 'lucide-react'
@@ -36,12 +37,13 @@ const HERITAGE_PLATFORMS = [
   { name: 'Google Open Heritage', url: 'https://artsandculture.google.com/project/openheritage', desc: '26+ UNESCO sites in 3D' },
 ]
 
-function PointLayerItem({ layer, onToggle, onDelete, onRename, onChangeColor }: {
+function PointLayerItem({ layer, onToggle, onDelete, onRename, onChangeColor, onChangeFill }: {
   layer: CustomPointLayer
   onToggle: () => void
   onDelete: () => void
   onRename: (name: string) => void
   onChangeColor: (color: string) => void
+  onChangeFill: (fillOpacity: number) => void
 }) {
   const [expanded, setExpanded] = useState(false)
   const [nameDraft, setNameDraft] = useState(layer.name)
@@ -50,11 +52,9 @@ function PointLayerItem({ layer, onToggle, onDelete, onRename, onChangeColor }: 
   const mergePrivateLayers = useCustomPointLayerStore(state => state.mergePrivateLayers)
   const allPointLayers = useCustomPointLayerStore(state => state.layers)
   const mergeTargets = allPointLayers.filter(other => other.id !== layer.id && !other.buddyLayerId && !other.shareId && !other.archived)
-  const [showColors, setShowColors] = useState(false)
 
   const editableMetadata = !layer.buddyLayerId || layer.buddyRole === 'owner'
   const canDelete = !layer.buddyLayerId || layer.buddyRole === 'owner'
-  const layerColors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899']
 
   const saveName = () => {
     const nextName = nameDraft.trim()
@@ -138,24 +138,7 @@ function PointLayerItem({ layer, onToggle, onDelete, onRename, onChangeColor }: 
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <div className="text-[11px] font-medium text-gray-600">Kleur</div>
-                <button type="button" onClick={() => setShowColors(value => !value)} aria-expanded={showColors} className="detect-window-secondary-button gap-2">
-                  <span className="h-4 w-4 rounded-full" style={{ backgroundColor: layer.color }} />
-                  Laagkleur kiezen
-                </button>
-                {showColors && <div className="flex flex-wrap gap-1.5">
-                  {layerColors.map(color => (
-                    <button
-                      key={color}
-                      onClick={() => onChangeColor(color)}
-                      className={`h-6 w-6 rounded-full border-2 ${color === layer.color ? 'border-gray-700' : 'border-white'} shadow-sm`}
-                      style={{ backgroundColor: color }}
-                      aria-label={`Kleur ${color}`}
-                    />
-                  ))}
-                </div>}
-              </div>
+              <LayerColorSettings color={layer.color} fillOpacity={layer.fillOpacity} onColor={onChangeColor} onFillOpacity={onChangeFill} />
             </>
           )}
 
@@ -639,6 +622,7 @@ export function ThemesPanel() {
                   onDelete={() => removeLayer(layer.id)}
                   onRename={(name) => updateLayer(layer.id, { name })}
                   onChangeColor={(color) => updateLayer(layer.id, { color })}
+                  onChangeFill={(fillOpacity) => updateLayer(layer.id, { fillOpacity })}
                 />
               ))}
               </UserLayerSection>

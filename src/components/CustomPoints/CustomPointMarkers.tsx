@@ -1,3 +1,4 @@
+import { metDekking, vlakDekking } from '../../utils/color'
 import { useEffect, useRef } from 'react'
 import { useMapStore } from '../../store'
 import { useCustomPointLayerStore, type FeatureGeometry } from '../../store/customPointLayerStore'
@@ -99,7 +100,7 @@ export function CustomPointMarkers() {
           feature.setStyle((_, resolution) => {
             if (geometryType === 'Polygon' || geometryType === 'MultiPolygon') {
               return new Style({
-                fill: new Fill({ color: displayColor + '40' }), // 25% opacity fill
+                fill: new Fill({ color: metDekking(displayColor, vlakDekking(customLayer.fillOpacity)) }), // dekking per laag, standaard 25%
                 stroke: new Stroke({ color: displayColor, width: 2 })
               })
             } else if (geometryType === 'LineString' || geometryType === 'MultiLineString') {

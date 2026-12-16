@@ -1,24 +1,30 @@
 import { useState } from 'react'
 import { Layers } from 'lucide-react'
 import { useUIStore } from '../../store'
-import { useCustomPointLayerStore } from '../../store/customPointLayerStore'
+import { useCustomPointLayerStore, standaardLaagKleur } from '../../store/customPointLayerStore'
+import { LayerColorSettings } from '../UI/LayerColorSettings'
+import { STANDAARD_VLAK_DEKKING } from '../../utils/color'
 import { AppWindow } from '../UI/AppWindow'
 
 export function CreateLayerModal() {
   const createLayerModalOpen = useUIStore(state => state.activeWindow === 'createLayer')
   const backWindow = useUIStore(state => state.backWindow)
-  const { addLayer } = useCustomPointLayerStore()
+  const { addLayer, updateLayer } = useCustomPointLayerStore()
 
   const [name, setName] = useState('')
+  const [color, setColor] = useState<string | null>(null)
+  const [fill, setFill] = useState(STANDAARD_VLAK_DEKKING)
+  const reset = () => { setName(''); setColor(null); setFill(STANDAARD_VLAK_DEKKING) }
 
   const handleSubmit = () => {
     if (!name.trim()) return
-    addLayer(name.trim(), [])
-    setName('')
+    const id = addLayer(name.trim(), [])
+    updateLayer(id, { color: color ?? standaardLaagKleur(), fillOpacity: fill })
+    reset()
     backWindow()
   }
 
-  const handleClose = () => { setName(''); backWindow() }
+  const handleClose = () => { reset(); backWindow() }
 
   return (
     <AppWindow
@@ -60,6 +66,9 @@ export function CreateLayerModal() {
                   autoFocus
                   onKeyDown={(event) => event.key === 'Enter' && handleSubmit()}
                 />
+              </div>
+              <div className="mt-4">
+                <LayerColorSettings color={color ?? standaardLaagKleur()} fillOpacity={fill} onColor={setColor} onFillOpacity={setFill} />
               </div>
             </div>
     </AppWindow>

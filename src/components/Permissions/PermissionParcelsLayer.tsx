@@ -1,3 +1,4 @@
+import { metDekking, vlakDekking } from '../../utils/color'
 import { useEffect, useRef, useState } from 'react'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
@@ -69,7 +70,7 @@ export function PermissionParcelsLayer() {
               new Style({ stroke: new Stroke({ color: '#ffffff', width: 7 }) }),
               new Style({ fill: new Fill({ color: '#facc1599' }), stroke: new Stroke({ color: '#ca8a04', width: 4 }) }),
             ]
-          : new Style({ fill: new Fill({ color: customLayer.color + '40' }), stroke: new Stroke({ color: customLayer.color, width: 2 }) })
+          : new Style({ fill: new Fill({ color: metDekking(customLayer.color, vlakDekking(customLayer.fillOpacity)) }), stroke: new Stroke({ color: customLayer.color, width: 2 }) })
         for (const ref of parcels) {
           const parcel = geometries[ref.id]
           if (!parcel) continue

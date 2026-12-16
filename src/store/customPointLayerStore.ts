@@ -110,6 +110,8 @@ export interface CustomPointLayer {
   linkedImportedLayerHash?: string
   /** 'permissions': toestemmingenlaag met kadastrale percelen per eigenaar. */
   kind?: 'permissions'
+  /** Dekking van de vlakken (percelen, getekende vlakken), 0-1; ontbreekt = 0,25 zoals altijd. De rand blijft vol. */
+  fillOpacity?: number
   shareId?: string
   shareOwnerUid?: string
   shareOwnerEmail?: string
@@ -165,6 +167,11 @@ interface CustomPointLayerStore {
   clearAll: () => void
 }
 
+/** Beginkleur van een nieuwe eigen laag: de appkleur. */
+export function standaardLaagKleur(): string {
+  return { blue: '#2563eb', forest: '#2d7a57', earth: '#a5693d', purple: '#7c5ac7' }[useSettingsStore.getState().uiTheme] ?? '#2563eb'
+}
+
 export const useCustomPointLayerStore = create<CustomPointLayerStore>()(
   persist(
     (set, get) => ({
@@ -176,7 +183,7 @@ export const useCustomPointLayerStore = create<CustomPointLayerStore>()(
 
       addLayer: (name, categories = DEFAULT_CATEGORIES) => {
         const id = crypto.randomUUID()
-        const color = { blue: '#2563eb', forest: '#2d7a57', earth: '#a5693d', purple: '#7c5ac7' }[useSettingsStore.getState().uiTheme]
+        const color = standaardLaagKleur()
 
         set(state => ({
           layers: [
@@ -223,13 +230,14 @@ export const useCustomPointLayerStore = create<CustomPointLayerStore>()(
       updateLayer: (id, updates) => {
         const layer = get().layers.find(l => l.id === id)
         if (layer?.buddyLayerId && layer.buddyRole !== 'owner') {
-          const { name: _name, color: _color, ...localOnly } = updates
+          const { name: _name, color: _color, fillOpacity: _fill, ...localOnly } = updates
           updates = localOnly
         }
         if(layer?.buddyLayerId && layer.buddyRole==='owner') {
-          const fields: {name?:string;color?:string}={}
+          const fields: {name?:string;color?:string;fillOpacity?:number}={}
           if(typeof updates.name==='string' && updates.name!==layer.name)fields.name=updates.name.trim()
           if(typeof updates.color==='string' && updates.color!==layer.color)fields.color=updates.color
+          if(typeof updates.fillOpacity==='number' && updates.fillOpacity!==layer.fillOpacity)fields.fillOpacity=updates.fillOpacity
           if(Object.keys(fields).length && !queueBuddyEdit(layer,{kind:'metadata',fields}))return
         }
         set(state => ({

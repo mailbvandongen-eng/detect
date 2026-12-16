@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.47.0
+## Huidige versie: 2.48.0
 
 ---
 
@@ -44,6 +44,11 @@
 - Beheer: bewerken is een concept (carouselStore.concept): Opslaan bewaart, Annuleren/terug/sluiten zet terug. Pijltjes en 'Terug naar standaard' weg uit het venster (store-functies bestaan nog).
 - CarouselConfig heeft versie (2) en archief: oude eigen Periode/Ondergrond (versie 1) staan in carrousels.archief. Elke wijziging zet versie mee.
 - Tests: scripts/test-carrousels.mjs (indeling, omzetting), scripts/test-carrousels-browser.mjs (herschreven; oude versie testte de 7 periodestanden).
+
+### Laagkleur en vlakken (v2.48.0, 16-12-2026, vormgever via Bob)
+- Eigen lagen: vrije kleur (src/components/UI/ColorPicker.tsx: bolletje + kleurcode; venster met 8 vaste kleuren, tinten, HSV-vlak + regenboog) en `fillOpacity` (0-1, ontbreekt = 0,25) voor percelen en getekende vlakken; rand altijd vol. Blok: src/components/UI/LayerColorSettings.tsx, in ThemesPanel (laaginstellingen), CreateLayerModal en PermissionEditor. Rekenwerk: src/utils/color.ts.
+- Buddy: fillOpacity in BuddyLayerRecord en metadata-writes (alleen eigenaar). Appkleur (4 thema's) bewust ongemoeid: 'voor later, als logo en huisstijl klaar zijn'.
+- Tests: scripts/test-layer-colors.mjs, scripts/test-layer-colors-browser.mjs (dev-server op :5188, BASE=...). test-private-sync faalde al vóór 2.48.0 (zoekt package.json.ts).
 
 ### Bouwen op de server (13-12-2026)
 - `docs/assets` is ca. 2,6 GB (bijna 20.000 oude asset-bestanden van eerdere builds). `npm run build` past daardoor niet meer in /tmp (tmpfs): bouw met `TMPDIR=/root/tmpbuild npm run build` en ruim die map daarna op. Ruim ook oude `/tmp/detect-assets-*` op.

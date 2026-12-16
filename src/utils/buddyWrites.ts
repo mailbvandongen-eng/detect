@@ -5,7 +5,7 @@ export type BuddyMutation =
   | { kind: 'patch'; pointId: string; fields: Partial<Omit<CustomPoint, 'id' | 'createdAt'>>; removedFields?: string[] }
   | { kind: 'delete'; pointId: string }
   | { kind: 'photo'; pointId: string; action: 'add' | 'update' | 'remove'; photoId: string; photo?: PhotoData; fields?: Partial<PhotoData>; removedFields?: string[] }
-  | { kind: 'metadata'; fields: { name?: string; color?: string } }
+  | { kind: 'metadata'; fields: { name?: string; color?: string; fillOpacity?: number } }
   | { kind: 'deleteLayer' }
 
 export interface BuddyWrite {

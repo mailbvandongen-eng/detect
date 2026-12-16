@@ -22,6 +22,8 @@ export interface BuddyLayerRecord {
   id: string
   name: string
   color: string
+  /** Dekking van de vlakken (0-1); ontbreekt = standaard. */
+  fillOpacity?: number
   sourceLayerId?: string
   ready?: boolean
   deleted?: boolean
@@ -108,7 +110,7 @@ export async function removeBuddyMember(user: User, buddyLayerId: string, emailI
 export async function updateBuddyLayerMetadata(
   user: User,
   buddyLayerId: string,
-  updates: { name?: string; color?: string }
+  updates: { name?: string; color?: string; fillOpacity?: number }
 ): Promise<void> {
   const ref = doc(db, 'buddyLayers', buddyLayerId)
   const snap = await getDoc(ref)
@@ -119,6 +121,7 @@ export async function updateBuddyLayerMetadata(
   const clean: Record<string, unknown> = { updatedAt: serverTimestamp() }
   if (typeof updates.name === 'string' && updates.name.trim()) clean.name = updates.name.trim()
   if (typeof updates.color === 'string' && updates.color) clean.color = updates.color
+  if (typeof updates.fillOpacity === 'number' && Number.isFinite(updates.fillOpacity)) clean.fillOpacity = Math.min(1, Math.max(0, updates.fillOpacity))
   await updateDoc(ref, clean)
 }
 
@@ -192,6 +195,7 @@ export async function shareOwnPointLayer(
       const defaults:Record<string,unknown>={}
       if(!existing.name)defaults.name=layer.name
       if(!existing.color)defaults.color=layer.color
+      if(existing.fillOpacity===undefined && typeof layer.fillOpacity==='number')defaults.fillOpacity=layer.fillOpacity
       if(!existing.editEmails)defaults.editEmails=[]
       if(!existing.readEmails)defaults.readEmails=[]
       if(existing.ready===undefined)defaults.ready=!!existing.name
