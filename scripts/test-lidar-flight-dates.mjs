@@ -76,4 +76,7 @@ assert.deepEqual(builder2.markInteriorHolesFull(['0000', '0222', '0202', '0222']
 // GPS-tijd uit de puntenwolk: 10CN1, met de hand nagerekend 7 feb 2020 16:37 UTC (bestand aangemaakt dag 38 = 7 feb).
 const builder = await import('./build-ahn-flight-dates.mjs')
 assert.equal(builder.gpsAdjustedToDate(265128880.316413), '2020-02-07')
+// Brussel: één vlucht, 9 oktober 2021, alleen binnen het Brussels Gewest.
+assert.equal(await m.lidarFlightLine([0, 0], [4.3517, 50.8466], { 'LiDAR Brussel 50cm (hillshade)': true }), 'LiDAR Brussel gevlogen: 9 oktober 2021')
+assert.equal(await m.lidarFlightLine([0, 0], [5.5, 51.0], { 'LiDAR Brussel 50cm (hillshade)': true }), null, 'buiten Brussel geen datum')
 console.log('lidar-vliegdata: ok')

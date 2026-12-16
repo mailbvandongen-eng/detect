@@ -2,10 +2,12 @@ import TileLayer from 'ol/layer/Tile'
 import ImageLayer from 'ol/layer/Image'
 import LayerGroup from 'ol/layer/Group'
 import TileWMS from 'ol/source/TileWMS'
+import ImageWMS from 'ol/source/ImageWMS'
 import XYZ from 'ol/source/XYZ'
 import TileArcGISRest from 'ol/source/TileArcGISRest'
 import ImageArcGISRest from 'ol/source/ImageArcGISRest'
 import { createVersionedAhnLayer } from './ahnVersions'
+import { transformExtent } from 'ol/proj'
 
 // AHN-lagen tonen altijd de nieuwste AHN die er ligt (AHN6 > AHN5 > AHN4),
 // zie ahnVersions.ts. De laagnamen (sleutels) blijven 'AHN4 …' zodat opgeslagen
@@ -132,6 +134,27 @@ export function createWorldHillshadeLayerOL() {
   })
 
   return layer
+}
+
+// Brussel: hillshade uit het terreinmodel van de LiDAR-vlucht van 9 oktober 2021 (50 cm),
+// CIRB-CIBG / UrbIS, CC0. Alleen het Brussels Gewest; buiten dat gebied geen verzoeken.
+export const BRUSSEL_LIDAR_EXTENT_LONLAT = [4.2265, 50.7504, 4.4968, 50.9214]
+export function createBrusselHillshadeLayerOL() {
+  // Eén beeld per kaartbeeld: in tegels gaf de dienst grijze strepen op de tegelranden.
+  return new ImageLayer({
+    properties: { title: 'LiDAR Brussel 50cm (hillshade)', type: 'wms' },
+    visible: false,
+    opacity: 0.7,
+    extent: transformExtent(BRUSSEL_LIDAR_EXTENT_LONLAT, 'EPSG:4326', 'EPSG:3857'),
+    source: new ImageWMS({
+      url: 'https://geoservices-grid.irisnet.be/geoserver/urbisgrid/ows',
+      params: { 'LAYERS': 'Hillshade', 'STYLES': '', 'FORMAT': 'image/png' },
+      serverType: 'geoserver',
+      ratio: 1.25,
+      crossOrigin: 'anonymous',
+      attributions: '© CIRB-CIBG UrbIS, LiDAR 9 oktober 2021 (CC0)'
+    })
+  })
 }
 
 // Flanders DHMV II - Multidirectional hillshade 25cm resolution

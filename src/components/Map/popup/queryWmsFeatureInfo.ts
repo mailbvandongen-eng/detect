@@ -1576,6 +1576,8 @@ async function queryWmsServices(map: OlMap, coordinate: number[], viewResolution
     // the BRGM harmonised vector service (same map coordinate).
     // Geologie wordt hierboven één keer per tik afgehandeld.
     if (GEOLOGY_TITLES.has(title)) continue
+    // Alleen schaduw, geen gegevens per plek (de dienst stuurt alleen ALPHA_BAND); de vliegdatum komt apart.
+    if (title === 'LiDAR Brussel 50cm (hillshade)') continue
 
     const url = source.getFeatureInfoUrl(
       coordinate,

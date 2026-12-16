@@ -306,6 +306,15 @@ export const layerRegistry: Record<string, LayerDefinition> = {
     immediateLoad: true,
     regions: ['be']
   },
+  'LiDAR Brussel 50cm (hillshade)': {
+    name: 'LiDAR Brussel 50cm (hillshade)',
+    factory: async () => {
+      const { createBrusselHillshadeLayerOL } = await import('./hillshadeLayers')
+      return createBrusselHillshadeLayerOL()
+    },
+    immediateLoad: true,
+    regions: ['be']
+  },
   'LiDAR Vlaanderen 25cm (skyview)': {
     name: 'LiDAR Vlaanderen 25cm (skyview)',
     factory: async () => {

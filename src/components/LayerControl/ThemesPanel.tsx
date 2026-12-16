@@ -287,15 +287,16 @@ export function themeLayerTree(): ReactNode {
 
               {/* Hillshade & LiDAR Layers - via ArcGIS SDK */}
               {isThemeVisible('Hillshade & LiDAR') && (
-                <LayerGroup title="Hillshade & LiDAR" defaultExpanded={false} layerNames={['AHN4 Hoogtekaart Kleur', 'AHN4 Hillshade NL', 'AHN4 Multi-Hillshade NL', 'AHN4 Hillshade Kleur', 'AHN 0.5m', 'LiDAR Vlaanderen 25cm (hillshade)', 'LiDAR Vlaanderen 25cm (skyview)', 'LiDAR Wallonië 50cm', 'LiDAR Noordrijn-Westfalen 1m', 'LiDAR Beieren 1m', 'Reliëf Duitsland (basemap.de)', 'LiDAR Engeland 1m']}>
+                <LayerGroup title="Hillshade & LiDAR" defaultExpanded={false} layerNames={['AHN4 Hoogtekaart Kleur', 'AHN4 Hillshade NL', 'AHN4 Multi-Hillshade NL', 'AHN4 Hillshade Kleur', 'AHN 0.5m', 'LiDAR Vlaanderen 25cm (hillshade)', 'LiDAR Vlaanderen 25cm (skyview)', 'LiDAR Brussel 50cm (hillshade)', 'LiDAR Wallonië 50cm', 'LiDAR Noordrijn-Westfalen 1m', 'LiDAR Beieren 1m', 'Reliëf Duitsland (basemap.de)', 'LiDAR Engeland 1m']}>
                   <LayerItem name="AHN4 Hoogtekaart Kleur" type="overlay" />
                   <LayerItem name="AHN4 Hillshade NL" type="overlay" />
                   <LayerItem name="AHN4 Multi-Hillshade NL" type="overlay" />
                   <LayerItem name="AHN4 Hillshade Kleur" type="overlay" />
                   <LayerItem name="AHN 0.5m" type="overlay" />
-                  <LayerGroup title="België" defaultExpanded={false} layerNames={['LiDAR Vlaanderen 25cm (hillshade)', 'LiDAR Vlaanderen 25cm (skyview)', 'LiDAR Wallonië 50cm']}>
+                  <LayerGroup title="België" defaultExpanded={false} layerNames={['LiDAR Vlaanderen 25cm (hillshade)', 'LiDAR Vlaanderen 25cm (skyview)', 'LiDAR Brussel 50cm (hillshade)', 'LiDAR Wallonië 50cm']}>
                     <LayerItem name="LiDAR Vlaanderen 25cm (hillshade)" type="overlay" />
                     <LayerItem name="LiDAR Vlaanderen 25cm (skyview)" type="overlay" />
+                    <LayerItem name="LiDAR Brussel 50cm (hillshade)" type="overlay" />
                     <LayerItem name="LiDAR Wallonië 50cm" type="overlay" />
                   </LayerGroup>
                   <LayerGroup title="Duitsland" defaultExpanded={false} layerNames={['LiDAR Noordrijn-Westfalen 1m', 'LiDAR Beieren 1m', 'Reliëf Duitsland (basemap.de)']}>

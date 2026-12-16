@@ -7,6 +7,11 @@ import proj4 from 'proj4'
 import { coverageAt, loadAhnCoverage, type AhnCoverage } from './ahnCoverage'
 
 export const NL_LIDAR_LAYERS = ['AHN4 Hillshade Kleur', 'AHN4 Hillshade NL', 'AHN4 Multi-Hillshade NL', 'AHN4 Hoogtekaart Kleur']
+export const BRUSSELS_LIDAR_LAYERS = ['LiDAR Brussel 50cm (hillshade)']
+/** Brussels Gewest (omtrek van de dienst), één vlucht: 9 oktober 2021 (metadata CIRB-CIBG). */
+const BRUSSEL_EXTENT = [4.2265, 50.7504, 4.4968, 50.9214]
+export const BRUSSEL_VLIEGDATUM = '2021-10-09'
+
 export const FLANDERS_LIDAR_LAYERS = ['LiDAR Vlaanderen 25cm (hillshade)', 'LiDAR Vlaanderen 25cm (skyview)', 'DTM Vlaanderen 1m']
 
 const RD = '+proj=sterea +lat_0=52.15616055555555 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +towgs84=565.417,50.3319,465.552,-0.398957,0.343988,-1.8774,4.0725 +units=m +no_defs'
@@ -122,6 +127,12 @@ export async function lidarFlightLine(coordinate3857: number[], lonLat: number[]
     if (NL_LIDAR_LAYERS.some(name => visible[name])) {
       const line = await ahnFlightLineAt(lonLat[0], lonLat[1])
       if (line) return line
+    }
+    if (BRUSSELS_LIDAR_LAYERS.some(name => visible[name])) {
+      const [lon, lat] = lonLat
+      if (lon >= BRUSSEL_EXTENT[0] && lon <= BRUSSEL_EXTENT[2] && lat >= BRUSSEL_EXTENT[1] && lat <= BRUSSEL_EXTENT[3]) {
+        return `LiDAR Brussel gevlogen: ${formatFlightRange(BRUSSEL_VLIEGDATUM, BRUSSEL_VLIEGDATUM)}`
+      }
     }
     if (FLANDERS_LIDAR_LAYERS.some(name => visible[name])) {
       const dates = await flandersFlightDatesAt(coordinate3857)

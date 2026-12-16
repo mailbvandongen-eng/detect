@@ -35,6 +35,7 @@ export const LAYER_STACK_ORDER = [
   'AHN4 Hillshade Kleur',
   'AHN4 Multi-Hillshade NL',
   'AHN4 Hillshade NL',
+  'LiDAR Brussel 50cm (hillshade)',
   'LiDAR Vlaanderen 25cm (hillshade)',
   'LiDAR Vlaanderen 25cm (skyview)',
   'LiDAR Wallonië 50cm',
