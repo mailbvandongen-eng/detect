@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.49.0
+## Huidige versie: 2.50.0
 
 ---
 
@@ -56,6 +56,11 @@
 - Opvallend voor de vormgever: pop-upkop blijft blauw in elk thema; carrouselkleuren los van het thema.
 - Volgende stappen (voorstel 16-12): vormgever levert kernkleuren/logo/letter -> doorvoeren in kleine stappen (kopbalken/knoppen, kaartknoppen/carrousels, welkom/menu) -> appkleur kiezen.
 - Test: scripts/test-stijlpagina-browser.mjs.
+
+### Sitemap (v2.50.0, 16-12-2026)
+- detectapp.nl/?sitemap (src/components/UI/SitemapPagina.tsx, zonder kaart). Inhoud in src/config/sitemap.ts (elke knop uit CONTROL_LAYOUT; test-sitemap faalt als er een knop bij komt die er niet in staat). Nummers op het kaartplaatje via getControlPosition (env() -> 0). Themagroepen uit buildCatalog(themeLayerTree()).
+- Plaatjes: public/sitemap/<naam>-<licht|donker>.jpg, opnieuw maken met dev-server op :5188 en `BUDDY_BROWSER_MODULE_ROOT=<shim> node scripts/build-sitemap-shots.mjs [naam ...]` (schone browser, Heeze). Na een zichtbare wijziging aan een scherm: dat plaatje opnieuw maken.
+- Tests: scripts/test-sitemap.mjs, scripts/test-sitemap-browser.mjs.
 
 ### Bouwen op de server (13-12-2026)
 - `docs/assets` is ca. 2,6 GB (bijna 20.000 oude asset-bestanden van eerdere builds). `npm run build` past daardoor niet meer in /tmp (tmpfs): bouw met `TMPDIR=/root/tmpbuild npm run build` en ruim die map daarna op. Ruim ook oude `/tmp/detect-assets-*` op.

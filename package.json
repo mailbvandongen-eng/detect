@@ -1,7 +1,7 @@
 {
   "name": "detect",
   "private": true,
-  "version": "2.49.0",
+  "version": "2.50.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -26,6 +26,8 @@
     "test:layer-colors": "node scripts/test-layer-colors.mjs",
     "test:layer-colors-browser": "node scripts/test-layer-colors-browser.mjs",
     "test:stijlpagina-browser": "node scripts/test-stijlpagina-browser.mjs",
+    "test:sitemap": "node scripts/test-sitemap.mjs",
+    "test:sitemap-browser": "node scripts/test-sitemap-browser.mjs",
     "test:carrousels-browser": "node scripts/test-carrousels-browser.mjs",
     "test:vaste-lagen-browser": "node scripts/test-vaste-lagen-browser.mjs",
     "build:archis-lagen": "node scripts/build-archis-vaste-lagen.mjs",

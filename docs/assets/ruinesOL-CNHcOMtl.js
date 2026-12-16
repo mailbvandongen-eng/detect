@@ -1,0 +1,2 @@
+import{x as r,U as s,q as t}from"./index-BmkMn4R0.js";import{L as a}from"./iconStyles-D4760WsT.js";async function f(){const e=await(await fetch("./data/ruines_osm.geojson")).json(),o=new r({features:new s().readFeatures(e,{dataProjection:"EPSG:4326",featureProjection:"EPSG:3857"})});return new t({source:o,properties:{title:"Ruïnes"},visible:!1,zIndex:20,style:a.ruins()})}export{f as createRuinesLayerOL};
+//# sourceMappingURL=ruinesOL-CNHcOMtl.js.map

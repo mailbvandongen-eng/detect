@@ -161,6 +161,7 @@ export function StijlPagina() {
                 </button>
               ))}
             </div>
+            <a href="?sitemap" className="detect-window-secondary-button flex items-center justify-center no-underline" style={{ minHeight: 44 }}>Naar de sitemap</a>
             <label className="flex items-center gap-3">
               <span className="text-sm w-24">Tekst {schaal}%</span>
               <input type="range" min={80} max={130} step={10} value={schaal} onChange={e => setSchaal(Number(e.target.value))} className="flex-1" aria-label="Tekstgrootte" />

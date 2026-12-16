@@ -22,7 +22,12 @@ initializeAppUpdates()
 installExitGuard()
 
 // Stijlpagina voor de vormgever: detectapp.nl/?stijl (geen kaart, verandert niets aan instellingen).
-if (new URLSearchParams(location.search).has('stijl')) {
+if (new URLSearchParams(location.search).has('sitemap')) {
+  // Sitemap voor de vormgever: detectapp.nl/?sitemap
+  void import('./components/UI/SitemapPagina').then(({ SitemapPagina }) => {
+    ReactDOM.createRoot(document.getElementById('root')!).render(<SitemapPagina />)
+  })
+} else if (new URLSearchParams(location.search).has('stijl')) {
   void import('./components/UI/StijlPagina').then(({ StijlPagina }) => {
     ReactDOM.createRoot(document.getElementById('root')!).render(<StijlPagina />)
   })
