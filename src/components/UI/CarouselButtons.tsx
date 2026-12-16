@@ -9,15 +9,12 @@ import { Amphora, Hourglass, Mountain, type LucideIcon } from 'lucide-react'
 import { useControlSlot } from '../../hooks/useControlSlot'
 import { CAROUSEL_NAMEN, useCarouselStore, useStanden, type CarouselId } from '../../store/carouselStore'
 import { useUIStore } from '../../store/uiStore'
+import { CAROUSEL_KLEUREN } from '../../config/huisstijl'
 
 const LANG = 450
 const VEEG = 28
 
-const KLEUREN = {
-  amber: { aan: 'bg-amber-700', uit: 'text-amber-700' },
-  emerald: { aan: 'bg-emerald-700', uit: 'text-emerald-700' },
-  indigo: { aan: 'bg-indigo-700', uit: 'text-indigo-700' },
-} as const
+const KLEUREN = CAROUSEL_KLEUREN
 
 function CarouselButton({ id, Icon, kleur }: { id: CarouselId; Icon: LucideIcon; kleur: keyof typeof KLEUREN }) {
   const slot = useControlSlot(id)

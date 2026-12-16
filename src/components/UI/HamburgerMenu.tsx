@@ -384,7 +384,7 @@ function MenuSection({ title, first = false, children }: { title: string, first?
   )
 }
 
-function ToggleRow({ icon, label, checked, onChange, style }: {
+export function ToggleRow({ icon, label, checked, onChange, style }: {
   icon: ReactNode
   label: string
   checked: boolean

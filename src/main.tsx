@@ -21,6 +21,13 @@ initializeAppUpdates()
 
 installExitGuard()
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <App />
-)
+// Stijlpagina voor de vormgever: detectapp.nl/?stijl (geen kaart, verandert niets aan instellingen).
+if (new URLSearchParams(location.search).has('stijl')) {
+  void import('./components/UI/StijlPagina').then(({ StijlPagina }) => {
+    ReactDOM.createRoot(document.getElementById('root')!).render(<StijlPagina />)
+  })
+} else {
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <App />
+  )
+}

@@ -1,0 +1,2 @@
+import{s as n,K as a,o as s,p as r,an as c}from"./index-CE5uwK8Y.js";async function f(){const e=await(await fetch("./data/monuments_idf.geojson")).json();console.log(`📍 Monuments IDF: ${e.features?.length||0} monumenten`);const t=new n({features:new a().readFeatures(e,{dataProjection:"EPSG:4326",featureProjection:"EPSG:3857"})});return new s({source:t,properties:{title:"Monumenten IDF",type:"overlay"},visible:!1,style:(l,o)=>new r({image:c("rgba(139, 69, 19, 0.7)",o)})})}export{f as createMonumentsIdfLayerOL};
+//# sourceMappingURL=monumentsIdfOL-CCs1eOGx.js.map

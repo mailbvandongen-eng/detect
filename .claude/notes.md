@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.48.0
+## Huidige versie: 2.49.0
 
 ---
 
@@ -49,6 +49,13 @@
 - Eigen lagen: vrije kleur (src/components/UI/ColorPicker.tsx: bolletje + kleurcode; venster met 8 vaste kleuren, tinten, HSV-vlak + regenboog) en `fillOpacity` (0-1, ontbreekt = 0,25) voor percelen en getekende vlakken; rand altijd vol. Blok: src/components/UI/LayerColorSettings.tsx, in ThemesPanel (laaginstellingen), CreateLayerModal en PermissionEditor. Rekenwerk: src/utils/color.ts.
 - Buddy: fillOpacity in BuddyLayerRecord en metadata-writes (alleen eigenaar). Appkleur (4 thema's) bewust ongemoeid: 'voor later, als logo en huisstijl klaar zijn'.
 - Tests: scripts/test-layer-colors.mjs, scripts/test-layer-colors-browser.mjs (dev-server op :5188, BASE=...). test-private-sync faalde al vóór 2.48.0 (zoekt package.json.ts).
+
+### Huisstijl (v2.49.0, 16-12-2026)
+- Stijlpagina: detectapp.nl/?stijl (src/components/UI/StijlPagina.tsx, geladen in main.tsx zonder kaart). Toont themakleuren (echte waarden via proefvlak), vaste kleuren (src/config/huisstijl.ts), letters, nagebootste vensters met de echte klassen, knoppen, kaartknoppen (echte 'fixed'-klassen, position relative), pop-up, kleurkiezer, melding; licht/donker, 4 thema's, tekstgrootte.
+- Vaste kleuren centraal in src/config/huisstijl.ts (carrousels gebruiken die). Icoonkleuren gemeten in het icoon: goud #d3a23f, donkere aarde #442d18.
+- Opvallend voor de vormgever: pop-upkop blijft blauw in elk thema; carrouselkleuren los van het thema.
+- Volgende stappen (voorstel 16-12): vormgever levert kernkleuren/logo/letter -> doorvoeren in kleine stappen (kopbalken/knoppen, kaartknoppen/carrousels, welkom/menu) -> appkleur kiezen.
+- Test: scripts/test-stijlpagina-browser.mjs.
 
 ### Bouwen op de server (13-12-2026)
 - `docs/assets` is ca. 2,6 GB (bijna 20.000 oude asset-bestanden van eerdere builds). `npm run build` past daardoor niet meer in /tmp (tmpfs): bouw met `TMPDIR=/root/tmpbuild npm run build` en ruim die map daarna op. Ruim ook oude `/tmp/detect-assets-*` op.

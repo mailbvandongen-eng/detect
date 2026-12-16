@@ -1337,3 +1337,12 @@ input[type="range"].detect-hue-slider::-moz-range-thumb {
   border: 0;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 4px rgba(0, 0, 0, .3);
 }
+
+/* Stijlpagina (?stijl): vensters staan in de pagina in plaats van boven de kaart. */
+.detect-stijlpagina .detect-window.detect-stijl-venster {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  width: 100%;
+  max-height: none;
+}

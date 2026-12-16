@@ -1,0 +1,2 @@
+import{s as r,K as t,o as n}from"./index-CE5uwK8Y.js";import{L as a}from"./iconStyles-BlUqJlYs.js";async function f(){const e=await(await fetch("./data/monuments_fr.geojson")).json(),o=new r({features:new t().readFeatures(e,{dataProjection:"EPSG:4326",featureProjection:"EPSG:3857"})});return new n({source:o,properties:{title:"Hist. Gebouwen FR"},visible:!1,zIndex:18,style:a.landmark("#dc2626")})}export{f as createFrankrijkMonumentenLayerOL};
+//# sourceMappingURL=frankrijkMonumentenOL-BOnGNI83.js.map

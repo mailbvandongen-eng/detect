@@ -1,0 +1,2 @@
+import{s as a,K as n,o as r,p as t,q as s,F as c}from"./index-CE5uwK8Y.js";async function d(){const e=await(await fetch("./data/veengebieden_toemaakdekken.geojson")).json(),o=new a({features:new n().readFeatures(e,{featureProjection:"EPSG:3857"})});return new r({source:o,properties:{title:"Veengebieden/Toemaakdekken"},visible:!1,style:new t({fill:new c({color:"rgba(139, 69, 19, 0.15)"}),stroke:new s({color:"#8B4513",width:1})})})}export{d as createVeengebiedenLayerOL};
+//# sourceMappingURL=veengebiedenOL-2gKMhwMz.js.map
