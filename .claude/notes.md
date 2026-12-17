@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.51.0
+## Huidige versie: 2.52.0
 
 ---
 
@@ -61,6 +61,12 @@
 - detectapp.nl/?sitemap (src/components/UI/SitemapPagina.tsx, zonder kaart). Inhoud in src/config/sitemap.ts (elke knop uit CONTROL_LAYOUT; test-sitemap faalt als er een knop bij komt die er niet in staat). Nummers op het kaartplaatje via getControlPosition (env() -> 0). Themagroepen uit buildCatalog(themeLayerTree()).
 - Plaatjes: public/sitemap/<naam>-<licht|donker>.jpg, opnieuw maken met dev-server op :5188 en `BUDDY_BROWSER_MODULE_ROOT=<shim> node scripts/build-sitemap-shots.mjs [naam ...]` (schone browser, Heeze). Na een zichtbare wijziging aan een scherm: dat plaatje opnieuw maken.
 - Tests: scripts/test-sitemap.mjs, scripts/test-sitemap-browser.mjs.
+
+### Archeologie in bestemmingsplannen (v2.52.0, 17-12-2026, Bob)
+- Laag 'Archeologie in bestemmingsplannen' (src/layers/archeologieBestemmingOL.ts, ImageWMS op PDOK plu 'dubbelbestemming', minZoom 13.5: PDOK tekent pas onder ~12 m/px). Kleuren via SLD_BODY uit src/utils/archeologieBestemming.ts: eerste regel verbergt ontwerp/voorontwerp/historisch, dan niveau 1-7, zeer hoog, middel, hoog, laag, rest grijs (MapServer: eerste passende regel).
+- Valkuilen PDOK: aanvraag > ~7.000 tekens -> HTTP 431; zonder namespaces of zonder singleChar/escape negeert MapServer het filter (alles één kleur). Geen WFS/OGC API voor plu.
+- Pop-up: eigen GetFeatureInfo zonder SLD (dubbelbestemming + plangebied voor de plannaam). Omgevingsplannen (DSO, na 2024) niet: vraagt een API-sleutel.
+- Test: scripts/test-archeologie-bestemming.mjs.
 
 ### Bouwen op de server (13-12-2026)
 - `docs/assets` is ca. 2,6 GB (bijna 20.000 oude asset-bestanden van eerdere builds). `npm run build` past daardoor niet meer in /tmp (tmpfs): bouw met `TMPDIR=/root/tmpbuild npm run build` en ruim die map daarna op. Ruim ook oude `/tmp/detect-assets-*` op.

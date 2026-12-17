@@ -16,6 +16,7 @@ export const LAYER_STACK_ORDER = [
   'Stuifzand actief',
   'Gewaspercelen',
   'Bodemkaart',
+  'Archeologie in bestemmingsplannen',
   'Gemeentelijke verwachtingen',
   'IKAW',
   'Kansenkaart',

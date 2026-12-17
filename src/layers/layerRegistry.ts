@@ -83,6 +83,15 @@ export const layerRegistry: Record<string, LayerDefinition> = {
     },
     immediateLoad: true
   },
+  'Archeologie in bestemmingsplannen': {
+    name: 'Archeologie in bestemmingsplannen',
+    factory: async () => {
+      const { createArcheologieBestemmingLayerOL } = await import('./archeologieBestemmingOL')
+      return createArcheologieBestemmingLayerOL()
+    },
+    immediateLoad: true,
+    regions: ['nl']
+  },
   'Gemeentelijke verwachtingen': {
     name: 'Gemeentelijke verwachtingen',
     factory: async () => {

@@ -250,9 +250,10 @@ export function themeLayerTree(): ReactNode {
 
               {/* Archeologische verwachtingen */}
               {isThemeVisible('Archeologische verwachtingen') && (
-                <LayerGroup title="Archeologische verwachtingen" defaultExpanded={false} layerNames={['Kansenkaart', 'Gemeentelijke verwachtingen', 'IKAW', 'UIKAV Punten', 'UIKAV Vlakken', 'UIKAV Expert', 'UIKAV Buffer', 'UIKAV Indeling']}>
+                <LayerGroup title="Archeologische verwachtingen" defaultExpanded={false} layerNames={['Kansenkaart', 'Gemeentelijke verwachtingen', 'Archeologie in bestemmingsplannen', 'IKAW', 'UIKAV Punten', 'UIKAV Vlakken', 'UIKAV Expert', 'UIKAV Buffer', 'UIKAV Indeling']}>
                   <LayerItem name="Kansenkaart" type="overlay" />
                   <LayerItem name="Gemeentelijke verwachtingen" type="overlay" />
+                  <LayerItem name="Archeologie in bestemmingsplannen" type="overlay" />
                   <LayerItem name="IKAW" type="overlay" />
                   <LayerItem name="UIKAV Punten" type="overlay" />
                   <LayerItem name="UIKAV Vlakken" type="overlay" />
