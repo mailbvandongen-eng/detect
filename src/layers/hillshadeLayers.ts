@@ -96,6 +96,24 @@ export function createAHN4MultiHillshadeLayerOL() {
   )
 }
 
+// AHN2 (gevlogen 2007–2012): oudere LiDAR om te vergelijken. Reliëf dat sindsdien is
+// weggeploegd, geëgaliseerd of afgegraven, is hier soms nog te zien. AHN2_i = maaiveld
+// met opgevulde gaten (AHN2_r bevat ook gebouwen en bomen).
+export function createAHN2MultiHillshadeLayerOL() {
+  return new ImageLayer({
+    properties: { title: 'AHN2 Multi-Hillshade (2007–2012)', type: 'arcgis' },
+    visible: false,
+    opacity: 0.7,
+    source: new ImageArcGISRest({
+      url: 'https://ahn.arcgisonline.nl/arcgis/rest/services/Hoogtebestand/AHN2_i/ImageServer',
+      params: { renderingRule: JSON.stringify({ rasterFunction: 'AHN - Hillshade (Multidirectionaal)' }) },
+      ratio: 1.25,
+      crossOrigin: 'anonymous',
+      attributions: AHN_ATTRIBUTION + ', AHN2'
+    })
+  })
+}
+
 // AHN4 Slope visualization - Shows steepness
 export function createAHN4SlopeLayerOL() {
   const layer = new TileLayer({

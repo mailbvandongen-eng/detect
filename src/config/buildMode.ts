@@ -28,6 +28,7 @@ const visibleBaseLayers = new Set<string>([
   'Satelliet (wereld)',
   'TMK 1850',
   'Bonnebladen 1900',
+  'Topotijdreis',
 ])
 
 const visibleSpecialSections = new Set<string>(['Specials (3D)'])

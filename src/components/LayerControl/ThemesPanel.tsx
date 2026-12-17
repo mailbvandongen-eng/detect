@@ -288,12 +288,13 @@ export function themeLayerTree(): ReactNode {
 
               {/* Hillshade & LiDAR Layers - via ArcGIS SDK */}
               {isThemeVisible('Hillshade & LiDAR') && (
-                <LayerGroup title="Hillshade & LiDAR" defaultExpanded={false} layerNames={['AHN4 Hoogtekaart Kleur', 'AHN4 Hillshade NL', 'AHN4 Multi-Hillshade NL', 'AHN4 Hillshade Kleur', 'AHN 0.5m', 'LiDAR Vlaanderen 25cm (hillshade)', 'LiDAR Vlaanderen 25cm (skyview)', 'LiDAR Brussel 50cm (hillshade)', 'LiDAR Wallonië 50cm', 'LiDAR Noordrijn-Westfalen 1m', 'LiDAR Beieren 1m', 'Reliëf Duitsland (basemap.de)', 'LiDAR Engeland 1m']}>
+                <LayerGroup title="Hillshade & LiDAR" defaultExpanded={false} layerNames={['AHN4 Hoogtekaart Kleur', 'AHN4 Hillshade NL', 'AHN4 Multi-Hillshade NL', 'AHN4 Hillshade Kleur', 'AHN 0.5m', 'AHN2 Multi-Hillshade (2007–2012)', 'LiDAR Vlaanderen 25cm (hillshade)', 'LiDAR Vlaanderen 25cm (skyview)', 'LiDAR Brussel 50cm (hillshade)', 'LiDAR Wallonië 50cm', 'LiDAR Noordrijn-Westfalen 1m', 'LiDAR Beieren 1m', 'Reliëf Duitsland (basemap.de)', 'LiDAR Engeland 1m']}>
                   <LayerItem name="AHN4 Hoogtekaart Kleur" type="overlay" />
                   <LayerItem name="AHN4 Hillshade NL" type="overlay" />
                   <LayerItem name="AHN4 Multi-Hillshade NL" type="overlay" />
                   <LayerItem name="AHN4 Hillshade Kleur" type="overlay" />
                   <LayerItem name="AHN 0.5m" type="overlay" />
+                  <LayerItem name="AHN2 Multi-Hillshade (2007–2012)" type="overlay" />
                   <LayerGroup title="België" defaultExpanded={false} layerNames={['LiDAR Vlaanderen 25cm (hillshade)', 'LiDAR Vlaanderen 25cm (skyview)', 'LiDAR Brussel 50cm (hillshade)', 'LiDAR Wallonië 50cm']}>
                     <LayerItem name="LiDAR Vlaanderen 25cm (hillshade)" type="overlay" />
                     <LayerItem name="LiDAR Vlaanderen 25cm (skyview)" type="overlay" />
@@ -686,6 +687,7 @@ const BASE_ENTRIES = [
 const HISTORIC_OVERLAY_ENTRIES = [
   { name: 'TMK 1850' },
   { name: 'Bonnebladen 1900' },
+  { name: 'Topotijdreis' },
 ]
 
 export function normalize(value: string) {
@@ -697,7 +699,7 @@ export function buildCatalog(themeTree: ReactNode): CatalogEntry[] {
   const entries: CatalogEntry[] = [
     ...BASE_ENTRIES.map(entry => ({ key: `base:${entry.name}`, name: entry.name, label: entry.label, path: 'Basiskaart', kind: 'base' as const, hasOverlay: entry.hasOverlay })),
     { key: 'base:Hybride (wereld)', name: 'Hybride (wereld)', label: 'Hybride (wereld)', path: 'Basiskaart', kind: 'base' },
-    ...HISTORIC_OVERLAY_ENTRIES.map(entry => ({ key: `overlay:${entry.name}`, name: entry.name, label: entry.name, path: 'Historische kaarten NL', kind: 'overlay' as const, hasOverlay: true })),
+    ...HISTORIC_OVERLAY_ENTRIES.map(entry => ({ key: `overlay:${entry.name}`, name: entry.name, label: layerDisplayName(entry.name), path: 'Historische kaarten NL', kind: 'overlay' as const, hasOverlay: true })),
   ]
   const walk = (node: ReactNode, path: string[]) => {
     Children.forEach(node, child => {

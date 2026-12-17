@@ -9,6 +9,7 @@ import { applyStyle } from 'ol-mapbox-style'
 import { useMap } from '../../hooks/useMap'
 import { useLayerStore, useMapStore, useSettingsStore, useGPSStore } from '../../store'
 import { TimeTravelControl } from '../UI/TimeTravelControl'
+import { TOPOTIJDREIS_JAREN, TOPOTIJDREIS_STANDAARD, jaarLabel, jaarVan, topotijdreisSource } from '../../layers/topotijdreis'
 import { BASE_LAYER_NAMES, IMAGERY_BASE_LAYERS } from '../../config/baseLayers'
 import LayerGroup from 'ol/layer/Group'
 import TileWMS from 'ol/source/TileWMS'
@@ -22,9 +23,9 @@ const PDOK_WMTS_CAPABILITIES_URL = 'https://service.pdok.nl/hwh/luchtfotorgb/wmt
 const WAYBACK_WMTS_CAPABILITIES_URL = 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/WMTS/1.0.0/WMTSCapabilities.xml'
 const REFERENCE_LINE_WIDTH_SCALE = 0.72
 
-const BASE_LAYERS: string[] = [...BASE_LAYER_NAMES, 'TMK 1850', 'Bonnebladen 1900']
+const BASE_LAYERS: string[] = [...BASE_LAYER_NAMES, 'TMK 1850', 'Bonnebladen 1900', 'Topotijdreis']
 
-const FIELD_LABEL_BASE_LAYERS = ['TMK 1850', 'Bonnebladen 1900']
+const FIELD_LABEL_BASE_LAYERS = ['TMK 1850', 'Bonnebladen 1900', 'Topotijdreis']
 const IMAGERY_WITH_REFERENCE: string[] = [...IMAGERY_BASE_LAYERS]
 
 type ArchiveStatus = 'loading' | 'ready' | 'error'
@@ -195,6 +196,8 @@ export function MapContainer() {
   const initialBgApplied = useRef(false)
   const pdokLayerRef = useRef<TileLayer | null>(null)
   const worldArchiveLayerRef = useRef<TileLayer | null>(null)
+  const topotijdreisLayerRef = useRef<TileLayer | null>(null)
+  const [topoJaar, setTopoJaar] = useState(TOPOTIJDREIS_STANDAARD)
   const pdokCapabilitiesRef = useRef<any>(null)
   const waybackCapabilitiesRef = useRef<any>(null)
 
@@ -330,24 +333,23 @@ export function MapContainer() {
     const tmk1850Layer = new TileLayer({
       properties: { title: 'TMK 1850', type: 'base' },
       visible: false,
-      source: new XYZ({
-        url: 'https://s.map5.nl/map/gast/tiles/tmk_1850/EPSG3857/{z}/{x}/{y}.png',
-        attributions: '© Kadaster / Map5.nl',
-        crossOrigin: 'anonymous',
-        maxZoom: 14
-      })
+      // Topotijdreis: zelfde TMK, maar tot 1:6.000 in te zoomen (map5 stopte bij zoom 14).
+      source: topotijdreisSource('1850')
     })
 
     const bonne1900Layer = new TileLayer({
       properties: { title: 'Bonnebladen 1900', type: 'base' },
       visible: false,
-      source: new XYZ({
-        url: 'https://s.map5.nl/map/gast/tiles/bonne_1900/EPSG3857/{z}/{x}/{y}.png',
-        attributions: '© Kadaster / Map5.nl',
-        crossOrigin: 'anonymous',
-        maxZoom: 14
-      })
+      source: topotijdreisSource('1900')
     })
+
+    // Topotijdreis: alle jaren 1815–2015, jaar via de jaarschuif.
+    const topotijdreisLayer = new TileLayer({
+      properties: { title: 'Topotijdreis', type: 'base' },
+      visible: false,
+      source: topotijdreisSource(TOPOTIJDREIS_STANDAARD)
+    })
+    topotijdreisLayerRef.current = topotijdreisLayer
 
     // Luchtfoto België: nieuwste opnamen van Vlaanderen (Digitaal Vlaanderen)
     // en Wallonië (SPW), met de wereldsatelliet eronder buiten België.
@@ -386,6 +388,7 @@ export function MapContainer() {
     map.addLayer(labelsLayer)
     map.addLayer(hybridReferenceLayer)
     map.addLayer(tmk1850Layer)
+    map.addLayer(topotijdreisLayer)
     map.addLayer(bonne1900Layer)
 
     registerLayer('OpenStreetMap', osmLayer)
@@ -397,6 +400,7 @@ export function MapContainer() {
     registerLayer('Labels Overlay', labelsLayer)
     registerLayer('Hybrid Reference Overlay', hybridReferenceLayer)
     registerLayer('TMK 1850', tmk1850Layer)
+    registerLayer('Topotijdreis', topotijdreisLayer)
     registerLayer('Bonnebladen 1900', bonne1900Layer)
 
     map.updateSize()
@@ -487,6 +491,11 @@ export function MapContainer() {
     if (source) layer.setSource(source)
   }, [worldReleases, worldYear])
 
+  // Topotijdreis: ander jaar = andere tegeldienst.
+  useEffect(() => {
+    topotijdreisLayerRef.current?.setSource(topotijdreisSource(topoJaar))
+  }, [topoJaar])
+
   useEffect(() => {
     if (!map || initialBgApplied.current) return
 
@@ -544,11 +553,13 @@ export function MapContainer() {
 
   const selectedPdokIndex = Math.max(0, pdokReleases.findIndex(release => release.year === pdokYear))
   const selectedWorldIndex = Math.max(0, worldReleases.findIndex(release => release.year === worldYear))
-  const timeTravelVisible = activeBaseLayer === 'Luchtfoto' || activeBaseLayer === 'Satelliet (wereld)'
-  const timeTravelYear = activeBaseLayer === 'Luchtfoto'
+  // Topotijdreis ligt als historische kaart óver de basiskaart (zoals TMK 1850).
+  const isTopo = !!visibleLayers['Topotijdreis']
+  const timeTravelVisible = activeBaseLayer === 'Luchtfoto' || activeBaseLayer === 'Satelliet (wereld)' || isTopo
+  const timeTravelYear = isTopo ? jaarLabel(topoJaar) : activeBaseLayer === 'Luchtfoto'
     ? pdokStatus === 'ready' ? String(pdokYear) : 'actueel'
     : worldStatus === 'ready' ? String(worldYear) : 'actueel'
-  const timeTravelName = activeBaseLayer === 'Luchtfoto' ? 'Luchtfoto NL' : 'Satelliet wereld'
+  const timeTravelName = isTopo ? 'Topotijdreis' : activeBaseLayer === 'Luchtfoto' ? 'Luchtfoto NL' : 'Satelliet wereld'
 
   return (
     <div className="detect-map-viewport">
@@ -560,12 +571,15 @@ export function MapContainer() {
       <TimeTravelControl
         visible={timeTravelVisible}
         name={timeTravelName}
-        years={(activeBaseLayer === 'Luchtfoto' ? pdokReleases : worldReleases).map(release => release.year)}
-        selectedIndex={activeBaseLayer === 'Luchtfoto' ? selectedPdokIndex : selectedWorldIndex}
+        years={isTopo ? TOPOTIJDREIS_JAREN.map(jaarVan) : (activeBaseLayer === 'Luchtfoto' ? pdokReleases : worldReleases).map(release => release.year)}
+        selectedIndex={isTopo ? Math.max(0, TOPOTIJDREIS_JAREN.indexOf(topoJaar)) : activeBaseLayer === 'Luchtfoto' ? selectedPdokIndex : selectedWorldIndex}
         year={timeTravelYear}
-        status={activeBaseLayer === 'Luchtfoto' ? pdokStatus : worldStatus}
+        status={isTopo ? 'ready' : activeBaseLayer === 'Luchtfoto' ? pdokStatus : worldStatus}
         onSelect={index => {
-          if (activeBaseLayer === 'Luchtfoto') {
+          if (isTopo) {
+            const id = TOPOTIJDREIS_JAREN[index]
+            if (id) setTopoJaar(id)
+          } else if (activeBaseLayer === 'Luchtfoto') {
             const release = pdokReleases[index]
             if (release) setPdokYear(release.year)
           } else {

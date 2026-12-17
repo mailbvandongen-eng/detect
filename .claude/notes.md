@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.52.0
+## Huidige versie: 2.53.0
 
 ---
 
@@ -67,6 +67,12 @@
 - Valkuilen PDOK: aanvraag > ~7.000 tekens -> HTTP 431; zonder namespaces of zonder singleChar/escape negeert MapServer het filter (alles één kleur). Geen WFS/OGC API voor plu.
 - Pop-up: eigen GetFeatureInfo zonder SLD (dubbelbestemming + plangebied voor de plannaam). Omgevingsplannen (DSO, na 2024) niet: vraagt een API-sleutel.
 - Test: scripts/test-archeologie-bestemming.mjs.
+
+### Topotijdreis en AHN2 (v2.53.0, 18-12-2026, Bob)
+- Topotijdreis: src/layers/topotijdreis.ts (89 jaren 1815-2015, tegeldiensten Historische_tijdreis_<jaar> op tiles.arcgis.com, RD EPSG:28992, 12 niveaus tot 1,59 m/px, OL herprojecteert). Basis-/historische laag 'Topotijdreis' met jaarschuif via TimeTravelControl (isTopo = visibleLayers['Topotijdreis'], want historische kaarten liggen óver de basiskaart).
+- TMK 1850 en Bonnebladen 1900 nu via Topotijdreis (map5 stopte bij zoom 14). De oude scans hebben ~3 m detail: dieper = groter, niet scherper.
+- AHN2: 'AHN2 Multi-Hillshade (2007–2012)' op AHN2_i (maaiveld; AHN2_r bevat gebouwen/bomen). Pop-up: 'AHN2 gevlogen: tussen 2007 en 2012' (geen datum per blad).
+- Test: scripts/test-topotijdreis.mjs.
 
 ### Bouwen op de server (13-12-2026)
 - `docs/assets` is ca. 2,6 GB (bijna 20.000 oude asset-bestanden van eerdere builds). `npm run build` past daardoor niet meer in /tmp (tmpfs): bouw met `TMPDIR=/root/tmpbuild npm run build` en ruim die map daarna op. Ruim ook oude `/tmp/detect-assets-*` op.

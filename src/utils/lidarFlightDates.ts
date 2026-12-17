@@ -12,6 +12,10 @@ export const BRUSSELS_LIDAR_LAYERS = ['LiDAR Brussel 50cm (hillshade)']
 const BRUSSEL_EXTENT = [4.2265, 50.7504, 4.4968, 50.9214]
 export const BRUSSEL_VLIEGDATUM = '2021-10-09'
 
+/** AHN2: per kaartblad geen vliegdatum bekend; de inwinning liep van 2007 tot 2012. */
+export const AHN2_LAYER = 'AHN2 Multi-Hillshade (2007–2012)'
+const AHN2_REGEL = 'AHN2 gevlogen: tussen 2007 en 2012'
+
 export const FLANDERS_LIDAR_LAYERS = ['LiDAR Vlaanderen 25cm (hillshade)', 'LiDAR Vlaanderen 25cm (skyview)', 'DTM Vlaanderen 1m']
 
 const RD = '+proj=sterea +lat_0=52.15616055555555 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +towgs84=565.417,50.3319,465.552,-0.398957,0.343988,-1.8774,4.0725 +units=m +no_defs'
@@ -126,8 +130,9 @@ export async function lidarFlightLine(coordinate3857: number[], lonLat: number[]
   try {
     if (NL_LIDAR_LAYERS.some(name => visible[name])) {
       const line = await ahnFlightLineAt(lonLat[0], lonLat[1])
-      if (line) return line
+      if (line) return visible[AHN2_LAYER] ? `${line} · ${AHN2_REGEL}` : line
     }
+    if (visible[AHN2_LAYER]) return AHN2_REGEL
     if (BRUSSELS_LIDAR_LAYERS.some(name => visible[name])) {
       const [lon, lat] = lonLat
       if (lon >= BRUSSEL_EXTENT[0] && lon <= BRUSSEL_EXTENT[2] && lat >= BRUSSEL_EXTENT[1] && lat <= BRUSSEL_EXTENT[3]) {

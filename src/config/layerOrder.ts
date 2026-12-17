@@ -36,6 +36,7 @@ export const LAYER_STACK_ORDER = [
   'AHN4 Hillshade Kleur',
   'AHN4 Multi-Hillshade NL',
   'AHN4 Hillshade NL',
+  'AHN2 Multi-Hillshade (2007–2012)',
   'LiDAR Brussel 50cm (hillshade)',
   'LiDAR Vlaanderen 25cm (hillshade)',
   'LiDAR Vlaanderen 25cm (skyview)',
@@ -55,6 +56,7 @@ export const LAYER_STACK_ORDER = [
   'Paleokaart 9000 v.Chr.',
   'TMK 1850',
   'Bonnebladen 1900',
+  'Topotijdreis',
 ] as const
 
 const TOP_Z = 9.5

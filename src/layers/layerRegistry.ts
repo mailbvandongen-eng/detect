@@ -44,6 +44,11 @@ export const layerRegistry: Record<string, LayerDefinition> = {
     factory: async () => null,  // Created in MapContainer
     immediateLoad: true
   },
+  'Topotijdreis': {
+    name: 'Topotijdreis',
+    factory: async () => null,  // Created in MapContainer (jaar via de jaarschuif)
+    immediateLoad: true
+  },
 
   // ============================================
   // IMMEDIATE LOAD - WMS/Tile layers
@@ -296,6 +301,15 @@ export const layerRegistry: Record<string, LayerDefinition> = {
       return createAHN4HillshadeLayerOL()
     },
     immediateLoad: true
+  },
+  'AHN2 Multi-Hillshade (2007–2012)': {
+    name: 'AHN2 Multi-Hillshade (2007–2012)',
+    factory: async () => {
+      const { createAHN2MultiHillshadeLayerOL } = await import('./hillshadeLayers')
+      return createAHN2MultiHillshadeLayerOL()
+    },
+    immediateLoad: true,
+    regions: ['nl']
   },
   'AHN4 Multi-Hillshade NL': {
     name: 'AHN4 Multi-Hillshade NL',

@@ -50,7 +50,7 @@ const HOVER_COLORS: Record<string, string> = {
   Map: 'hover:bg-amber-50'
 }
 
-const BASE_LAYERS: string[] = [...BASE_LAYER_NAMES, 'TMK 1850', 'Bonnebladen 1900']
+const BASE_LAYERS: string[] = [...BASE_LAYER_NAMES, 'TMK 1850', 'Bonnebladen 1900', 'Topotijdreis']
 
 const NL_CENTER = [5.2913, 52.1326]
 const NL_ZOOM = 8

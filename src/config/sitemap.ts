@@ -65,7 +65,7 @@ const KAARTLAGEN = n('kaartlagen', 'Kaartlagen', {
     n('lagen-zoeken', 'Zoek een laag'),
     n('actief', 'Actief', { wat: 'Alle lagen die aan staan' }),
     n('basiskaart', 'Basiskaart', { wat: 'Lichtgrijs, OpenStreetMap, luchtfoto NL en BE, satelliet, hybride' }),
-    n('historisch', 'Historische kaarten NL', { wat: 'TMK 1850, Bonnebladen 1900' }),
+    n('historisch', 'Historische kaarten NL', { wat: 'TMK 1850, Bonnebladen 1900, Topotijdreis 1815–2015 met jaarschuif' }),
     n('themas', 'Themagroepen', { wat: 'Uit de echte lagenboom, zie hieronder' }),
     n('eigen', 'Eigen lagen & imports', {
       plaatje: 'eigen-lagen', kinderen: [
@@ -101,7 +101,7 @@ export const SITEMAP_KNOPPEN: SitemapKnop[] = [
   { control: 'datasetFilter', naam: 'Vondsten filteren (diamant)', gebaren: ['tik'], voorwaarde: 'als een ARCHIS- of vondstenlaag aan staat', opent: n('filter', 'Vondsten filteren', { wat: 'Periode, voorwerp, materiaal, tekst', plaatje: 'vondstenfilter' }) },
   { control: 'gps', naam: 'GPS', gebaren: ['tik: naar je plek', 'nogmaals: kaart draait mee'] },
   { control: 'opacity', naam: 'Transparantie', gebaren: ['tik'], voorwaarde: 'als er een laag aan staat', opent: n('transparantie', 'Transparantie', { wat: 'Een schuif per laag die aan staat', plaatje: 'transparantie' }) },
-  { control: 'timeTravel', naam: 'Jaarkeuze', gebaren: ['tik'], voorwaarde: 'bij een luchtfoto met meer jaren', opent: n('jaarkeuze', 'Jaarkeuze luchtfoto', { plaatje: 'jaarkeuze' }) },
+  { control: 'timeTravel', naam: 'Jaarkeuze', gebaren: ['tik'], voorwaarde: 'bij een luchtfoto met meer jaren of bij Topotijdreis', opent: n('jaarkeuze', 'Jaarkeuze (luchtfoto, Topotijdreis)', { plaatje: 'jaarkeuze' }) },
   { control: 'vondst', naam: 'Vondst toevoegen', gebaren: ['tik'], voorwaarde: 'aan te zetten in het menu', opent: n('vondst', 'Nieuwe vondst', { plaatje: 'vondst' }) },
   { control: 'route', naam: 'Route opnemen', gebaren: ['tik'], voorwaarde: 'aan te zetten in het menu', opent: n('routes', 'Opnemen en Mijn routes', { plaatje: 'routes' }) },
   { control: 'routeExtra', naam: 'Route: extra knop', gebaren: ['tik'], voorwaarde: 'tijdens het opnemen' },

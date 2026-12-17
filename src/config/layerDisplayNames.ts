@@ -6,6 +6,7 @@ const DISPLAY_NAMES: Record<string, string> = {
   'AHN4 Hillshade NL': 'AHN Hillshade',
   'AHN4 Multi-Hillshade NL': 'AHN Multi-Hillshade',
   'AHN4 Hillshade Kleur': 'AHN Hillshade Kleur',
+  'Topotijdreis': 'Topotijdreis 1815–2015 (jaarschuif)',
 }
 
 export function layerDisplayName(key: string): string {

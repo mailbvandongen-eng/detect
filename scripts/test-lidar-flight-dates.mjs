@@ -79,4 +79,6 @@ assert.equal(builder.gpsAdjustedToDate(265128880.316413), '2020-02-07')
 // Brussel: één vlucht, 9 oktober 2021, alleen binnen het Brussels Gewest.
 assert.equal(await m.lidarFlightLine([0, 0], [4.3517, 50.8466], { 'LiDAR Brussel 50cm (hillshade)': true }), 'LiDAR Brussel gevlogen: 9 oktober 2021')
 assert.equal(await m.lidarFlightLine([0, 0], [5.5, 51.0], { 'LiDAR Brussel 50cm (hillshade)': true }), null, 'buiten Brussel geen datum')
+// AHN2: alleen de periode
+assert.equal(await m.lidarFlightLine([0, 0], [5.5, 52.0], { 'AHN2 Multi-Hillshade (2007–2012)': true }), 'AHN2 gevlogen: tussen 2007 en 2012')
 console.log('lidar-vliegdata: ok')
