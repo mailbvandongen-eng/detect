@@ -12,13 +12,15 @@ interface Props {
   displayName?: string
   /** Kleine extra regel, bijvoorbeeld de groep in zoekresultaten. */
   note?: string
+  /** Kleur van de laag op de kaart, als bolletje voor de naam (werkt als legenda). */
+  swatch?: string
 }
 
 const BASE_LAYER_NAMES: string[] = [...BASE_LAYER_LIST]
 
 const AUTO_REFERENCE_BASE_LAYERS: string[] = [...IMAGERY_BASE_LAYERS]
 
-export function LayerItem({ name, type, hasOverlay, displayName, note }: Props) {
+export function LayerItem({ name, type, hasOverlay, displayName, note, swatch }: Props) {
   const [showGeologyLegend, setShowGeologyLegend] = useState(false)
   const isFrenchGeology = name === 'Bodem/geologie 1:50.000 FR' || name === 'Geologie + reliëf FR'
   const visible = useLayerStore(state => state.visible[name])
@@ -81,6 +83,7 @@ export function LayerItem({ name, type, hasOverlay, displayName, note }: Props) 
         >
           <span className={hasError ? 'text-red-500' : 'text-gray-600'}>
             <span className="flex items-center gap-1">
+              {swatch && <span aria-hidden className="inline-block flex-shrink-0 rounded-full" style={{ width: 10, height: 10, background: swatch }} />}
               {displayName || layerDisplayName(name)}
               {hasError && <AlertCircle size={12} className="text-red-500" />}
             </span>

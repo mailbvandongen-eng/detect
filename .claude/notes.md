@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.53.1
+## Huidige versie: 2.54.0
 
 ---
 
@@ -73,6 +73,10 @@
 - TMK 1850 en Bonnebladen 1900 nu via Topotijdreis (map5 stopte bij zoom 14). De oude scans hebben ~3 m detail: dieper = groter, niet scherper.
 - AHN2: 'AHN2 Multi-Hillshade (2007–2012)' op AHN2_i (maaiveld; AHN2_r bevat gebouwen/bomen). Pop-up: 'AHN2 gevlogen: tussen 2007 en 2012' (geen datum per blad).
 - Test: scripts/test-topotijdreis.mjs.
+
+### Bestemmingsplannen als losse lagen (v2.54.0, 18-12-2026, vormgever)
+- 12 lagen (BESTEMMINGSPLAN_LAGEN in src/utils/archeologieBestemming.ts): archeologie 1-6, 7+, hoog, middelhoog, laag, zonder niveau, cultuurhistorie. Submapje 'Bestemmingsplannen' in Archeologische verwachtingen, met kleurbolletje (LayerItem swatch). Oude laag 'Archeologie in bestemmingsplannen' vervallen.
+- BELANGRIJK: MapServer (PDOK) tekent een vlak voor ELKE SLD-regel die past; een regel zonder kleur sluit niets uit. Uitsluiten (ontwerpen, voorgaande lagen) alleen met ogc:Not in één regel. Test bewaakt: één regel, Not, lengte < 6500, kleuren ver genoeg uit elkaar.
 
 ### Bouwen op de server (13-12-2026)
 - `docs/assets` is ca. 2,6 GB (bijna 20.000 oude asset-bestanden van eerdere builds). `npm run build` past daardoor niet meer in /tmp (tmpfs): bouw met `TMPDIR=/root/tmpbuild npm run build` en ruim die map daarna op. Ruim ook oude `/tmp/detect-assets-*` op.

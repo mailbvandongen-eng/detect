@@ -1,3 +1,4 @@
+import { BESTEMMINGSPLAN_LAGEN } from '../utils/archeologieBestemming'
 import type Layer from 'ol/layer/Base'
 import type ImageryLayer from '@arcgis/core/layers/ImageryLayer'
 
@@ -17,7 +18,19 @@ export interface LayerDefinition {
 // WMS/tile layers keep immediateLoad metadata for classification only.
 // The app creates all non-base layers on demand to improve startup time.
 
+// Bestemmingsplannen: één laag per waarde (src/utils/archeologieBestemming.ts).
+const BESTEMMINGSPLAN_REGISTER: Record<string, LayerDefinition> = Object.fromEntries(BESTEMMINGSPLAN_LAGEN.map(l => [l.laag, {
+  name: l.laag,
+  factory: async () => {
+    const { createBestemmingsplanLayerOL } = await import('./archeologieBestemmingOL')
+    return createBestemmingsplanLayerOL(l.key)
+  },
+  immediateLoad: true,
+  regions: ['nl'] as Region[],
+}]))
+
 export const layerRegistry: Record<string, LayerDefinition> = {
+  ...BESTEMMINGSPLAN_REGISTER,
   // ============================================
   // SPECIAL ANALYSIS LAYERS
   // ============================================
@@ -87,15 +100,6 @@ export const layerRegistry: Record<string, LayerDefinition> = {
       return createIKAWLayerOL()
     },
     immediateLoad: true
-  },
-  'Archeologie in bestemmingsplannen': {
-    name: 'Archeologie in bestemmingsplannen',
-    factory: async () => {
-      const { createArcheologieBestemmingLayerOL } = await import('./archeologieBestemmingOL')
-      return createArcheologieBestemmingLayerOL()
-    },
-    immediateLoad: true,
-    regions: ['nl']
   },
   'Gemeentelijke verwachtingen': {
     name: 'Gemeentelijke verwachtingen',

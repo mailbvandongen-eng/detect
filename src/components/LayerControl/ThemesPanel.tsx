@@ -1,3 +1,4 @@
+import { BESTEMMINGSPLAN_LAGEN, BESTEMMINGSPLAN_LAAGNAMEN } from '../../utils/archeologieBestemming'
 import { LayerColorSettings } from '../UI/LayerColorSettings'
 import { layerDisplayName } from '../../config/layerDisplayNames'
 import { Children, isValidElement, useEffect, useId, useState, type ReactNode } from 'react'
@@ -250,10 +251,12 @@ export function themeLayerTree(): ReactNode {
 
               {/* Archeologische verwachtingen */}
               {isThemeVisible('Archeologische verwachtingen') && (
-                <LayerGroup title="Archeologische verwachtingen" defaultExpanded={false} layerNames={['Kansenkaart', 'Gemeentelijke verwachtingen', 'Archeologie in bestemmingsplannen', 'IKAW', 'UIKAV Punten', 'UIKAV Vlakken', 'UIKAV Expert', 'UIKAV Buffer', 'UIKAV Indeling']}>
+                <LayerGroup title="Archeologische verwachtingen" defaultExpanded={false} layerNames={['Kansenkaart', 'Gemeentelijke verwachtingen', ...BESTEMMINGSPLAN_LAAGNAMEN, 'IKAW', 'UIKAV Punten', 'UIKAV Vlakken', 'UIKAV Expert', 'UIKAV Buffer', 'UIKAV Indeling']}>
                   <LayerItem name="Kansenkaart" type="overlay" />
                   <LayerItem name="Gemeentelijke verwachtingen" type="overlay" />
-                  <LayerItem name="Archeologie in bestemmingsplannen" type="overlay" />
+                  <LayerGroup title="Bestemmingsplannen" defaultExpanded={false} layerNames={BESTEMMINGSPLAN_LAAGNAMEN}>
+                    {BESTEMMINGSPLAN_LAGEN.map(l => <LayerItem key={l.laag} name={l.laag} type="overlay" swatch={l.kleur} />)}
+                  </LayerGroup>
                   <LayerItem name="IKAW" type="overlay" />
                   <LayerItem name="UIKAV Punten" type="overlay" />
                   <LayerItem name="UIKAV Vlakken" type="overlay" />

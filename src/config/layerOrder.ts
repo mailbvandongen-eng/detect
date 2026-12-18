@@ -1,3 +1,4 @@
+import { BESTEMMINGSPLAN_LAAGNAMEN } from '../utils/archeologieBestemming'
 /**
  * Vaste stapelvolgorde voor vlakken- en rasterlagen, bovenste eerst.
  *
@@ -16,7 +17,7 @@ export const LAYER_STACK_ORDER = [
   'Stuifzand actief',
   'Gewaspercelen',
   'Bodemkaart',
-  'Archeologie in bestemmingsplannen',
+  ...BESTEMMINGSPLAN_LAAGNAMEN,
   'Gemeentelijke verwachtingen',
   'IKAW',
   'Kansenkaart',

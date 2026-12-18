@@ -6,7 +6,7 @@ import { describeOcsArtificialisation, describeOcsCoverage, describeOcsUsage, fo
 import { formatAncientForestPopup } from '../../../utils/ancientForestPopup'
 import type OlMap from 'ol/Map'
 import { findGeologyUnit, formatGeologyPopup } from '../../../utils/franceGeology'
-import { PLU_WMS, archeologieBestemmingPopup } from '../../../utils/archeologieBestemming'
+import { BESTEMMINGSPLAN_LAAGNAMEN, PLU_WMS, archeologieBestemmingPopup } from '../../../utils/archeologieBestemming'
 import { fetchWithTimeout, KADASTRALE_GEMEENTEN, IKAW_VALUES, getSoilExplanation } from './popupHelpers'
 
 // Query WMS layers for feature info - returns array of all results
@@ -23,10 +23,10 @@ async function queryGeology(map: OlMap, coordinate: number[]): Promise<string[]>
   return [`<strong>Geologische kaart · BRGM 1:50.000</strong><div class="text-sm text-gray-700 mt-1">Eenheid en legenda zijn beschikbaar in de departementen met lokale BRGM-data (o.a. Dordogne, Lot en Lot-et-Garonne). Hier vind je de toelichting in BRGM InfoTerre.</div><div class="mt-2"><a href="${informationLink}" target="_blank" rel="noopener noreferrer" class="text-blue-700 text-sm underline">Open kaart en kaartbladtoelichting in BRGM InfoTerre</a></div>`]
 }
 
-/** Archeologie in bestemmingsplannen: eigen opvraging zonder de lange kaartregels (anders weigert PDOK). */
+/** Bestemmingsplanlagen (archeologie, cultuurhistorie): eigen opvraging zonder de lange kaartregels (anders weigert PDOK). */
 async function queryArcheologieBestemming(map: OlMap, coordinate: number[], viewResolution: number): Promise<string[]> {
-  const visible = map.getLayers().getArray().some(layer => layer.get('title') === 'Archeologie in bestemmingsplannen' && layer.getVisible())
-  if (!visible) return []
+  const aan = new Set(map.getLayers().getArray().filter(layer => layer.getVisible() && BESTEMMINGSPLAN_LAAGNAMEN.includes(layer.get('title'))).map(layer => layer.get('title') as string))
+  if (!aan.size) return []
   const d = viewResolution * 5
   const params = new URLSearchParams({
     service: 'WMS', version: '1.3.0', request: 'GetFeatureInfo', layers: 'dubbelbestemming,plangebied', query_layers: 'dubbelbestemming,plangebied',
@@ -36,7 +36,7 @@ async function queryArcheologieBestemming(map: OlMap, coordinate: number[], view
   try {
     const response = await fetchWithTimeout(`${PLU_WMS}?${params}`)
     const data = await response.json()
-    const html = archeologieBestemmingPopup(data.features ?? [])
+    const html = archeologieBestemmingPopup(data.features ?? [], laag => aan.has(laag))
     return html ? [html] : []
   } catch (error) {
     console.warn('Archeologie in bestemmingsplannen: opvragen mislukt', error)
