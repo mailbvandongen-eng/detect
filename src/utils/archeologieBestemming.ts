@@ -115,3 +115,28 @@ export function archeologieBestemmingPopup(features: Feature[]): string | null {
   html += '<div class="mt-2 text-xs text-gray-500">Niveaus verschillen per gemeente; de regels zeggen wanneer een vergunning nodig is. Bron: ruimtelijkeplannen.nl via PDOK.</div>'
   return html
 }
+
+/** PDOK tekent dubbelbestemmingen pas onder deze resolutie (m per pixel, in de kaartprojectie). */
+export const PDOK_MAX_RESOLUTIE = 11
+const PDOK_MAX_PIXELS = 4000
+
+/**
+ * GetMap-adres met zoveel meer pixels dat de resolutie onder de PDOK-grens komt
+ * (zelfde BBOX, dus zelfde gebied). Begrensd op 4000 pixels per kant.
+ */
+export function meerPixelsUrl(src: string): string {
+  const url = new URL(src)
+  const p = url.searchParams
+  const sleutel = (naam: string) => [...p.keys()].find(k => k.toLowerCase() === naam) ?? naam.toUpperCase()
+  const bbox = (p.get(sleutel('bbox')) ?? '').split(',').map(Number)
+  const w = Number(p.get(sleutel('width')))
+  const h = Number(p.get(sleutel('height')))
+  if (bbox.length !== 4 || !w || !h || bbox.some(Number.isNaN)) return src
+  const resolutie = (bbox[2] - bbox[0]) / w
+  if (resolutie <= PDOK_MAX_RESOLUTIE) return src
+  const factor = Math.min(resolutie / PDOK_MAX_RESOLUTIE, PDOK_MAX_PIXELS / w, PDOK_MAX_PIXELS / h)
+  if (factor <= 1) return src
+  p.set(sleutel('width'), String(Math.round(w * factor)))
+  p.set(sleutel('height'), String(Math.round(h * factor)))
+  return url.toString()
+}

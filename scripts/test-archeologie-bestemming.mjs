@@ -46,4 +46,14 @@ assert.equal((html.match(/Waarde - Archeologie 1/g) || []).length, 1, 'zelfde vl
 assert.ok(!html.includes('Archeologie 2'), 'ontwerp niet in de pop-up')
 assert.ok(!html.includes('Leiding'), 'andere dubbelbestemmingen niet')
 assert.equal(m.archeologieBestemmingPopup([f({ naam: 'Leiding - Gas', planstatus: 'vastgesteld' })]), null)
+// Regressie 18-12-2026: uitgezoomd tekende PDOK niets (alleen onder ~12 m per pixel).
+const url = (w, h, breedte) => `https://service.pdok.nl/kadaster/plu/wms/v1_0?SERVICE=WMS&REQUEST=GetMap&WIDTH=${w}&HEIGHT=${h}&BBOX=600000,6690000,${600000 + breedte},6700000&SLD_BODY=${encodeURIComponent(sld)}`
+const groter = new URL(m.meerPixelsUrl(url(468, 1013, 468 * 38)))
+assert.ok(Number(groter.searchParams.get('WIDTH')) >= 468 * 38 / 11 - 1, 'zoveel pixels dat de resolutie onder 11 m komt')
+assert.ok(Number(groter.searchParams.get('HEIGHT')) <= 4000, 'binnen de 4000 pixels van PDOK')
+assert.equal(groter.searchParams.get('BBOX'), '600000,6690000,617784,6700000', 'zelfde gebied')
+assert.ok(groter.toString().length < 7400, 'adres blijft binnen de lengtegrens')
+assert.equal(m.meerPixelsUrl(url(468, 1013, 468 * 5)), url(468, 1013, 468 * 5), 'ingezoomd: niets veranderen')
+const ver = new URL(m.meerPixelsUrl(url(1000, 2000, 1000 * 80)))
+assert.equal(Number(ver.searchParams.get('HEIGHT')), 4000, 'heel ver uit: begrensd op 4000')
 console.log('archeologie in bestemmingsplannen: ok')
