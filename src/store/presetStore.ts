@@ -11,7 +11,7 @@ import { useMapStore } from './mapStore'
 import { useCustomLayerStore } from './customLayerStore'
 import { useCustomPointLayerStore } from './customPointLayerStore'
 import { useDatasetStore } from './datasetStore'
-import { CAROUSEL_VERSIE, normaliseerCarrousels, zetOudeEigenStandenOm, type CarouselConfig } from '../config/carouselDefaults'
+import { moetOmzetten, normaliseerCarrousels, zetOudeEigenStandenOm, type CarouselConfig } from '../config/carouselDefaults'
 import { runCarouselReset } from './carouselReset'
 
 export interface PresetLayerState {
@@ -722,8 +722,7 @@ export const usePresetStore = create<PresetState>()(
       // toestel zonder inlog (pc) hield de oude zeven perioden; via de cloud ging het wel goed.
       merge: (persisted: unknown, current: PresetState) => {
         const state = (persisted && typeof persisted === 'object' ? persisted : {}) as Partial<PresetState>
-        const versie = (state.carrousels as CarouselConfig | undefined)?.versie ?? 1
-        if (versie >= CAROUSEL_VERSIE) return { ...current, ...state }
+        if (!moetOmzetten(state.carrousels ?? {})) return { ...current, ...state }
         const gegevens = normaliseerPresetGegevens({ presets: Array.isArray(state.presets) ? state.presets : [...BUILT_IN_PRESETS], carrousels: state.carrousels })
         return { ...current, ...state, presets: gegevens.presets, carrousels: gegevens.carrousels }
       }

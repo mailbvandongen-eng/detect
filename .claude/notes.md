@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.55.2
+## Huidige versie: 2.55.3
+
+2.55.3 (19-12): oude carrouselindeling wordt herkend aan de inhoud (isOudeIndeling: ≥2 standen met oude namen/ids zoals Bronstijd, Romeins, Bodem, Veen), ook als er versie 2 op staat (zetCarrouselConfig zette versie 2 op een oude lijst). presetStore-merge gebruikt moetOmzetten(). Knop 'App vernieuwen' onder het versienummer (renewApp(true)); test test-app-vernieuwen-browser draait tegen docs/ (servicewerker nodig).
 
 2.55.2 (19-12): pop-up bestemmingsplan: dubbelbestemming als JSON (klein), plangebied als text/plain (plangebiedenUitTekst). JSON van plangebied bevat de geometrie van landelijke plannen (heel NL): 33 MB, ~10 s. Dubbele regels (zelfde waarde + plannaam) samengevoegd tot de meest volledige. Test: scripts/test-bestemmingsplan-popup-browser.mjs.
 

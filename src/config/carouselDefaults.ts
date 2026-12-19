@@ -84,6 +84,31 @@ export function standenVan(cfg: CarouselConfig | undefined, c: CarouselId): Stan
   return cfg?.[c] ?? STANDAARD_STANDEN[c]
 }
 
+/**
+ * Standen die alleen in de oude indeling (vóór 14 dec 2026) voorkwamen. Een samenstelling met
+ * twee of meer daarvan is de oude indeling, ook als er al een nieuw versienummer op staat
+ * (dat kon tot 2.55.2: opslaan op een toestel met de oude lijst zette versie 2 erop).
+ */
+const ALLEEN_OUD: Partial<Record<CarouselId, string[]>> = {
+  periode: ['bronstijd', 'ijzertijd', 'romeins', 'vroege me', 'vroege-me', 'late me', 'late-me', 'nieuwe tijd', 'nieuwe-tijd'],
+  ondergrond: ['bodem', 'stuifzand', 'veen'],
+}
+
+/** Staat er in deze carrousel nog de oude indeling? */
+export function isOudeIndeling(c: CarouselId, standen: Stand[] | undefined): boolean {
+  const oud = ALLEEN_OUD[c]
+  if (!oud || !standen) return false
+  return standen.filter(s => oud.includes(s.id.toLowerCase()) || oud.includes(s.naam.toLowerCase())).length >= 2
+}
+
+/** Moet deze opgeslagen samenstelling nog worden omgezet naar de huidige indeling? */
+export function moetOmzetten(waarde: unknown): boolean {
+  if (!waarde || typeof waarde !== 'object') return false
+  const w = waarde as CarouselConfig
+  if ((typeof w.versie === 'number' ? w.versie : 1) < CAROUSEL_VERSIE) return true
+  return (['periode', 'ondergrond'] as const).some(c => Array.isArray(w[c]) && isOudeIndeling(c, w[c]))
+}
+
 /** Maakt van onbekende (cloud)gegevens een geldige samenstelling; onbruikbare delen vervallen. */
 export function normaliseerCarrousels(waarde: unknown): CarouselConfig {
   const uit: CarouselConfig = {}
@@ -123,6 +148,12 @@ export function normaliseerCarrousels(waarde: unknown): CarouselConfig {
     const oud: Partial<Record<CarouselId, Stand[]>> = { ...(uit.archief ?? {}) }
     for (const c of ['periode', 'ondergrond'] as const) if (uit[c]) { oud[c] = uit[c]; delete uit[c] }
     if (Object.keys(oud).length) uit.archief = oud
+  }
+  // Oude indeling met een nieuw versienummer: ook naar het archief (een al bewaard archief blijft).
+  for (const c of ['periode', 'ondergrond'] as const) {
+    if (!isOudeIndeling(c, uit[c])) continue
+    uit.archief = { ...(uit.archief ?? {}), [c]: uit.archief?.[c] ?? uit[c] }
+    delete uit[c]
   }
   uit.versie = CAROUSEL_VERSIE
   return kopie(uit)

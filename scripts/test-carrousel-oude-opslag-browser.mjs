@@ -1,6 +1,6 @@
 // Browsertest: een toestel met de oude Periode-indeling (zeven perioden, van vóór 14 dec 2026) in de
 // lokale opslag krijgt bij het opstarten de nieuwe indeling; de oude gaat het archief in.
-// Fout tot 2.55.1: op de pc (zonder cloud) bleef de oude indeling staan.
+// Fout tot 2.55.1: op de pc (zonder cloud) bleef de oude indeling staan; tot 2.55.2 ook als er al versie 2 op stond.
 // Draaien: BUDDY_BROWSER_MODULE_ROOT=<playwright-shim> [BASE=http://localhost:5188/] node scripts/test-carrousel-oude-opslag-browser.mjs
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -45,7 +45,15 @@ for (const r of [oud.eerst, oud.na]) {
   assert.equal(r.versie, 2)
 }
 
-// 2. Eigen samenstelling in de nieuwe indeling blijft zoals hij is.
+// 2. Oude lijst mét nieuw versienummer (zo stond het op Bobs pc, 19-12-2026): toch omzetten.
+const oudV2 = await start({ periode: OUDE_PERIODEN.map(p => ({ ...p, id: p.naam.toLowerCase().replace(' ', '-') })), versie: 2 })
+console.log('oude lijst met versie 2:', JSON.stringify(oudV2))
+for (const r of [oudV2.eerst, oudV2.na]) {
+  assert.deepEqual(r.periode, ['Metaaldetectie', 'Steentijd'], 'oude lijst met versie 2: toch de nieuwe indeling')
+  assert.equal(r.archief.length, 7, 'oude lijst in het archief')
+}
+
+// 3. Eigen samenstelling in de nieuwe indeling blijft zoals hij is.
 const eigen = [{ id: 'mijn', naam: 'Mijn stand', lagen: [] }]
 const nieuw = await start({ periode: eigen, versie: 2 })
 console.log('nieuwe opslag:', JSON.stringify(nieuw))

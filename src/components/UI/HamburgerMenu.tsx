@@ -187,6 +187,18 @@ export function HamburgerMenu() {
               <span>Instellingen</span>
             </button>
             <p className="text-center text-gray-400" style={{ fontSize: '0.75em' }}>Detect v{version}</p>
+            {/* Vernieuwen (Bob, 19-12-2026): laadt de appbestanden vers; lagen, instellingen en inlog blijven. */}
+            <button
+              type="button"
+              onClick={() => void renewApp(true)}
+              disabled={update.busy}
+              className="w-full flex items-center justify-center gap-2 border-0 outline-none bg-transparent text-gray-500 hover:bg-gray-100 rounded-lg disabled:opacity-60"
+              style={{ minHeight: 48, fontSize: '0.8em' }}
+            >
+              <RefreshCw size={14} className={update.busy ? 'animate-spin' : ''} />
+              <span>{update.busy ? 'Bezig met vernieuwen…' : 'App vernieuwen'}</span>
+            </button>
+            {!update.updateAvailable && update.error && <p role="alert" className="px-1 text-center text-red-700" style={{ fontSize: '0.8em' }}>{update.error}</p>}
           </div>
         )}
       >
