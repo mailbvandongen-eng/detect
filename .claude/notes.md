@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.55.0
+## Huidige versie: 2.55.1
+
+2.55.1 (19-12): presetStore heeft nu een persist-`merge` die carrousels omzet als `carrousels.versie < CAROUSEL_VERSIE`. Oorzaak: CAROUSEL_VERSIE 2 (2.47.0) kwam zonder ophoging van de opslagversie (35), dus `migrate` liep niet en een toestel zonder cloud hield de oude zeven perioden. Bij een nieuwe CAROUSEL_VERSIE is geen opslagversie-ophoging meer nodig. Test: scripts/test-carrousel-oude-opslag-browser.mjs.
 
 2.55.0 (19-12): maxZoom van de kaart 19 -> 21 (src/hooks/useMap.ts); PDOK-luchtfoto heeft tegels tot 21 (8 cm), zowel Actueel als per jaar (WMTS EPSG:3857 tot matrix 21). Andere lagen worden vergroot. Test: scripts/test-max-zoom-browser.mjs.
 

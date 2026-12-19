@@ -11,7 +11,7 @@ import { useMapStore } from './mapStore'
 import { useCustomLayerStore } from './customLayerStore'
 import { useCustomPointLayerStore } from './customPointLayerStore'
 import { useDatasetStore } from './datasetStore'
-import { normaliseerCarrousels, zetOudeEigenStandenOm, type CarouselConfig } from '../config/carouselDefaults'
+import { CAROUSEL_VERSIE, normaliseerCarrousels, zetOudeEigenStandenOm, type CarouselConfig } from '../config/carouselDefaults'
 import { runCarouselReset } from './carouselReset'
 
 export interface PresetLayerState {
@@ -716,6 +716,16 @@ export const usePresetStore = create<PresetState>()(
             : null,
           updatedAt: typeof state.updatedAt === 'number' ? state.updatedAt : 0
         }
+      },
+      // Opgeslagen carrousels van een oudere indeling ook omzetten als de opslagversie al gelijk is.
+      // Fout tot 2.55.1: de indeling van 14 dec (CAROUSEL_VERSIE 2) kwam na opslagversie 35, dus een
+      // toestel zonder inlog (pc) hield de oude zeven perioden; via de cloud ging het wel goed.
+      merge: (persisted: unknown, current: PresetState) => {
+        const state = (persisted && typeof persisted === 'object' ? persisted : {}) as Partial<PresetState>
+        const versie = (state.carrousels as CarouselConfig | undefined)?.versie ?? 1
+        if (versie >= CAROUSEL_VERSIE) return { ...current, ...state }
+        const gegevens = normaliseerPresetGegevens({ presets: Array.isArray(state.presets) ? state.presets : [...BUILT_IN_PRESETS], carrousels: state.carrousels })
+        return { ...current, ...state, presets: gegevens.presets, carrousels: gegevens.carrousels }
       }
     }
   )

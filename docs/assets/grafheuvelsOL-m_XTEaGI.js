@@ -1,0 +1,2 @@
+import{x as a,$ as o,q as s}from"./index-CLsZLdp5.js";import{L as t}from"./iconStyles-C9zYJPe1.js";async function f(){const r=await(await fetch("./data/grafheuvels.geojson")).json(),e=new a({features:new o().readFeatures(r,{dataProjection:"EPSG:4326",featureProjection:"EPSG:3857"})});return console.log(`📍 Grafheuvels: ${e.getFeatures().length} grafheuvels geladen`),new s({source:e,properties:{title:"Grafheuvels"},visible:!1,zIndex:25,style:t.grafheuvel()})}export{f as createGrafheuvelsLayerOL};
+//# sourceMappingURL=grafheuvelsOL-m_XTEaGI.js.map

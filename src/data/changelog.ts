@@ -6,6 +6,7 @@ export interface ChangeLogEntry {
 }
 
 export const CHANGELOG: ChangeLogEntry[] = [
+  {version: '2.55.1', date: '19 december 2026', title: 'Nieuwe Periode-knop ook op de computer', changes: ['Op een computer zonder inlog bleef de oude Periode-knop staan, met zeven perioden. Nu krijgt elk toestel de nieuwe indeling: Metaaldetectie en Steentijd. Je oude indeling blijft bewaard op de achtergrond.']},
   {version: '2.55.0', date: '19 december 2026', title: 'Verder inzoomen', changes: ['Je kunt nu twee stappen verder inzoomen, tot een schaalbalk van ongeveer 5 meter (eerst 20 meter).', 'De luchtfoto van Nederland wordt daarbij echt scherper: je ziet losse paaltjes, greppels en sporen in het gras. Andere kaarten, zoals de lichte kaart en de LiDAR, worden alleen groter.']},
   {version: '2.54.2', date: '19 december 2026', title: 'Bestemmingsplannen op de goede plek', changes: ['De lagen uit bestemmingsplannen (archeologie niveau 1 tot en met 7, verwachtingen en cultuurhistorie) lagen uitgezoomd op de verkeerde plek: bij elke zoomstap zag je andere vlakken. Nu liggen ze bij elke zoomstap op dezelfde, juiste plek.']},
   {version: '2.54.1', date: '19 december 2026', title: 'Altijd een schone start', changes: ['Detect start nu altijd met de lichte kaart en alleen de knoppen. Vondstenlagen (ook ARCHIS), imports en eigen lagen die de vorige keer aan stonden, blijven uit tot je ze zelf aanzet. De lagen zelf blijven bewaard.', 'De instelling Standaardkaart is weg: de start is altijd de lichte kaart.']},
