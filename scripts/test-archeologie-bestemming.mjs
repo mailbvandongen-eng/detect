@@ -81,4 +81,30 @@ assert.ok(Math.abs(mp.resolutie[0] * pw - 468 * 38) < 1e-6, 'breedte klopt: reso
 assert.ok(Math.abs(mp.resolutie[1] * ph - 10000) < 1e-6, 'hoogte klopt: resolutie x pixels = gebied')
 assert.ok(mp.resolutie[0] <= 11.01, 'onder de PDOK-grens')
 assert.equal(m.meerPixels(url(468, 1013, 468 * 5)).resolutie, undefined, 'ingezoomd: resolutie niet aanpassen')
+// Regressie 19-12-2026: plannamen als tekst (JSON was ruim 30 MB per tik). Echt fragment van PDOK.
+const tekst = `GetFeatureInfo results:
+
+Layer 'plangebied'
+  Feature 77801: 
+    datum = '2020-09-14'
+    identificatie = 'NL.IMRO.0000.BZKmr11Rarro-3045'
+    naam = 'Wijziging van de Regeling Algemene Regels Ruimtelijke Ordening in verband met enkele actualiseringen'
+    woonplaatsnaam = ''
+  Feature 52594: 
+    identificatie = 'NL.IMRO.0310.0002BP11004-VG02'
+    naam = 'Buitengebied Maartensdijk 2012'
+`
+const pg = m.plangebiedenUitTekst(tekst)
+assert.equal(pg.length, 2, 'twee plannen gelezen')
+assert.equal(pg[1].properties.naam, 'Buitengebied Maartensdijk 2012')
+assert.ok(String(pg[1].id).startsWith('plangebied'), 'herkenbaar als plangebied voor de pop-up')
+const vlak = { id: 'dubbelbestemming.1', properties: { naam: 'Waarde - Archeologie 1', plangebied: 'NL.IMRO.0310.0002BP11004-VG02', planstatus: 'vastgesteld', typeplan: 'bestemmingsplan', historisch: '0', verwijzingnaartekst: 'https://ruimtelijkeplannen.nl/documents/x.html' } }
+const metNaam = m.archeologieBestemmingPopup([vlak, ...pg])
+assert.ok(metNaam.includes('Buitengebied Maartensdijk 2012'), 'plannaam uit de tekst in de pop-up')
+// Zelfde waarde en plannaam twee keer (bv. herstelbesluit), één zonder status: één regel, de volledige.
+const kaal = { id: 'dubbelbestemming.2', properties: { naam: 'Waarde - Archeologie 1', plangebied: 'NL.IMRO.0310.herstel', historisch: '0' } }
+const pg2 = [...pg, { id: 'plangebied.tekst', properties: { identificatie: 'NL.IMRO.0310.herstel', naam: 'Buitengebied Maartensdijk 2012' } }]
+const dubbel = m.archeologieBestemmingPopup([kaal, vlak, ...pg2])
+assert.equal(dubbel.split('Waarde - Archeologie 1').length - 1, 1, 'één regel per waarde en plan')
+assert.ok(dubbel.includes('Regels bekijken') && dubbel.includes('vastgesteld'), 'de volledige regel blijft')
 console.log('archeologie in bestemmingsplannen: ok')

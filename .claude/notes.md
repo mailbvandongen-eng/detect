@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.55.1
+## Huidige versie: 2.55.2
+
+2.55.2 (19-12): pop-up bestemmingsplan: dubbelbestemming als JSON (klein), plangebied als text/plain (plangebiedenUitTekst). JSON van plangebied bevat de geometrie van landelijke plannen (heel NL): 33 MB, ~10 s. Dubbele regels (zelfde waarde + plannaam) samengevoegd tot de meest volledige. Test: scripts/test-bestemmingsplan-popup-browser.mjs.
 
 2.55.1 (19-12): presetStore heeft nu een persist-`merge` die carrousels omzet als `carrousels.versie < CAROUSEL_VERSIE`. Oorzaak: CAROUSEL_VERSIE 2 (2.47.0) kwam zonder ophoging van de opslagversie (35), dus `migrate` liep niet en een toestel zonder cloud hield de oude zeven perioden. Bij een nieuwe CAROUSEL_VERSIE is geen opslagversie-ophoging meer nodig. Test: scripts/test-carrousel-oude-opslag-browser.mjs.
 

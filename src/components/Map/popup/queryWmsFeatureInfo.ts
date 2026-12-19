@@ -6,7 +6,7 @@ import { describeOcsArtificialisation, describeOcsCoverage, describeOcsUsage, fo
 import { formatAncientForestPopup } from '../../../utils/ancientForestPopup'
 import type OlMap from 'ol/Map'
 import { findGeologyUnit, formatGeologyPopup } from '../../../utils/franceGeology'
-import { BESTEMMINGSPLAN_LAAGNAMEN, PLU_WMS, archeologieBestemmingPopup } from '../../../utils/archeologieBestemming'
+import { BESTEMMINGSPLAN_LAAGNAMEN, PLU_WMS, archeologieBestemmingPopup, plangebiedenUitTekst } from '../../../utils/archeologieBestemming'
 import { fetchWithTimeout, KADASTRALE_GEMEENTEN, IKAW_VALUES, getSoilExplanation } from './popupHelpers'
 
 // Query WMS layers for feature info - returns array of all results
@@ -28,15 +28,19 @@ async function queryArcheologieBestemming(map: OlMap, coordinate: number[], view
   const aan = new Set(map.getLayers().getArray().filter(layer => layer.getVisible() && BESTEMMINGSPLAN_LAAGNAMEN.includes(layer.get('title'))).map(layer => layer.get('title') as string))
   if (!aan.size) return []
   const d = viewResolution * 5
-  const params = new URLSearchParams({
-    service: 'WMS', version: '1.3.0', request: 'GetFeatureInfo', layers: 'dubbelbestemming,plangebied', query_layers: 'dubbelbestemming,plangebied',
+  const vraag = (laag: string, info_format: string, feature_count: string) => `${PLU_WMS}?${new URLSearchParams({
+    service: 'WMS', version: '1.3.0', request: 'GetFeatureInfo', layers: laag, query_layers: laag,
     styles: '', crs: 'EPSG:3857', bbox: [coordinate[0] - d, coordinate[1] - d, coordinate[0] + d, coordinate[1] + d].join(','),
-    width: '11', height: '11', i: '5', j: '5', info_format: 'application/json', feature_count: '60',
-  })
+    width: '11', height: '11', i: '5', j: '5', info_format, feature_count,
+  })}`
   try {
-    const response = await fetchWithTimeout(`${PLU_WMS}?${params}`)
-    const data = await response.json()
-    const html = archeologieBestemmingPopup(data.features ?? [], laag => aan.has(laag))
+    // Vlakken als JSON (klein); plannamen als tekst: in JSON zou PDOK de omtrek van elk plan meesturen
+    // (landelijke plannen: heel Nederland), ruim 30 MB en zo'n 10 seconden per tik (tot 2.55.2).
+    const [vlakken, plannen] = await Promise.all([
+      fetchWithTimeout(vraag('dubbelbestemming', 'application/json', '60')).then(r => r.json()),
+      fetchWithTimeout(vraag('plangebied', 'text/plain', '500')).then(r => r.text()).then(plangebiedenUitTekst).catch(() => []),
+    ])
+    const html = archeologieBestemmingPopup([...(vlakken.features ?? []), ...plannen], laag => aan.has(laag))
     return html ? [html] : []
   } catch (error) {
     console.warn('Archeologie in bestemmingsplannen: opvragen mislukt', error)

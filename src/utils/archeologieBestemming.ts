@@ -102,6 +102,22 @@ function datumNl(iso: unknown): string {
 
 interface Feature { id?: string; properties: Record<string, unknown> }
 
+/**
+ * Plannamen uit een GetFeatureInfo van de laag plangebied in text/plain.
+ * In JSON stuurt PDOK de volledige omtrek van elk plan mee, ook van landelijke plannen
+ * (heel Nederland): ruim 30 MB per tik, ongeveer 10 seconden. In tekst is het ca. 0,1 MB.
+ */
+export function plangebiedenUitTekst(tekst: string): Feature[] {
+  const uit: Feature[] = []
+  let huidig: Feature | null = null
+  for (const regel of tekst.split(/\r?\n/)) {
+    if (/^\s*Feature\s+\S+:/.test(regel)) { huidig = { id: 'plangebied.tekst', properties: {} }; uit.push(huidig); continue }
+    const m = regel.match(/^\s+(\w+) = '(.*)'\s*$/)
+    if (m && huidig) huidig.properties[m[1]] = m[2]
+  }
+  return uit.filter(f => f.properties.identificatie)
+}
+
 /** Pop-up voor een tik: geldige vlakken uit de lagen die aan staan, met plan en link naar de regels. */
 export function archeologieBestemmingPopup(features: Feature[], zichtbaar?: (laag: string) => boolean): string | null {
   const plannen = new Map<string, string>()
@@ -112,13 +128,19 @@ export function archeologieBestemmingPopup(features: Feature[], zichtbaar?: (laa
     .filter(f => !String(f.id ?? '').startsWith('plangebied'))
     .filter(f => { const l = laagVan(f.properties.naam); return !!l && isGeldig(f.properties) && (!zichtbaar || zichtbaar(l.laag)) })
   if (!vlakken.length) return null
-  const gezien = new Set<string>()
-  let html = '<strong>Bestemmingsplan</strong>'
+  // Eén regel per waarde en plan: hetzelfde plan staat soms dubbel in PDOK (bv. met een herstelbesluit),
+  // de ene keer zonder status en link. Houd dan de meest volledige.
+  const volledig = (f: Feature) => ['typeplan', 'planstatus', 'datum', 'verwijzingnaartekst'].filter(k => f.properties[k]).length
+  const perSleutel = new Map<string, Feature>()
   for (const f of vlakken) {
     const p = f.properties
-    const sleutel = `${p.naam}|${p.plangebied}`
-    if (gezien.has(sleutel)) continue
-    gezien.add(sleutel)
+    const sleutel = `${p.naam}|${plannen.get(String(p.plangebied ?? '')) || p.plangebied}`
+    const eerder = perSleutel.get(sleutel)
+    if (!eerder || volledig(f) > volledig(eerder)) perSleutel.set(sleutel, f)
+  }
+  let html = '<strong>Bestemmingsplan</strong>'
+  for (const f of perSleutel.values()) {
+    const p = f.properties
     const laag = laagVan(p.naam)!
     const link = String(p.verwijzingnaartekst ?? '').split(',')[0].trim().replace(/^http:/, 'https:')
     const plan = plannen.get(String(p.plangebied ?? ''))

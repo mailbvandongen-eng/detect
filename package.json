@@ -1,7 +1,7 @@
 {
   "name": "detect",
   "private": true,
-  "version": "2.55.1",
+  "version": "2.55.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -34,6 +34,7 @@
     "test:bestemmingsplan-plek-browser": "node scripts/test-bestemmingsplan-plek-browser.mjs",
     "test:max-zoom-browser": "node scripts/test-max-zoom-browser.mjs",
     "test:carrousel-oude-opslag-browser": "node scripts/test-carrousel-oude-opslag-browser.mjs",
+    "test:bestemmingsplan-popup-browser": "node scripts/test-bestemmingsplan-popup-browser.mjs",
     "test:sitemap-browser": "node scripts/test-sitemap-browser.mjs",
     "test:carrousels-browser": "node scripts/test-carrousels-browser.mjs",
     "test:vaste-lagen-browser": "node scripts/test-vaste-lagen-browser.mjs",
