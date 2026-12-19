@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.54.2
+## Huidige versie: 2.55.0
+
+2.55.0 (19-12): maxZoom van de kaart 19 -> 21 (src/hooks/useMap.ts); PDOK-luchtfoto heeft tegels tot 21 (8 cm), zowel Actueel als per jaar (WMTS EPSG:3857 tot matrix 21). Andere lagen worden vergroot. Test: scripts/test-max-zoom-browser.mjs.
 
 2.54.2 (19-12): bestemmingsplanlagen lagen uitgezoomd verkeerd. Oorzaak: meerPixelsUrl vroeg een groter beeld op, maar OpenLayers tekende het met de oude resolutie (dus te groot, vanaf linksboven). Nu zet de imageLoadFunction `image.setResolution(meerPixels(src).resolutie)`. Regressie: scripts/test-bestemmingsplan-plek-browser.mjs (dev-server; kijkt of beeldpixels x resolutie = gebied, en of echte vlakken rond De Bilt op hun plek getekend zijn). test-map-popup-browser faalde al vóór deze wijziging (data-map-preview).
 

@@ -1,0 +1,2 @@
+import{x as o,$ as s,q as a}from"./index-iBPKRDqb.js";import{L as r}from"./iconStyles-CMs1r3WG.js";async function f(){const e=await(await fetch("./data/kastelen_osm.geojson")).json(),t=new o({features:new s().readFeatures(e,{dataProjection:"EPSG:4326",featureProjection:"EPSG:3857"})});return new a({source:t,properties:{title:"Kastelen"},visible:!1,zIndex:20,style:r.castle()})}export{f as createKastelenLayerOL};
+//# sourceMappingURL=kastelenOL-Do5UQAAS.js.map

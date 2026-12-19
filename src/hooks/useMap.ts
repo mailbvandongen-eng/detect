@@ -20,7 +20,7 @@ export function useMap({ target, viewOptions }: UseMapOptions) {
 
   useEffect(() => {
     if (!mapRef.current) {
-      const defaultView: MapViewOptions = { center: [5.1214, 52.0907], zoom: 8, rotation: 0, minZoom: 3, maxZoom: 19, ...viewOptions }
+      const defaultView: MapViewOptions = { center: [5.1214, 52.0907], zoom: 8, rotation: 0, minZoom: 3, maxZoom: 21, ...viewOptions }
       const map = new Map({
         target,
         // Bronvermelding staat in Info & handleiding (Databronnen & Licenties).

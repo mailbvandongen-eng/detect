@@ -247,7 +247,8 @@ export function MapContainer() {
       source: new XYZ({
         url: 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg',
         attributions: '© Kadaster / PDOK Luchtfoto',
-        maxZoom: 19,
+        // PDOK heeft tegels tot zoom 21 (8 cm); de kaart mag ook tot 21 (2.55.0).
+        maxZoom: 21,
         crossOrigin: 'anonymous'
       })
     })
