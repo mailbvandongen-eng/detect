@@ -1,7 +1,7 @@
 {
   "name": "detect",
   "private": true,
-  "version": "2.54.0",
+  "version": "2.54.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -29,6 +29,8 @@
     "test:sitemap": "node scripts/test-sitemap.mjs",
     "test:archeologie-bestemming": "node scripts/test-archeologie-bestemming.mjs",
     "test:topotijdreis": "node scripts/test-topotijdreis.mjs",
+    "test:schone-lei": "node scripts/test-schone-lei.mjs",
+    "test:schone-lei-browser": "node scripts/test-schone-lei-browser.mjs",
     "test:sitemap-browser": "node scripts/test-sitemap-browser.mjs",
     "test:carrousels-browser": "node scripts/test-carrousels-browser.mjs",
     "test:vaste-lagen-browser": "node scripts/test-vaste-lagen-browser.mjs",

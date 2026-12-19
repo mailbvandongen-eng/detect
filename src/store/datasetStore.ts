@@ -1,3 +1,4 @@
+import { bewaakSchoneLei, maakSessie } from './schoneLei'
 /**
  * Grote puntenlagen met filters (bijv. ARCHIS-vondsten per provincie).
  * Het overzicht en de filters staan in de accountopslag; de gegevens zelf in
@@ -101,6 +102,8 @@ export function datasetHasActiveFilter(meta: DatasetMeta): boolean {
   return isFilterActive(meta.filter)
 }
 
+const datasetSessie = maakSessie()
+
 export const useDatasetStore = create<DatasetState>()(
   persist(
     (set, get) => ({
@@ -117,6 +120,8 @@ export const useDatasetStore = create<DatasetState>()(
           ? get().datasets.find(d => d.shareId === opties.shareId)
           : get().datasets.find(d => !d.vast && d.shareRol !== 'ontvanger' && (d.bestandsnaam === bestandsnaam || d.naam === (naam || data.naam)))
         const id = bestaand?.id || (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `ds-${Date.now()}`)
+        // Zelf geïmporteerd: zichtbaar. Binnengekomen via delen (sync): pas als je hem aanzet.
+        if (!bestaand && !opties.shareId) datasetSessie.zet(id, true)
         await saveDatasetData(dbKey(id), data)
         const index = buildIndex(data)
         const filter = bestaand?.filter || EMPTY_FILTER
@@ -151,6 +156,7 @@ export const useDatasetStore = create<DatasetState>()(
         const wasZichtbaar = !!get().datasets.find(d => d.id === id)?.zichtbaar
         // Een vaste laag die uitgaat geeft zijn geheugen terug; aanzetten leest hem weer in.
         if (wasZichtbaar && vasteLaagInfo(id)) loaded.delete(id)
+        datasetSessie.zet(id, !wasZichtbaar)
         set(state => ({ datasets: state.datasets.map(d => d.id === id ? { ...d, zichtbaar: !d.zichtbaar } : d), versie: state.versie + 1 }))
         if (!wasZichtbaar) void get().ensureLoaded(id)
       },
@@ -217,3 +223,9 @@ export const useDatasetStore = create<DatasetState>()(
     }
   )
 )
+
+// Schone lei: alleen vondstenlagen die je in deze sessie aanzette of importeerde zijn zichtbaar.
+bewaakSchoneLei(useDatasetStore, datasetSessie, {
+  lijst: s => s.datasets, id: d => d.id, aan: d => d.zichtbaar,
+  uit: (s, ids) => ({ datasets: s.datasets.map(d => ids.has(d.id) ? { ...d, zichtbaar: false } : d), versie: s.versie + 1 }),
+})

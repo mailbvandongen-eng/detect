@@ -35,7 +35,7 @@ const n = (id: string, naam: string, extra: Partial<SitemapNode> = {}): SitemapN
 
 const INSTELLINGEN = n('instellingen', 'Instellingen', {
   wat: 'Onderin het menu', plaatje: 'instellingen', kinderen: [
-    n('inst-algemeen', 'Algemeen', { kinderen: [n('huisstijl', 'Detect huisstijl (4 kleuren)'), n('weergave', 'Weergave: licht, donker of systeem'), n('inst-kaart', 'Kaart: schaalbalk, standaardkaart'), n('inst-gps', 'GPS: automatisch starten, nauwkeurigheid'), n('interface', 'Interface: trillen, lettergrootte')] }),
+    n('inst-algemeen', 'Algemeen', { kinderen: [n('huisstijl', 'Detect huisstijl (4 kleuren)'), n('weergave', 'Weergave: licht, donker of systeem'), n('inst-kaart', 'Kaart: schaalbalk'), n('inst-gps', 'GPS: automatisch starten, nauwkeurigheid'), n('interface', 'Interface: trillen, lettergrootte')] }),
     n('inst-lagen', 'Lagen', { plaatje: 'instellingen-lagen', kinderen: [n('vondsten-tonen', 'Vondsten op de kaart tonen'), n('laag-importeren', 'Laag importeren', { plaatje: 'importeren' })] }),
     n('inst-vondsten', 'Vondsten', { plaatje: 'instellingen-vondsten', kinderen: [n('lokaal', 'Alleen lokaal opslaan'), n('vondsten-beheren', 'Vondsten beheren', { plaatje: 'mijn-vondsten' })] }),
   ],

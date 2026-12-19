@@ -1,6 +1,6 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.54.0
+## Huidige versie: 2.54.1
 
 ---
 
@@ -77,6 +77,10 @@
 ### Bestemmingsplannen als losse lagen (v2.54.0, 18-12-2026, vormgever)
 - 12 lagen (BESTEMMINGSPLAN_LAGEN in src/utils/archeologieBestemming.ts): archeologie 1-6, 7+, hoog, middelhoog, laag, zonder niveau, cultuurhistorie. Submapje 'Bestemmingsplannen' in Archeologische verwachtingen, met kleurbolletje (LayerItem swatch). Oude laag 'Archeologie in bestemmingsplannen' vervallen.
 - BELANGRIJK: MapServer (PDOK) tekent een vlak voor ELKE SLD-regel die past; een regel zonder kleur sluit niets uit. Uitsluiten (ontwerpen, voorgaande lagen) alleen met ogc:Not in één regel. Test bewaakt: één regel, Not, lengte < 6500, kleuren ver genoeg uit elkaar.
+
+### Schone lei bij opstarten (v2.54.1, 19-12-2026, Bob)
+- src/store/schoneLei.ts: datasetStore, customLayerStore en customPointLayerStore zijn alleen zichtbaar als in deze sessie aangezet (toggle/updateLayer visible) of net gemaakt (addLayer/addDataset zonder shareId/import GeoJSON). Opgeslagen stand, cloud-sync en buddy-lagen komen dus uit. Start altijd op Esri (licht); instelling Standaardkaart weg (setting blijft in de store, ongebruikt).
+- Tests: scripts/test-schone-lei.mjs, scripts/test-schone-lei-browser.mjs.
 
 ### Bouwen op de server (13-12-2026)
 - `docs/assets` is ca. 2,6 GB (bijna 20.000 oude asset-bestanden van eerdere builds). `npm run build` past daardoor niet meer in /tmp (tmpfs): bouw met `TMPDIR=/root/tmpbuild npm run build` en ruim die map daarna op. Ruim ook oude `/tmp/detect-assets-*` op.

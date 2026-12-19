@@ -1,3 +1,4 @@
+import { bewaakSchoneLei, maakSessie } from './schoneLei'
 import { independentPointLayers, mergePrivatePointLayers } from '../utils/independentLayers'
 import { useSettingsStore } from './settingsStore'
 import { create } from 'zustand'
@@ -172,6 +173,8 @@ export function standaardLaagKleur(): string {
   return { blue: '#2563eb', forest: '#2d7a57', earth: '#a5693d', purple: '#7c5ac7' }[useSettingsStore.getState().uiTheme] ?? '#2563eb'
 }
 
+const puntenSessie = maakSessie()
+
 export const useCustomPointLayerStore = create<CustomPointLayerStore>()(
   persist(
     (set, get) => ({
@@ -183,6 +186,7 @@ export const useCustomPointLayerStore = create<CustomPointLayerStore>()(
 
       addLayer: (name, categories = DEFAULT_CATEGORIES) => {
         const id = crypto.randomUUID()
+        puntenSessie.zet(id, true) // net gemaakt: zichtbaar
         const color = standaardLaagKleur()
 
         set(state => ({
@@ -240,6 +244,7 @@ export const useCustomPointLayerStore = create<CustomPointLayerStore>()(
           if(typeof updates.fillOpacity==='number' && updates.fillOpacity!==layer.fillOpacity)fields.fillOpacity=updates.fillOpacity
           if(Object.keys(fields).length && !queueBuddyEdit(layer,{kind:'metadata',fields}))return
         }
+        if (typeof updates.visible === 'boolean') puntenSessie.zet(id, updates.visible)
         set(state => ({
           layers: state.layers.map(l =>
             l.id === id ? { ...l, ...updates } : l
@@ -251,7 +256,7 @@ export const useCustomPointLayerStore = create<CustomPointLayerStore>()(
       toggleVisibility: (id) => {
         set(state => ({
           layers: state.layers.map(l =>
-            l.id === id ? { ...l, visible: !l.visible } : l
+            l.id === id ? { ...l, visible: (puntenSessie.zet(id, !l.visible), !l.visible) } : l
           )
         }))
       },
@@ -510,6 +515,7 @@ export const useCustomPointLayerStore = create<CustomPointLayerStore>()(
             }))
 
           const layerId = crypto.randomUUID()
+          puntenSessie.zet(layerId, true)
 
           set(state => ({
             layers: [
@@ -597,3 +603,9 @@ export const useCustomPointLayerStore = create<CustomPointLayerStore>()(
     }
   )
 )
+
+// Schone lei: alleen lagen die je in deze sessie aanzette of maakte zijn zichtbaar.
+bewaakSchoneLei(useCustomPointLayerStore, puntenSessie, {
+  lijst: s => s.layers, id: l => l.id, aan: l => l.visible,
+  uit: (s, ids) => ({ layers: s.layers.map(l => ids.has(l.id) ? { ...l, visible: false } : l) }),
+})

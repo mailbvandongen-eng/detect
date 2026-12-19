@@ -1,3 +1,4 @@
+import { bewaakSchoneLei, maakSessie } from './schoneLei'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { accountStorage } from '../utils/accountStorage'
@@ -291,6 +292,8 @@ export function migrateCustomLayerState(persistedState: unknown): {
   return { ...oldState, importDefaults, layers, deletedLayerIds }
 }
 
+const importSessie = maakSessie()
+
 export const useCustomLayerStore = create<CustomLayerState>()(
   persist(
     (set, get) => ({
@@ -300,6 +303,7 @@ export const useCustomLayerStore = create<CustomLayerState>()(
 
       addLayer: (layer) => {
         const id = crypto.randomUUID()
+        importSessie.zet(id, true) // net geïmporteerd: zichtbaar
         const state = get()
         const color = layer.color || getNextLayerColor(state.layers.length)
         const style = layer.style
@@ -331,13 +335,16 @@ export const useCustomLayerStore = create<CustomLayerState>()(
           : [...state.deletedLayerIds, id],
       })),
 
-      updateLayer: (id, updates) => set(state => ({
-        layers: state.layers.map(layer => layer.id === id ? { ...layer, ...updates } : layer)
-      })),
+      updateLayer: (id, updates) => {
+        if (typeof updates.visible === 'boolean') importSessie.zet(id, updates.visible)
+        set(state => ({
+          layers: state.layers.map(layer => layer.id === id ? { ...layer, ...updates } : layer)
+        }))
+      },
 
       toggleVisibility: (id) => set(state => ({
         layers: state.layers.map(layer =>
-          layer.id === id ? { ...layer, visible: !layer.visible } : layer
+          layer.id === id ? { ...layer, visible: (importSessie.zet(id, !layer.visible), !layer.visible) } : layer
         )
       })),
 
@@ -445,3 +452,9 @@ export const useCustomLayerStore = create<CustomLayerState>()(
     }
   )
 )
+
+// Schone lei: alleen imports die je in deze sessie aanzette of importeerde zijn zichtbaar.
+bewaakSchoneLei(useCustomLayerStore, importSessie, {
+  lijst: s => s.layers, id: l => l.id, aan: l => l.visible,
+  uit: (s, ids) => ({ layers: s.layers.map(l => ids.has(l.id) ? { ...l, visible: false } : l) }),
+})

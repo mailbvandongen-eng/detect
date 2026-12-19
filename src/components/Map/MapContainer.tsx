@@ -213,7 +213,6 @@ export function MapContainer() {
   const registerLayer = useLayerStore(state => state.registerLayer)
   const setLayerVisibility = useLayerStore(state => state.setLayerVisibility)
   const visibleLayers = useLayerStore(state => state.visible)
-  const defaultBackground = useSettingsStore(state => state.defaultBackground)
   const fieldModeEnabled = useSettingsStore(state => state.fieldModeEnabled)
   const fieldModeOfflineLabels = useSettingsStore(state => state.fieldModeOfflineLabels)
 
@@ -500,7 +499,8 @@ export function MapContainer() {
     if (!map || initialBgApplied.current) return
 
     const timer = setTimeout(() => {
-      const bgToApply = defaultBackground || 'Esri (licht)'
+      // Schone lei (Bob, 19-12-2026): altijd de lichte kaart bij het opstarten.
+      const bgToApply = 'Esri (licht)'
 
       BASE_LAYERS.forEach(layer => {
         setLayerVisibility(layer, false)
@@ -517,7 +517,7 @@ export function MapContainer() {
     }, 100)
 
     return () => clearTimeout(timer)
-  }, [map, defaultBackground, setLayerVisibility])
+  }, [map, setLayerVisibility])
 
   const activeBaseLayer = BASE_LAYERS.find(layerName => visibleLayers[layerName]) ?? 'Esri (licht)'
   const labelsShouldBeVisible = activeBaseLayer === 'Esri (licht)'
