@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.54.1
+## Huidige versie: 2.54.2
+
+2.54.2 (19-12): bestemmingsplanlagen lagen uitgezoomd verkeerd. Oorzaak: meerPixelsUrl vroeg een groter beeld op, maar OpenLayers tekende het met de oude resolutie (dus te groot, vanaf linksboven). Nu zet de imageLoadFunction `image.setResolution(meerPixels(src).resolutie)`. Regressie: scripts/test-bestemmingsplan-plek-browser.mjs (dev-server; kijkt of beeldpixels x resolutie = gebied, en of echte vlakken rond De Bilt op hun plek getekend zijn). test-map-popup-browser faalde al vóór deze wijziging (data-map-preview).
 
 ---
 

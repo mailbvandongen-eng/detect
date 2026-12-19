@@ -72,4 +72,13 @@ assert.ok(groter.toString().length < 7400, 'adres blijft binnen de lengtegrens')
 assert.equal(m.meerPixelsUrl(url(468, 1013, 468 * 5)), url(468, 1013, 468 * 5), 'ingezoomd: niets veranderen')
 const ver = new URL(m.meerPixelsUrl(url(1000, 2000, 1000 * 80)))
 assert.equal(Number(ver.searchParams.get('HEIGHT')), 4000, 'heel ver uit: begrensd op 4000')
+// Regressie 19-12-2026: het grotere beeld werd te groot getekend (vlakken schoven weg per zoomstap).
+// De kaart moet de echte resolutie van het grotere beeld krijgen: zelfde gebied gedeeld door de nieuwe pixels.
+const mp = m.meerPixels(url(468, 1013, 468 * 38))
+const pw = Number(new URL(mp.url).searchParams.get('WIDTH')), ph = Number(new URL(mp.url).searchParams.get('HEIGHT'))
+assert.ok(mp.resolutie, 'resolutie mee bij meer pixels')
+assert.ok(Math.abs(mp.resolutie[0] * pw - 468 * 38) < 1e-6, 'breedte klopt: resolutie x pixels = gebied')
+assert.ok(Math.abs(mp.resolutie[1] * ph - 10000) < 1e-6, 'hoogte klopt: resolutie x pixels = gebied')
+assert.ok(mp.resolutie[0] <= 11.01, 'onder de PDOK-grens')
+assert.equal(m.meerPixels(url(468, 1013, 468 * 5)).resolutie, undefined, 'ingezoomd: resolutie niet aanpassen')
 console.log('archeologie in bestemmingsplannen: ok')

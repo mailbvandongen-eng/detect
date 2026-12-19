@@ -143,18 +143,29 @@ const PDOK_MAX_PIXELS = 4000
  * (zelfde BBOX, dus zelfde gebied). Begrensd op 4000 pixels per kant.
  */
 export function meerPixelsUrl(src: string): string {
+  return meerPixels(src).url
+}
+
+/**
+ * Zoals meerPixelsUrl, plus de echte resolutie van het grotere beeld (m per pixel, x en y).
+ * Die moet de kaart weten: anders tekent hij het grotere beeld te groot en schuiven
+ * alle vlakken weg, steeds anders per zoomstap (fout tot 2.54.2).
+ */
+export function meerPixels(src: string): { url: string; resolutie?: [number, number] } {
   const url = new URL(src)
   const p = url.searchParams
   const sleutel = (naam: string) => [...p.keys()].find(k => k.toLowerCase() === naam) ?? naam.toUpperCase()
   const bbox = (p.get(sleutel('bbox')) ?? '').split(',').map(Number)
   const w = Number(p.get(sleutel('width')))
   const h = Number(p.get(sleutel('height')))
-  if (bbox.length !== 4 || !w || !h || bbox.some(Number.isNaN)) return src
+  if (bbox.length !== 4 || !w || !h || bbox.some(Number.isNaN)) return { url: src }
   const resolutie = (bbox[2] - bbox[0]) / w
-  if (resolutie <= PDOK_MAX_RESOLUTIE) return src
+  if (resolutie <= PDOK_MAX_RESOLUTIE) return { url: src }
   const factor = Math.min(resolutie / PDOK_MAX_RESOLUTIE, PDOK_MAX_PIXELS / w, PDOK_MAX_PIXELS / h)
-  if (factor <= 1) return src
-  p.set(sleutel('width'), String(Math.round(w * factor)))
-  p.set(sleutel('height'), String(Math.round(h * factor)))
-  return url.toString()
+  if (factor <= 1) return { url: src }
+  const nw = Math.round(w * factor)
+  const nh = Math.round(h * factor)
+  p.set(sleutel('width'), String(nw))
+  p.set(sleutel('height'), String(nh))
+  return { url: url.toString(), resolutie: [(bbox[2] - bbox[0]) / nw, (bbox[3] - bbox[1]) / nh] }
 }

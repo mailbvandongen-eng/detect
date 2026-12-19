@@ -3,12 +3,13 @@
  * uit PDOK Ruimtelijke plannen (zie src/utils/archeologieBestemming.ts).
  * Eén beeld per kaartbeeld en per laag (de kaartregels gaan mee in de aanvraag).
  * PDOK tekent pas onder ongeveer 12 m per pixel; verder uitgezoomd vragen we hetzelfde
- * gebied met meer pixels op (meerPixelsUrl, max 4000), zodat de laag tot ongeveer zoom 12 werkt.
+ * gebied met meer pixels op (meerPixels, max 4000), zodat de laag tot ongeveer zoom 12 werkt.
+ * De kaart krijgt dan de echte resolutie van dat grotere beeld mee, anders schuiven de vlakken weg.
  */
 import ImageLayer from 'ol/layer/Image'
 import ImageWMS from 'ol/source/ImageWMS'
 import type ImageWrapper from 'ol/Image'
-import { BESTEMMINGSPLAN_LAGEN, PLU_WMS, bestemmingsplanSld, meerPixelsUrl } from '../utils/archeologieBestemming'
+import { BESTEMMINGSPLAN_LAGEN, PLU_WMS, bestemmingsplanSld, meerPixels } from '../utils/archeologieBestemming'
 
 export function createBestemmingsplanLayerOL(key: string) {
   const def = BESTEMMINGSPLAN_LAGEN.find(l => l.key === key)
@@ -24,7 +25,10 @@ export function createBestemmingsplanLayerOL(key: string) {
       crossOrigin: 'anonymous',
       attributions: 'Bestemmingsplannen: ruimtelijkeplannen.nl via PDOK',
       imageLoadFunction: (image: ImageWrapper, src: string) => {
-        ((image.getImage() as HTMLImageElement).src = meerPixelsUrl(src))
+        const { url, resolutie } = meerPixels(src)
+        // Meer pixels = fijnere resolutie; zonder dit tekent de kaart het beeld te groot.
+        if (resolutie) image.setResolution(resolutie)
+        ;(image.getImage() as HTMLImageElement).src = url
       },
     }),
   })
