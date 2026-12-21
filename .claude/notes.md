@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.55.3
+## Huidige versie: 2.56.0
+
+2.56.0 (21-12): ARCHIS-aantal >= 9999 = 'veel, aantal onbekend' (VEEL in detectDataset.ts); kaartje 'en N andere vondsten'. Proef Hulshorst: src/datasets/rapportenHulshorst.json (gemaakt met /root/server/tools/hulshorst-kandidaten.py, -fotos.py, -rapporten.py; ruwe data en pdf's in /root/data/hulshorst) + rapportenBijPlek.ts, ingehaakt in Popup.tsx. Uitkomst: 21 open DANS-rapporten binnen 1,5 km, geen foto's van steentijdvondsten. Let op bij browsertests: een dev-server die lang draait na bestandswijzigingen geeft dubbele store-modules (?t=...): herstart vite.
 
 2.55.3 (19-12): oude carrouselindeling wordt herkend aan de inhoud (isOudeIndeling: ≥2 standen met oude namen/ids zoals Bronstijd, Romeins, Bodem, Veen), ook als er versie 2 op staat (zetCarrouselConfig zette versie 2 op een oude lijst). presetStore-merge gebruikt moetOmzetten(). Knop 'App vernieuwen' onder het versienummer (renewApp(true)); test test-app-vernieuwen-browser draait tegen docs/ (servicewerker nodig).
 

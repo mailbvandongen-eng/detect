@@ -1,3 +1,4 @@
+import { rapportenBijPlekHtml } from '../../datasets/rapportenBijPlek'
 import { useLayerStore } from '../../store/layerStore'
 import { lidarFlightLine } from '../../utils/lidarFlightDates'
 import { formatMunicipalExpectationPopup } from '../../utils/municipalExpectation'
@@ -656,6 +657,7 @@ export function Popup() {
           const meta = useDatasetStore.getState().datasets.find(d => d.id === dataProps.datasetId)
           const html = plekPopupHtml(entry.data, entry.index, Number(dataProps.datasetPlek),
             meta && isFilterActive(meta.filter) ? entry.result.match : null, String(dataProps.layerColor || '#b45309'))
+            + rapportenBijPlekHtml(entry.data.plekken.nr?.[Number(dataProps.datasetPlek)])
           collectedContents.push(html)
           collectedFeatureData.push({
             geometry: extractGeometry(geometry),

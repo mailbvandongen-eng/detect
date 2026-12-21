@@ -83,7 +83,14 @@ assert.ok(!html.includes('<b>met</b>'), 'tekst uit het bestand wordt ontsmet')
 assert.match(D.plekPopupHtml(fixture, idx, 1, null, '#000'), /20–40 cm diep/)
 assert.match(D.plekPopupHtml(fixture, idx, 1, null, '#000'), /30× Aardewerk, handgevormd/)
 const s = D.plekSamenvatting(fixture, idx, 0, null)
-assert.match(s.name, /\(\+1\)$/)
+assert.match(s.name, / en 1 andere vondst$/, 'geen raadselachtige (+1) meer')
+// Regressie 21-12-2026: 9999 en 99999 zijn in ARCHIS 'veel, aantal onbekend', geen echte aantallen.
+const veel = JSON.parse(JSON.stringify(fixture))
+veel.vondsten.n[0] = 9999
+assert.match(D.vondstRegel(veel, 0).titel, /veel, aantal onbekend$/)
+assert.ok(!D.vondstRegel(veel, 0).titel.includes('9999'), 'geen 9999 in beeld')
+veel.vondsten.n[0] = 99999
+assert.match(D.vondstRegel(veel, 0).titel, /veel, aantal onbekend$/)
 
 // Echt bestand (optioneel)
 const real = process.env.DATASET_FILE

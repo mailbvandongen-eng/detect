@@ -269,11 +269,16 @@ function periodeTekst(data: DetectDatasetFile, i: number): string {
   return `${b.naam} – ${e.naam}`
 }
 
+/** Vanaf dit getal betekent een ARCHIS-aantal 'veel, aantal onbekend'. */
+export const VEEL = 9999
+
 export function vondstRegel(data: DetectDatasetFile, i: number): { titel: string; detail: string } {
   const { voorwerp, subsoort, materiaal } = data.lijsten
   const v = data.vondsten
   const delen = [voorwerp[v.v[i]], subsoort[v.s[i]]].filter(Boolean)
-  const titel = `${v.n[i] > 1 ? `${v.n[i]}× ` : ''}${delen.join(' · ') || materiaal[v.m[i]] || 'Vondst'}`
+  // 9999 en 99999 zijn in ARCHIS geen aantallen maar 'veel, aantal onbekend' (het veld was verplicht).
+  const naam = delen.join(' · ') || materiaal[v.m[i]] || 'Vondst'
+  const titel = v.n[i] >= VEEL ? `${naam} · veel, aantal onbekend` : `${v.n[i] > 1 ? `${v.n[i]}× ` : ''}${naam}`
   const detail = [materiaal[v.m[i]] && delen.length ? materiaal[v.m[i]] : '', periodeTekst(data, i), v.d[i] ? `${v.d[i]} cm diep` : '']
     .filter(Boolean).join(' · ')
   return { titel, detail }
@@ -322,7 +327,7 @@ export function plekSamenvatting(data: DetectDatasetFile, index: DatasetIndex, p
   const alle = index.plekVondsten[p] || []
   const passend = match ? alle.filter(i => match[i]) : alle
   const first = passend[0] ?? alle[0]
-  const extra = passend.length > 1 ? ` (+${passend.length - 1})` : ''
+  const extra = passend.length > 1 ? ` en ${passend.length - 1} ${passend.length === 2 ? 'andere vondst' : 'andere vondsten'}` : ''
   if (first === undefined) return { name: plekTitel(data, p), detail: '' }
   const r = vondstRegel(data, first)
   return { name: `${r.titel}${extra}`, detail: `${plekTitel(data, p)} · ${r.detail}` }
