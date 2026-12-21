@@ -78,5 +78,21 @@
   "bronUrl": "https://doi.org/10.17026/dans-z59-vts9",
   "licentie": "CC0 1.0",
   "mb": 0.6
+ },
+ {
+  "id": "vast:archis-overig",
+  "naam": "ARCHIS overig · Nederland",
+  "kort": "Overig",
+  "uitleg": "Alles wat niet in de andere ARCHIS-lagen staat: graven, bot, glas, natuursteen, schepen, sporen zoals funderingen en grachten, plus vindplaatsen die alleen in ARCHIS 1 staan.",
+  "kleur": "#4d7c0f",
+  "bestand": "archis-overig-nederland.json.gz",
+  "bestandsnaam": "archis-overig-nederland.json",
+  "plekken": 36548,
+  "vondsten": 94613,
+  "rev": "2026-12-21-b9ccb364",
+  "bron": "ARCHIS 2 (stand 2002–2015, CC0) en ARCHIS 1 (stand 2002, CC BY-SA 4.0), Rijksdienst voor het Cultureel Erfgoed, via DANS",
+  "bronUrl": "https://doi.org/10.17026/dans-z59-vts9",
+  "licentie": "CC0 1.0 (ARCHIS 2) en CC BY-SA 4.0 (ARCHIS 1, doi:10.17026/DANS-ZAT-AZ7M)",
+  "mb": 8.9
  }
 ]

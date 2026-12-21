@@ -245,6 +245,7 @@ export function themeLayerTree(): ReactNode {
                     <VasteLaagItem id="vast:archis-aardewerk-vroeg" />
                     <VasteLaagItem id="vast:archis-aardewerk-laat" />
                     <VasteLaagItem id="vast:archis-verbrand-bot" />
+                    <VasteLaagItem id="vast:archis-overig" />
                   </LayerGroup>
                 </LayerGroup>
               )}

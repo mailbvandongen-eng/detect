@@ -25,6 +25,7 @@ const LAGEN = [
   ['aardewerk-vroeg', 'archis-aardewerk-prehistorie-romeins-nederland.json', '#c2410c', 'Aardewerk oud', 'Aardewerk uit de steentijd, bronstijd, ijzertijd en Romeinse tijd (zonder baksteen en dakpan).'],
   ['aardewerk-laat', 'archis-aardewerk-middeleeuwen-nieuwe-tijd-nederland.json', '#7c3aed', 'Aardewerk nieuw', 'Aardewerk vanaf de vroege middeleeuwen, plus aardewerk zonder bekende periode (zonder baksteen en dakpan).'],
   ['verbrand-bot', 'archis-verbrand-bot-nederland.json', '#be123c', 'Verbrand bot', 'Crematieresten en verbrand bot (dierlijk, menselijk of onbekend).'],
+  ['overig', 'archis-overig-nederland.json', '#4d7c0f', 'Overig', 'Alles wat niet in de andere ARCHIS-lagen staat: graven, bot, glas, natuursteen, schepen, sporen zoals funderingen en grachten, plus vindplaatsen die alleen in ARCHIS 1 staan.'],
 ]
 
 const catalogus = []

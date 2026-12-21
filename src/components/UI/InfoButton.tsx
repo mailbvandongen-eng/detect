@@ -122,7 +122,12 @@ function InfoTab() {
           <li>
             <strong>ARCHIS 2</strong> (RCE, via DANS, CC0)
             <br />
-            <span className="text-xs">ARCHIS-vondsten: steentijd, metaal, aardewerk (oud en nieuw) en verbrand bot, heel Nederland (stand 2002–2015)</span>
+            <span className="text-xs">ARCHIS-vondsten: steentijd, metaal, aardewerk (oud en nieuw), verbrand bot en overig, heel Nederland (stand 2002–2015)</span>
+          </li>
+          <li>
+            <strong>ARCHIS 1</strong> (RCE, via DANS, CC BY-SA 4.0, doi:10.17026/DANS-ZAT-AZ7M)
+            <br />
+            <span className="text-xs">In ARCHIS overig: vindplaatsen die alleen in ARCHIS 1 staan (stand 2002)</span>
           </li>
           <li>
             <strong>OpenStreetMap</strong> (ODbL)

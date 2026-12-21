@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.56.0
+## Huidige versie: 2.57.0
+
+2.57.0 (21-12): vaste laag vast:archis-overig (archis-overig-nederland.json.gz, 8,9 MB). Gemaakt met /root/server/tools/archis-detect.py <bobvindt-lagenmap> overig: per vondst alles wat niet metaal/steentijd/aardewerk/verbrand bot is, plus ARCHIS 1-waarnemingen die niet in ARCHIS 2 staan (al hun vondsten; licentie CC BY-SA, vermeld in InfoButton). Daarna node scripts/build-archis-vaste-lagen.mjs. Test: test-archis-overig-browser.
 
 2.56.0 (21-12): ARCHIS-aantal >= 9999 = 'veel, aantal onbekend' (VEEL in detectDataset.ts); kaartje 'en N andere vondsten'. Proef Hulshorst: src/datasets/rapportenHulshorst.json (gemaakt met /root/server/tools/hulshorst-kandidaten.py, -fotos.py, -rapporten.py; ruwe data en pdf's in /root/data/hulshorst) + rapportenBijPlek.ts, ingehaakt in Popup.tsx. Uitkomst: 21 open DANS-rapporten binnen 1,5 km, geen foto's van steentijdvondsten. Let op bij browsertests: een dev-server die lang draait na bestandswijzigingen geeft dubbele store-modules (?t=...): herstart vite.
 
