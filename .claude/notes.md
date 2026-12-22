@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.64.0
+## Huidige versie: 2.65.0
+
+2.65.0 (22-12): vertaalknop (src/utils/vertaal.ts): MyMemory (gratis, CORS, ~5000 tekens/dag per toestel, stukken ≤450 tekens), uitwijk Google Translate-link. Popup.tsx vangt tik op a[data-vertaal] af en vertaalt [data-vertaalbaar] binnen [data-vertaal-blok]. safePopupHtml laat die data-attributen toe. plekPopupHtml kreeg optie { vertaalbaar }. Noorse perioden/soorten NL in noorwegen-steentijd.py. Test: test-vertaal, test-noorwegen-browser (echte vertaling).
 
 2.64.0 (22-12): LiDAR NO (hillshade): WMS wms.hoyde-dtm-nhm-25832 laag NHM_DTM_25832:skyggerelieff (zone 32). LiDAR NO (lokaal reliëf): ImageArcGISRest hoydedata.no DTM_lokalhoyde_graatone. Zones 33/35 (Oost/Noord) kunnen erbij als dat nodig is.
 

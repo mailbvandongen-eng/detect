@@ -47,7 +47,7 @@ DOMPurify.addHook('afterSanitizeAttributes', node => {
 export function sanitizePopupHtml(html: string): string {
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS: ['a', 'abbr', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'details', 'div', 'dl', 'dt', 'em', 'h1', 'h2', 'h3', 'h4', 'hr', 'i', 'img', 'li', 'mark', 'ol', 'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'summary', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'u', 'ul'],
-    ALLOWED_ATTR: ['alt', 'class', 'colspan', 'data-vondst-id', 'height', 'href', 'open', 'rel', 'rowspan', 'src', 'style', 'target', 'title', 'width'],
+    ALLOWED_ATTR: ['alt', 'class', 'colspan', 'data-vondst-id', 'data-vertaal', 'data-vertaalbaar', 'data-vertaal-blok', 'height', 'href', 'open', 'rel', 'rowspan', 'src', 'style', 'target', 'title', 'width'],
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
   })

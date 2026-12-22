@@ -1,0 +1,2 @@
+import{w as o,_ as s,p as t}from"./index-B_jvcnoC.js";import{L as a}from"./iconStyles-DHI1R-c8.js";async function p(){const e=await(await fetch("./data/bunkers.geojson")).json(),r=new o({features:new s().readFeatures(e,{dataProjection:"EPSG:4326",featureProjection:"EPSG:3857"})});return new t({source:r,properties:{title:"WWII Bunkers"},visible:!1,zIndex:25,style:a.bunker()})}export{p as createBunkersLayerOL};
+//# sourceMappingURL=bunkersOL-D3B8ldFL.js.map

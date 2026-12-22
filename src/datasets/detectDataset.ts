@@ -295,7 +295,7 @@ export function plekTitel(data: DetectDatasetFile, p: number): string {
 const MAX_REGELS = 40
 
 /** HTML voor de popup van één vindplek. Passende vondsten eerst. */
-export function plekPopupHtml(data: DetectDatasetFile, index: DatasetIndex, p: number, match: Uint8Array | null, color: string): string {
+export function plekPopupHtml(data: DetectDatasetFile, index: DatasetIndex, p: number, match: Uint8Array | null, color: string, opties: { vertaalbaar?: boolean } = {}): string {
   const alle = index.plekVondsten[p] || []
   const passend = match ? alle.filter(i => match[i]) : alle
   const overig = match ? alle.filter(i => !match[i]) : []
@@ -317,7 +317,7 @@ export function plekPopupHtml(data: DetectDatasetFile, index: DatasetIndex, p: n
     `<br/><span class="text-xs text-gray-500">${[nr !== undefined ? `Waarneming ${esc(nr)}` : '', nk ? (nk >= 1000 ? 'plek op ±1 km' : nk >= 100 ? 'plek op ±100 m' : 'plek op ±10 m') : '', diepte].filter(Boolean).join(' · ')}</span>`,
     passend.length ? `<div class="mt-2"><span class="text-xs text-gray-500">${match ? `${passend.length} passend bij je filter` : `${passend.length} ${passend.length === 1 ? 'vondst' : 'vondsten'}`}</span>${lijst(passend)}</div>` : '',
     overig.length ? `<div class="mt-1"><span class="text-xs text-gray-500">Verder op deze plek (${overig.length})</span>${lijst(overig)}</div>` : '',
-    kort ? `<div class="mt-1 text-sm text-gray-600">${esc(kort)}</div>` : '',
+    kort ? `<div class="mt-1 text-sm text-gray-600"${opties.vertaalbaar ? ' data-vertaalbaar' : ''}>${esc(kort)}</div>` : '',
     data.bron ? `<div class="mt-2 text-xs text-gray-400">Bron: ${data.bronUrl ? `<a href="${esc(data.bronUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600">${esc(data.bron)}</a>` : esc(data.bron)}</div>` : '',
   ].join('')
 }

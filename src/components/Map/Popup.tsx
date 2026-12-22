@@ -1,5 +1,6 @@
 import { rapportenBijPlekHtml } from '../../datasets/rapportenBijPlek'
 import { kulturminnesokLink } from '../../utils/noorwegenPopup'
+import { vertaalKlik, vertaalKnopHtml } from '../../utils/vertaal'
 import { useLayerStore } from '../../store/layerStore'
 import { lidarFlightLine } from '../../utils/lidarFlightDates'
 import { formatMunicipalExpectationPopup } from '../../utils/municipalExpectation'
@@ -656,8 +657,11 @@ export function Popup() {
           const entry = getLoadedDataset(String(dataProps.datasetId))
           if (!entry) continue
           const meta = useDatasetStore.getState().datasets.find(d => d.id === dataProps.datasetId)
-          const html = plekPopupHtml(entry.data, entry.index, Number(dataProps.datasetPlek),
-            meta && isFilterActive(meta.filter) ? entry.result.match : null, String(dataProps.layerColor || '#b45309'))
+          const noors = String(dataProps.datasetId).startsWith('vast:no-')
+          const plekNr = Number(dataProps.datasetPlek)
+          const html = plekPopupHtml(entry.data, entry.index, plekNr,
+            meta && isFilterActive(meta.filter) ? entry.result.match : null, String(dataProps.layerColor || '#b45309'), { vertaalbaar: noors })
+            + (noors && entry.data.plekken.beschrijving?.[plekNr] ? vertaalKnopHtml(String(entry.data.plekken.beschrijving[plekNr]).slice(0, 400)) : '')
             + rapportenBijPlekHtml(entry.data.plekken.nr?.[Number(dataProps.datasetPlek)])
             + (String(dataProps.datasetId).startsWith('vast:no-') ? kulturminnesokLink(entry.data.plekken.nr?.[Number(dataProps.datasetPlek)]) : '')
           collectedContents.push(html)
@@ -2495,6 +2499,13 @@ export function Popup() {
             <div
               className={`px-4 py-3 overflow-y-auto select-text min-h-0 ${popupHeight === 'full' ? 'flex-1' : ''}`}
               style={{ userSelect: 'text', WebkitUserSelect: 'text' }}
+              onClick={(e) => {
+                // Vertaalknop (Noorse teksten): ter plekke vertalen in plaats van de link te volgen.
+                const knop = (e.target as HTMLElement).closest('a[data-vertaal]') as HTMLAnchorElement | null
+                if (!knop) return
+                e.preventDefault()
+                void vertaalKlik(knop, e.currentTarget)
+              }}
               dangerouslySetInnerHTML={{ __html: contentWithoutTitle }}
             />
 

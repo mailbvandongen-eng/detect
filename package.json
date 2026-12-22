@@ -1,7 +1,7 @@
 {
   "name": "detect",
   "private": true,
-  "version": "2.64.0",
+  "version": "2.65.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -45,6 +45,7 @@
     "test:toestemming-bij-vondst": "node scripts/test-toestemming-bij-vondst.mjs",
     "test:vondst-toestemming-browser": "node scripts/test-vondst-toestemming-browser.mjs",
     "test:noorwegen": "node scripts/test-noorwegen.mjs",
+    "test:vertaal": "node scripts/test-vertaal.mjs",
     "test:noorwegen-browser": "node scripts/test-noorwegen-browser.mjs",
     "test:sitemap-browser": "node scripts/test-sitemap-browser.mjs",
     "test:carrousels-browser": "node scripts/test-carrousels-browser.mjs",

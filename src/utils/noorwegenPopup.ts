@@ -1,3 +1,4 @@
+import { vertaalKnopHtml } from './vertaal'
 /**
  * Pop-ups voor de Noorse lagen (22-12-2026). Pure functies, los te testen.
  * Riksantikvaren geeft GetFeatureInfo als text/plain (veld = 'waarde'), NGU als GML.
@@ -45,14 +46,16 @@ export function kulturminnerHtml(features: Record<string, string>[]): string | n
     const sub = [f.lokalitetsart, f.lokaliteteskategori, f.kommune].filter(Boolean).map(esc).join(' · ')
     if (sub) html += `<br/><span class="text-xs text-gray-500">${sub}</span>`
     if (vern) html += `<br/><span class="text-xs text-gray-600">${esc(vern)}</span>`
-    if (f.informasjon && f.informasjon !== 'Beskrivelse mangler') html += `<div class="text-sm text-gray-700 mt-1">${esc(f.informasjon.length > 400 ? f.informasjon.slice(0, 400) + '…' : f.informasjon)}</div>`
+    if (f.informasjon && f.informasjon !== 'Beskrivelse mangler') html += `<div class="text-sm text-gray-700 mt-1" data-vertaalbaar>${esc(f.informasjon.length > 400 ? f.informasjon.slice(0, 400) + '…' : f.informasjon)}</div>`
     if (link) html += `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" class="text-sm text-blue-600 underline">Bekijk in Kulturminnesøk</a>`
     html += `</div>`
     delen.push(html)
     if (delen.length >= 5) break
   }
   if (!delen.length) return null
-  return `<strong>Kulturminner (Noorwegen)</strong>${delen.join('')}<div class="mt-2 text-xs text-gray-500">Bron: Riksantikvaren (NLOD).</div>`
+  const teksten = features.map(f => f.informasjon).filter(t => t && t !== 'Beskrivelse mangler').join(' ')
+  const knop = teksten ? vertaalKnopHtml(teksten) : ''
+  return `<div data-vertaal-blok><strong>Kulturminner (Noorwegen)</strong>${delen.join('')}${knop}<div class="mt-2 text-xs text-gray-500">Bron: Riksantikvaren (NLOD).</div></div>`
 }
 
 /** Grondsoorten van NGU, vertaald op het begin van de Noorse naam. */
