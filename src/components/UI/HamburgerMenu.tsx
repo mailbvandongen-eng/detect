@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { X, Info, Settings, LogOut, User, MapPin, Route, Type, Cloud, Ruler, Pencil, Printer, RefreshCw, History, List, Menu, FileCheck2, Mail, MessageCircle, Phone } from 'lucide-react'
+import { X, Info, Settings, LogOut, User, MapPin, Route, Type, Ruler, Printer, RefreshCw, History, List, Menu, FileCheck2, Mail, MessageCircle, Phone } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useAuthStore } from '../../store/authStore'
 import { useUIStore } from '../../store/uiStore'
@@ -70,12 +70,8 @@ export function HamburgerMenu() {
   const setShowVondstButton = useSettingsStore(state => state.setShowVondstButton)
   const showRouteRecordButton = useSettingsStore(state => state.showRouteRecordButton)
   const setShowRouteRecordButton = useSettingsStore(state => state.setShowRouteRecordButton)
-  const showWeatherButton = useSettingsStore(state => state.showWeatherButton)
-  const setShowWeatherButton = useSettingsStore(state => state.setShowWeatherButton)
   const showMeasureTool = useSettingsStore(state => state.showMeasureTool)
   const setShowMeasureTool = useSettingsStore(state => state.setShowMeasureTool)
-  const showDrawTool = useSettingsStore(state => state.showDrawTool)
-  const setShowDrawTool = useSettingsStore(state => state.setShowDrawTool)
   const showPrintTool = useSettingsStore(state => state.showPrintTool)
   const setShowPrintTool = useSettingsStore(state => state.setShowPrintTool)
 
@@ -356,11 +352,9 @@ export function HamburgerMenu() {
 
               <MenuSection title="Knoppen op de kaart">
                 <ToggleRow icon={<Ruler size={18} className="text-blue-500" />} label="Meten" checked={showMeasureTool} onChange={setShowMeasureTool} style={toggleRowStyle} />
-                <ToggleRow icon={<Pencil size={18} className="text-orange-500" />} label="Tekenen" checked={showDrawTool} onChange={setShowDrawTool} style={toggleRowStyle} />
                 <ToggleRow icon={<Printer size={18} className="text-indigo-500" />} label="Exporteren" checked={showPrintTool} onChange={setShowPrintTool} style={toggleRowStyle} />
                 <ToggleRow icon={<Route size={18} className="text-green-500" />} label="Route opnemen" checked={showRouteRecordButton} onChange={setShowRouteRecordButton} style={toggleRowStyle} />
                 <ToggleRow icon={<MapPin size={18} className="text-orange-500" />} label="Vondst toevoegen" checked={showVondstButton} onChange={setShowVondstButton} style={toggleRowStyle} />
-                <ToggleRow icon={<Cloud size={18} className="text-cyan-500" />} label="Weer" checked={showWeatherButton} onChange={setShowWeatherButton} style={toggleRowStyle} />
               </MenuSection>
 
               <MenuSection title="Vensters">

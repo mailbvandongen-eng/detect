@@ -1,4 +1,4 @@
-import { Layers, Search, LocateFixed, Bookmark, SlidersHorizontal, Filter, Settings, RotateCcw, BookOpen, Ruler, Pencil, Printer, History, Hand } from 'lucide-react'
+import { Layers, Search, LocateFixed, SlidersHorizontal, Filter, Settings, RotateCcw, BookOpen, Ruler, Printer, History, Hand } from 'lucide-react'
 import { useSettingsStore } from '../../store/settingsStore'
 import { AppWindow } from './AppWindow'
 
@@ -57,12 +57,10 @@ export function WelcomeModal({ isOpen, onClose, onOpenManual }: WelcomeModalProp
 
                 <ToolGroup title="Links">
                   <ToolItem icon={<Ruler size={16} />} title="Meten" description="afstanden op de kaart" />
-                  <ToolItem icon={<Pencil size={16} />} title="Tekenen" description="punten, lijnen en vlakken" />
                   <ToolItem icon={<Printer size={16} />} title="Exporteren" description="kaart printen of opslaan" />
                 </ToolGroup>
 
                 <ToolGroup title="Onderaan">
-                  <ToolItem icon={<Bookmark size={16} />} title="Presets" description="vaste laagcombinaties in één tik" />
                   <ToolItem icon={<RotateCcw size={16} />} title="Reset" description="alle lagen uit, lichtgrijze kaart" />
                   <ToolItem icon={<LocateFixed size={16} />} title="GPS" description="tik nogmaals: kaart draait mee" />
                 </ToolGroup>

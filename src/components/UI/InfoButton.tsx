@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Info, FileText, BookOpen, Map, Navigation, MapPin, Layers, MousePointer, ExternalLink, Cloud, FolderPlus, Gem, Shield } from 'lucide-react'
+import { Info, FileText, BookOpen, Map, Navigation, MapPin, MousePointer, ExternalLink, Cloud, FolderPlus, Gem, Shield } from 'lucide-react'
 import { useUIStore } from '../../store'
 import { version } from '../../../package.json'
 import { AppWindow } from './AppWindow'
@@ -339,18 +339,6 @@ function FunctiesTab() {
         </ul>
       </section>
 
-      <section>
-        <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <Layers size={16} className="text-purple-600" />
-          Presets
-        </h3>
-        <ul className="text-gray-600 space-y-1 text-xs">
-          <li><strong>Standaard:</strong> Detectie, Steentijd, Romeins, Middeleeuwen, WOII, Analyse, Fossielen, Mineralen</li>
-          <li><strong>Aanpasbaar:</strong> Overschrijf preset met huidige lagen (diskette-icoon)</li>
-          <li><strong>Eigen presets:</strong> Maak nieuwe via Instellingen</li>
-          <li><strong>Tekstgrootte:</strong> Aanpasbaar per panel via slider</li>
-        </ul>
-      </section>
 
       <section>
         <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
@@ -406,7 +394,7 @@ function HandleidingTab() {
             <li><strong>Google Login:</strong> Synchroniseer je data naar de cloud</li>
             <li><strong>Vondst toevoegen:</strong> Registreer een nieuwe vondst</li>
             <li><strong>Info & Handleiding:</strong> Dit scherm</li>
-            <li><strong>Instellingen:</strong> Presets, export, weergave</li>
+            <li><strong>Instellingen:</strong> weergave, lagen en vondsten</li>
           </ul>
         </div>
       </section>
@@ -442,14 +430,6 @@ function HandleidingTab() {
         </div>
       </section>
 
-      <section>
-        <h3 className="font-semibold text-gray-800 mb-2">Presets gebruiken</h3>
-        <div className="text-gray-600 space-y-2 text-xs">
-          <p><strong>Toepassen:</strong> Linksonder → preset kiezen.</p>
-          <p><strong>Aanpassen:</strong> Zet gewenste lagen aan → tik diskette-icoon naast preset.</p>
-          <p><strong>Nieuw maken:</strong> Instellingen → Presets → "Huidige lagen opslaan".</p>
-        </div>
-      </section>
 
       <section>
         <h3 className="font-semibold text-gray-800 mb-2">Cloud Sync instellen</h3>

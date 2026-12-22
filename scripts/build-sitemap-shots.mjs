@@ -77,7 +77,7 @@ try {
     await venster('vondstForm', 'vondst')
     await venster('routeDashboard', 'routes')
     await venster('measure', 'meten')
-    await venster('draw', 'tekenen')
+    // Tekenen is weggehaald (22-12-2026)
     await venster('print', 'exporteren')
     for (const c of ['periode', 'ondergrond', 'archis']) {
       await venster('carousel', `${c}-beheer`, () => page.evaluate(c => window.__m.car.setState({ beheer: c }), c))

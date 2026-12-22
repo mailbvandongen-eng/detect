@@ -21,7 +21,7 @@ try {
     const errors = [], archis = []
     page.on('pageerror', e => errors.push(e.message))
     page.on('request', r => { if (r.url().includes('/data/archis/')) archis.push(r.url().split('/').pop().split('?')[0]) })
-    await page.goto(base + '?ingangen=aan', { waitUntil: 'domcontentloaded' })
+    await page.goto(base, { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => document.querySelector('canvas'), null, { timeout: 60000 })
     await page.evaluate(async () => {
       window.__m = {
@@ -34,8 +34,9 @@ try {
     await page.getByRole('button', { name: 'Toon niet meer' }).first().click({ timeout: 6000 }).catch(() => undefined)
     await page.evaluate(s => window.__m.settings.getState().setColorScheme(s), scheme)
 
-    const openPresets = async () => { await page.getByTitle('Presets', { exact: true }).first().click(); await page.waitForTimeout(400) }
-    const lijst = () => page.locator('[data-preset-id]').evaluateAll(els => els.map(e => e.getAttribute('data-preset-id')))
+    // De presetknop is sinds 22-12-2026 weg; de presets en hun logica (Reset, Ongedaan maken, carrousels) blijven.
+    const kies = id => page.evaluate(id => { const P = window.__m.preset; P.applyPresetSnapshot(P.usePresetStore.getState().presets.find(p => p.id === id)) }, id)
+    const lijst = () => page.evaluate(() => window.__m.preset.usePresetStore.getState().presets.filter(p => !p.verborgen).map(p => p.id))
     const stand = () => page.evaluate(() => {
       const L = window.__m.layer.getState(), D = window.__m.ds.useDatasetStore.getState()
       return {
@@ -46,23 +47,19 @@ try {
       }
     })
 
-    // 1. Verborgen en nieuwe presets in de lijst
-    await openPresets()
+    // 1. Verborgen en nieuwe presets in de opslag
     const ids = await lijst()
     assert.ok(!ids.includes('frankrijk-historie') && !ids.includes('vakantie-onderzoek-fr'), 'Franse presets verborgen: ' + ids)
     assert.ok(ids.includes('detectie-metaal') && ids.includes('steentijd-stuifzand'), 'nieuwe presets staan erin')
     for (const oud of ['detectie-uitgebreid', 'lidar-50cm', 'hoogtekaart-kleur', 'thuis-onderzoek', 'veld-geomorfologie', 'veld-tmk-1850', 'veld-bonnebladen-1900']) assert.ok(ids.includes(oud), oud + ' nog aanwezig')
-    const namen = await page.locator('[data-preset-id]').allInnerTexts()
-    assert.ok(!namen.some(n => /Frankrijk|Vakantie/.test(n)), 'geen Franse namen zichtbaar')
     // de definitie bestaat nog (met één regel terug te halen) en de Franse lagen blijven
     const fr = await page.evaluate(() => window.__m.preset.usePresetStore.getState().presets.filter(p => p.verborgen).map(p => p.id).sort())
     assert.deepEqual(fr, ['frankrijk-historie', 'vakantie-onderzoek-fr'])
-    await page.getByTitle('Presets', { exact: true }).first().click()
+    assert.equal(await page.getByTitle('Presets', { exact: true }).count(), 0, 'presetknop is weg')
 
     // 2. ARCHIS-lagen laden pas bij het kiezen
     assert.equal(archis.length, 0, 'nog niets van ARCHIS opgehaald')
-    await openPresets()
-    await page.locator('[data-preset-id="detectie-metaal"] button').first().click({ force: true })
+    await kies('detectie-metaal')
     await page.waitForFunction(() => Object.values(window.__m.ds.useDatasetStore.getState().vastStatus).some(x => x.status === 'klaar'), null, { timeout: 120000 })
     let s = await stand()
     assert.deepEqual(s.vast, ['vast:archis-metaal'], 'Metaal: alleen ARCHIS metaal')
@@ -78,8 +75,7 @@ try {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/metaal-${scheme}.png` })
 
     // 3. Steentijd: stuifzand actief + AMK + geomorfologie + ARCHIS steentijd; metaal gaat uit
-    await openPresets()
-    await page.locator('[data-preset-id="steentijd-stuifzand"] button').first().click({ force: true })
+    await kies('steentijd-stuifzand')
     await page.waitForFunction(() => window.__m.ds.getLoadedDataset('vast:archis-steentijd') && window.__m.layer.getState().layers['Stuifzand actief'], null, { timeout: 120000 })
     s = await stand()
     assert.deepEqual(s.vast, ['vast:archis-steentijd'], 'Steentijd: metaal uit, steentijd aan')
@@ -97,8 +93,7 @@ try {
     // 4. Een andere preset zet ARCHIS weer uit; Ongedaan maken (momentopname) zet het terug
     const snap = await page.evaluate(() => window.__m.preset.captureCurrentPresetSnapshot())
     assert.deepEqual(snap.vasteLagen, ['vast:archis-steentijd'], 'momentopname onthoudt vaste lagen')
-    await openPresets()
-    await page.locator('[data-preset-id="detectie-uitgebreid"] button').first().click({ force: true })
+    await kies('detectie-uitgebreid')
     await page.waitForTimeout(500)
     s = await stand()
     assert.deepEqual(s.vast, [], 'Detectie: ARCHIS uit'); assert.deepEqual(s.geladen, [])

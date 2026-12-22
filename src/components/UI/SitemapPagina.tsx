@@ -14,7 +14,7 @@ import { buildCatalog, themeLayerTree } from '../LayerControl/ThemesPanel'
 type Schema = 'light' | 'dark'
 
 /** Knoppen die op het kaartplaatje staan (gemaakt zonder lagen aan, zonder extra knoppen). */
-export const KNOPPEN_OP_PLAATJE: ControlId[] = ['menu', 'layers', 'search', 'measure', 'draw', 'print', 'reset', 'periode', 'archis', 'ondergrond', 'gps']
+export const KNOPPEN_OP_PLAATJE: ControlId[] = ['menu', 'layers', 'search', 'measure', 'print', 'reset', 'periode', 'archis', 'ondergrond', 'gps']
 
 const W = 390
 const H = 844

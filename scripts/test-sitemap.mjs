@@ -14,7 +14,6 @@ for (const id of alleKnoppen) assert.ok(inSitemap.has(id), `knop '${id}' staat i
 for (const id of inSitemap) assert.ok(alleKnoppen.includes(id), `sitemap-knop '${id}' bestaat in het knoppenschema`)
 
 // Verborgen ingangen kloppen met INGANGEN
-assert.equal(sm.SITEMAP_KNOPPEN.find(k => k.control === 'presets').verborgen, !layout.INGANGEN.presetKnop)
 assert.equal(!!sm.SITEMAP_KNOPPEN.find(k => k.control === 'monumentFilter').verborgen, !layout.INGANGEN.amkDoorzoeken)
 
 // Alle plaatjes bestaan, licht en donker

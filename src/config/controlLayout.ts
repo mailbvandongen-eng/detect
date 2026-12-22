@@ -16,22 +16,19 @@ const SAFE_TOP = 'max(0.5rem, env(safe-area-inset-top, 0.5rem))'
 export const SAFE_BOTTOM = `max(${CONTROL_EDGE}px, env(safe-area-inset-bottom, 0px))`
 
 /**
- * Ingangen die tijdelijk uit beeld zijn (13 dec 2026, Bob: de carrousels vervangen ze, hij test eerst).
- * Code, opgeslagen presets, cloud-sync en de functies zelf blijven bestaan.
+ * Ingangen die uit beeld zijn. De presetknop is op 22 dec 2026 weggehaald (Bob: carrousels vervangen hem);
+ * opgeslagen presets en de cloud-sync blijven, omdat de carrousels daarin meeliften.
  * Terugzetten: zet de waarde op true.
  */
 export const INGANGEN = {
-  /** Knop Presets (bladwijzer) met het presetvenster. */
-  presetKnop: false,
   /** Knop en link 'Zoek in monumenten' in de zoekbalk. */
   monumentZoeken: false,
   /** Knop 'AMK doorzoeken' (monumentfilter) in de linkerkolom. 13 dec 2026 verborgen, 22 dec 2026 terug (Bob: zoeken op fibula, bouwvoor). */
   amkDoorzoeken: true,
 }
 
-// Alleen voor tests: ?ingangen=aan zet beide ingangen terug, zodat de preset- en monumentschermen testbaar blijven.
+// Alleen voor tests: ?ingangen=aan zet de verborgen ingangen terug, zodat de monumentzoeker testbaar blijft.
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('ingangen') === 'aan') {
-  INGANGEN.presetKnop = true
   INGANGEN.monumentZoeken = true
   INGANGEN.amkDoorzoeken = true
 }
@@ -44,9 +41,9 @@ export const CONTROL_LAYOUT = {
   /** Bovenste rij, van rechts naar links naast de menuknop. */
   topRow: ['search'],
   /** Linkerkolom onder het weerblok, van boven naar beneden. */
-  left: ['measure', 'draw', 'print'],
+  left: ['measure', 'print'],
   /** Linkerkolom onderaan, van beneden naar boven; Reset in de hoek, Periode erboven, dan Archis en de vondstendiamant. */
-  bottomLeft: ['reset', 'periode', 'archis', 'datasetFilter', 'monumentFilter', 'presets'],
+  bottomLeft: ['reset', 'periode', 'archis', 'datasetFilter', 'monumentFilter'],
   /** Rechterkolom onderaan, van beneden naar boven; GPS in de hoek (gelijk met Reset), Ondergrond erboven (gelijk met Periode). */
   bottomRight: ['gps', 'ondergrond', 'opacity', 'timeTravel'],
   /** Onderste rij, van rechts naar links naast de GPS-knop. */

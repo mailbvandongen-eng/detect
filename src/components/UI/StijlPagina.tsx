@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Amphora, ArrowLeft, Bookmark, ChevronRight, Hourglass, Layers, Locate, Menu, Mountain, Navigation,
+  Amphora, ArrowLeft, ChevronRight, Hourglass, Layers, Locate, Menu, Mountain, Navigation,
   Pencil, Plus, RefreshCw, RotateCcw, Ruler, Search, Settings, Share2, Trash2, X,
 } from 'lucide-react'
 import { version } from '../../../package.json'
@@ -252,7 +252,6 @@ export function StijlPagina() {
             <KaartKnop label="Meten"><Ruler size={20} /></KaartKnop>
             <KaartKnop label="Reset"><RotateCcw size={20} /></KaartKnop>
             <KaartKnop label="GPS"><Locate size={20} /></KaartKnop>
-            <KaartKnop label="Presets"><Bookmark size={20} /></KaartKnop>
             <KaartKnop label="Richting"><Navigation size={20} /></KaartKnop>
             {([['amber', Hourglass], ['emerald', Mountain], ['indigo', Amphora]] as const).map(([k, Icoon]) => (
               <span key={k} className="contents">

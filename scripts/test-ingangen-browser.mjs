@@ -1,5 +1,5 @@
-// Browsertest (iPhone 13, WebKit): 2.46.0 - presetknop, monumentenzoeker en AMK doorzoeken zijn standaard uit beeld (INGANGEN in controlLayout.ts),
-// maar met ?ingangen=aan werken ze nog: de knop Presets opent het presetvenster, de monumentknop in de zoekbalk opent de monumentzoeker.
+// Browsertest (iPhone 13, WebKit): de monumentzoeker in de zoekbalk is standaard uit beeld (INGANGEN in controlLayout.ts),
+// maar werkt met ?ingangen=aan. De presetknop is sinds 22-12-2026 weg (nooit meer zichtbaar). AMK doorzoeken is zichtbaar met AMK aan.
 // Draaien: BUDDY_BROWSER_MODULE_ROOT=<map met node_modules/playwright dat WebKit start> node scripts/test-ingangen-browser.mjs
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -29,17 +29,11 @@ try {
       assert.equal(presets, 0, 'presetknop onzichtbaar')
       assert.equal(monument, 0, 'monumentknop onzichtbaar')
     } else {
-      assert.equal(presets, 1, 'presetknop terug met ?ingangen=aan')
+      assert.equal(presets, 0, 'presetknop is weg, ook met ?ingangen=aan')
       assert.equal(monument, 1, 'monumentknop terug met ?ingangen=aan')
       await page.getByRole('button', { name: 'Zoek in monumenten' }).first().click({ force: true })
       await page.waitForTimeout(500)
       assert.equal(await page.evaluate(async () => (await import('/src/store/uiStore.ts')).useUIStore.getState().activeWindow), 'monumentSearch', 'monumentzoeker opent')
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.waitForFunction(() => document.querySelector('canvas'), null, { timeout: 60000 })
-      await page.getByRole('button', { name: 'Toon niet meer' }).first().click({ timeout: 6000 }).catch(() => undefined)
-      await page.getByTitle('Presets', { exact: true }).first().click({ force: true })
-      await page.waitForTimeout(500)
-      assert.ok(await page.getByRole('dialog', { name: /Presets/ }).count() >= 1 || await page.getByText('Metaal', { exact: true }).count() >= 1, 'presetvenster opent')
     }
     await page.evaluate(async () => { (await import('/src/store/uiStore.ts')).useUIStore.getState().closeWindow?.(); (await import('/src/store/layerStore.ts')).useLayerStore.getState().setLayerVisibility('AMK Monumenten', true) })
     await page.waitForTimeout(500)

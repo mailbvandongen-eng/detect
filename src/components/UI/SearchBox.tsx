@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Search, X, ExternalLink, Landmark } from 'lucide-react'
 import { INGANGEN } from '../../config/controlLayout'
-import { useMapStore, useSettingsStore, useUIStore } from '../../store'
+import { useMapStore, useUIStore } from '../../store'
 import { fromLonLat } from 'ol/proj'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useControlSlot } from '../../hooks/useControlSlot'
@@ -23,7 +23,6 @@ const WORLD_GEOCODER_URL = 'https://geocode.arcgis.com/arcgis/rest/services/Worl
 
 export function SearchBox() {
   const map = useMapStore(state => state.map)
-  const showWeatherButton = useSettingsStore(state => state.showWeatherButton)
 
   const [isExpanded, setIsExpanded] = useState(false)
   const [query, setQuery] = useState('')
@@ -243,7 +242,7 @@ export function SearchBox() {
   return (
     <div
       ref={containerRef}
-      className={`fixed right-14 z-[1150] left-2 ${showWeatherButton ? 'sm:left-[220px]' : 'sm:left-[52px]'}`}
+      className={`fixed right-14 z-[1150] left-2 sm:left-[52px]`}
       style={safeTopStyle}
     >
       <motion.div

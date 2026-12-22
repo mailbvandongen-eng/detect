@@ -187,7 +187,6 @@ function PlaceListSession() {
         <label className="place-list-source"><span>Bekijk</span><select aria-label="Lijst van" value={scope} onChange={e => openPlaceList(e.target.value as PlaceListScope)}>
           {!scopeExists && <option value={scope} disabled>Selectie niet meer beschikbaar</option>}
           <option value="visible">Zichtbare lagen</option><option value="all">Alle plekken</option>
-          <optgroup label="Presets">{presets.filter(p => !p.verborgen).map(p => <option key={p.id} value={`preset:${p.id}`}>{p.name}</option>)}</optgroup>
           <optgroup label="Mijn lagen en imports">{sources.filter(s => s.kind !== 'builtin').map(s => <option key={s.key} value={s.key}>{s.name}{s.kind === 'imported' ? ' · import' : ''}</option>)}</optgroup>
           <optgroup label="Nederlandse monumenten">{amkSources.map(s => <option key={s.key} value={s.key}>{s.name}</option>)}</optgroup>
           <optgroup label="Vakantieplekken">{sources.filter(s => s.kind === 'builtin' && !s.name.startsWith('AMK ')).map(s => <option key={s.key} value={s.key}>{s.name}</option>)}</optgroup>

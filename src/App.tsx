@@ -7,7 +7,6 @@ import { LayerControlButton } from './components/LayerControl/LayerControlButton
 import { ThemesPanel } from './components/LayerControl/ThemesPanel'
 import { Popup } from './components/Map/Popup'
 import { LongPressMenu } from './components/Map/LongPressMenu'
-import { PresetButtons } from './components/UI/PresetButtons'
 import { CarouselButtons } from './components/UI/CarouselButtons'
 import { CarouselManager } from './components/UI/CarouselManager'
 import { CompassButton } from './components/UI/CompassButton'
@@ -20,7 +19,6 @@ import { InfoButton } from './components/UI/InfoButton'
 import { AddVondstForm } from './components/Vondst/AddVondstForm'
 import { AddVondstButton } from './components/Vondst/AddVondstButton'
 import { RouteRecordButton, RouteRecordingLayer, SavedRoutesLayer, CoverageHeatmapLayer, GridOverlayLayer, RouteDashboard } from './components/Route'
-import { WeatherWidget, RainRadarLayer } from './components/Weather'
 import { LocalVondstMarkers } from './components/Vondst/LocalVondstMarkers'
 import { CustomLayerMarkers } from './components/CustomLayers'
 import { CustomPointMarkers, CreateLayerModal, AddPointModal } from './components/CustomPoints'
@@ -31,18 +29,18 @@ import { OfflineIndicator } from './components/UI/OfflineIndicator'
 import { MonumentSearch } from './components/UI/MonumentSearch'
 import { MonumentFilter } from './components/UI/MonumentFilter'
 import { DatasetMarkers } from './components/Datasets/DatasetMarkers'
+import { ResetButton } from './components/UI/ResetButton'
 import { DatasetFilter } from './components/Datasets/DatasetFilter'
 import { useSharedDatasets } from './hooks/useSharedDatasets'
 import { WelcomeModal } from './components/UI/WelcomeModal'
 import { ChangeLogModal } from './components/UI/ChangeLogModal'
 import { HandleidingModal } from './components/UI/HandleidingModal'
 import { MeasureTool } from './components/UI/MeasureTool'
-import { DrawTool } from './components/UI/DrawTool'
 import { PrintTool } from './components/UI/PrintTool'
 import { useHeading } from './hooks/useHeading'
 import { useBuddyWrites } from './hooks/useBuddyWrites'
 import { useBuddyLayers } from './hooks/useBuddyLayers'
-import { useSettingsStore, useUIStore, useWeatherStore, useGPSStore, useAuthStore } from './store'
+import { useSettingsStore, useUIStore, useGPSStore, useAuthStore } from './store'
 import { useCustomLayerStore } from './store/customLayerStore'
 import { seedFrance2026LayerIfPresent } from './utils/france2026Seed'
 import { removeRetiredRaap35Points } from './utils/retiredRaap35Cleanup'
@@ -135,8 +133,6 @@ function App() {
   const closeMonumentSearch = useUIStore(state => state.closeMonumentSearch)
 
   // Rain radar state
-  const showBuienradar = useWeatherStore(state => state.showBuienradar)
-  const setShowBuienradar = useWeatherStore(state => state.setShowBuienradar)
 
   // Central window state: exactly one app window can be active.
   const closeWindow = useUIStore(state => state.closeWindow)
@@ -167,20 +163,14 @@ function App() {
       <ThemesPanel />
       <OpacitySliders />
       <HamburgerMenu />
-      <PresetButtons />
+      <ResetButton />
       <CarouselButtons />
       <CarouselManager />
       <MeasureTool />
-      <DrawTool />
       <PrintTool />
       <InfoButton />
       <CompassButton />
-      <WeatherWidget />
       <PlaceList key={`places-${accountUid || 'signed-out'}`} />
-      <RainRadarLayer
-        isVisible={showBuienradar}
-        onClose={() => setShowBuienradar(false)}
-      />
       <SettingsPanel />
       <CreateLayerModal />
       <AddPointModal />

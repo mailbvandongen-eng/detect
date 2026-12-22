@@ -1,6 +1,6 @@
 import {
   Search, MapPin, Compass, SlidersHorizontal, Filter, Menu, RotateCcw, History,
-  Cloud, Ruler, Pencil, Printer, Navigation, Map,
+  Cloud, Ruler, Printer, Navigation, Map,
   ChevronRight, Settings, Route, Star, Eye
 } from 'lucide-react'
 import { AppWindow } from './AppWindow'
@@ -45,9 +45,7 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
 
                   <div className="space-y-3">
                     <LocationGroup title="Linksboven" items={[
-                      { icon: <Cloud size={14} />, name: "Weerwidget", desc: "Optioneel: actueel weer en buienradar" },
                       { icon: <Ruler size={14} />, name: "Meten", desc: "Afstanden meten; via Menu aan/uit" },
-                      { icon: <Pencil size={14} />, name: "Tekenen", desc: "Punten, lijnen en vlakken tekenen" },
                       { icon: <Printer size={14} />, name: "Exporteren", desc: "Kaart downloaden of printen" },
                     ]} />
 
@@ -100,9 +98,8 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                       In het menu kun je knoppen tonen of verbergen om je scherm overzichtelijk te houden:
                     </p>
                     <ul className="text-xs text-blue-700 space-y-1 ml-4 list-disc">
-                      <li><strong>Meten, Tekenen en Exporteren</strong> - Gereedschappen links</li>
+                      <li><strong>Meten en Exporteren</strong> - Gereedschappen links</li>
                       <li><strong>Route opnemen en Vondst toevoegen</strong> - Knoppen onderaan naast GPS</li>
-                      <li><strong>Weer</strong> - Actueel weer linksboven</li>
                       <li><strong>Tekstgrootte-schuifje</strong> - Schuifregelaar in de kop van vensters</li>
                     </ul>
                   </div>
@@ -181,8 +178,8 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                   </p>
                 </Section>
 
-                {/* Meet en Tekentool */}
-                <Section title="Meten en Tekenen" icon={<Ruler size={16} />}>
+                {/* Meten */}
+                <Section title="Meten" icon={<Ruler size={16} />}>
                   <div className="space-y-3">
                     <div className="p-3 bg-blue-50 rounded-xl">
                       <h4 className="text-xs font-semibold text-blue-800 mb-1 flex items-center gap-1">
@@ -193,45 +190,7 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                         Klik om te meten, dubbelklik om te stoppen. De afstand wordt automatisch berekend in meters of kilometers.
                       </p>
                     </div>
-                    <div className="p-3 bg-orange-50 rounded-xl">
-                      <h4 className="text-xs font-semibold text-orange-800 mb-1 flex items-center gap-1">
-                        <Pencil size={12} />
-                        Tekengereedschap
-                      </h4>
-                      <p className="text-xs text-orange-700 mb-2">
-                        Teken punten, lijnen en vlakken op de kaart. Kies uit:
-                      </p>
-                      <div className="flex gap-2">
-                        <span className="text-xs bg-orange-100 px-2 py-1 rounded">Punt</span>
-                        <span className="text-xs bg-orange-100 px-2 py-1 rounded">Lijn</span>
-                        <span className="text-xs bg-orange-100 px-2 py-1 rounded">Vlak</span>
-                      </div>
-                      <p className="text-xs text-orange-600 mt-2">
-                        Tekeningen kunnen opgeslagen worden naar je eigen lagen.
-                      </p>
-                    </div>
                   </div>
-                </Section>
-
-                {/* Presets */}
-                <Section title="Presets" icon={<Star size={16} />}>
-                  <p className="text-xs text-gray-600 mb-2">
-                    De presetknop is tijdelijk uit beeld: de drie carrouselknoppen (Periode, Ondergrond en Archis) nemen die taak over. De presets zelf, je eigen presets en de cloud-sync blijven bewaard. Presets zijn vooraf ingestelde combinaties van kaartlagen, zoals:
-                  </p>
-                  <ul className="text-xs text-gray-600 space-y-1 ml-4 list-disc">
-                    <li><strong>Detectie</strong> - Luchtfoto NL met geomorfologie, monumenten en Romeinse wegen</li>
-                    <li><strong>LiDAR</strong> - Lichte kaart met AHN Multi-Hillshade (50 cm, nieuwste AHN), monumenten en Romeinse wegen</li>
-                    <li><strong>Hoogtekaart</strong> - Lichte kaart met AHN Hoogtekaart Kleur, monumenten en Romeinse wegen</li>
-                    <li><strong>Thuisonderzoek</strong> - Luchtfoto met hoogtekaart en LiDAR, monumenten en Romeinse wegen</li>
-                    <li><strong>Geomorfologie</strong> - Geomorfologische kaart en AMK</li>
-                    <li><strong>Metaal</strong> - Alle ARCHIS-metaalvondsten van Nederland op de luchtfoto, met geomorfologie, monumenten en Romeinse wegen</li>
-                    <li><strong>Steentijd</strong> - Actief stuifzand, ARCHIS-steentijdvondsten, monumenten en geomorfologie</li>
-                    <li><strong>1850 / 1900</strong> - TMK of Bonnebladen over de luchtfoto, met AMK</li>
-                    <li>In alle Nederlandse presets staan AMK-monumenten en Romeinse wegen altijd aan.</li>
-                  </ul>
-                  <p className="text-xs text-gray-500 mt-2 italic">
-                    Tik op de naam om een preset te kiezen. Via ⋯ naast een preset leg je de huidige lagen erin vast, pas je de naam en ‘Locatie & zoom onthouden’ aan, verwijder je een eigen preset of open je de lijst. Standaardpresets herstellen bewaart je eigen presets.
-                  </p>
                 </Section>
 
                 {/* Periode */}

@@ -53,7 +53,7 @@ const MENU = n('menu', 'Menu', {
         n('wijzigingen', 'Wijzigingen', { wat: 'Wat er per versie veranderd is', plaatje: 'wijzigingen' }),
       ],
     }),
-    n('knoppen-aan', 'Knoppen op de kaart', { wat: 'Schakelaars: Meten, Tekenen, Exporteren, Route opnemen, Vondst toevoegen, Weer' }),
+    n('knoppen-aan', 'Knoppen op de kaart', { wat: 'Schakelaars: Meten, Exporteren, Route opnemen, Vondst toevoegen' }),
     n('vensters', 'Vensters', { wat: 'Schakelaar: tekstgrootte-schuifje in elk venster' }),
     n('contact', 'Contact met de maker', { wat: 'E-mail, WhatsApp, bellen' }),
     INSTELLINGEN,
@@ -92,7 +92,6 @@ export const SITEMAP_KNOPPEN: SitemapKnop[] = [
   { control: 'search', naam: 'Zoeken', gebaren: ['tik'], opent: n('zoeken', 'Zoeken', { wat: 'Adres of plaats in Europa', plaatje: 'zoeken' }) },
   { control: 'compass', naam: 'Kompas', gebaren: ['tik'], voorwaarde: 'alleen als de kaart gedraaid is', opent: n('noorden', 'Noorden weer boven') },
   { control: 'measure', naam: 'Meten', gebaren: ['tik'], opent: n('meten', 'Meten', { wat: 'Afstand meten', plaatje: 'meten' }) },
-  { control: 'draw', naam: 'Tekenen', gebaren: ['tik'], opent: n('tekenen', 'Tekenen', { wat: 'Punten, lijnen en vlakken; bewaard in een eigen laag', plaatje: 'tekenen' }) },
   { control: 'print', naam: 'Exporteren', gebaren: ['tik'], opent: n('exporteren', 'Kaart exporteren', { wat: 'Printen (pdf) of downloaden als plaatje', plaatje: 'exporteren' }) },
   { control: 'reset', naam: 'Reset', gebaren: ['tik'], opent: n('reset', 'Alle lagen uit, lichtgrijze kaart', { wat: 'Melding met Ongedaan maken' }) },
   { control: 'periode', naam: 'Periode (zandloper)', gebaren: ['tik: volgende stand', 'vegen: vorige', 'lang drukken: beheer'], opent: beheer('periode', 'Periode', 'Metaaldetectie, Steentijd') },
@@ -106,7 +105,6 @@ export const SITEMAP_KNOPPEN: SitemapKnop[] = [
   { control: 'route', naam: 'Route opnemen', gebaren: ['tik'], voorwaarde: 'aan te zetten in het menu', opent: n('routes', 'Opnemen en Mijn routes', { plaatje: 'routes' }) },
   { control: 'routeExtra', naam: 'Route: extra knop', gebaren: ['tik'], voorwaarde: 'tijdens het opnemen' },
   { control: 'monumentFilter', naam: 'AMK doorzoeken', gebaren: ['tik'], voorwaarde: 'als een AMK-laag aan staat', opent: n('amk-doorzoeken', 'AMK doorzoeken', { wat: 'Zoek op een woord (bijv. fibula, bouwvoor): de kaart toont alleen die monumenten; Toon als lijst opent de lijst' }) },
-  { control: 'presets', naam: 'Presets', gebaren: ['tik'], verborgen: true, opent: n('presets', 'Presets', { verborgen: true }) },
 ]
 
 /** Wat je op de kaart zelf doet. */

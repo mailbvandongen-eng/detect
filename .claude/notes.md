@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.58.0
+## Huidige versie: 2.59.0
+
+2.59.0 (22-12): DrawTool, PresetButtons en Weather (+ weatherStore-gebruik) weg (Bob). Reset zat in PresetButtons: nu src/components/UI/ResetButton.tsx (zelfde gedrag). presetStore blijft (carrousels, Reset/Ongedaan maken, sync). test-presets-browser gebruikt nu applyPresetSnapshot i.p.v. de knop. Instellingen showDrawTool/showWeatherButton blijven in settingsStore (oude opslag), maar doen niets meer.
 
 2.58.0 (22-12): INGANGEN.amkDoorzoeken weer true (Bob: zoeken op fibula/bouwvoor is nuttig). MonumentFilter heeft knop 'Toon als lijst' → useUIStore.openPlaceList('visible', keyword); PlaceList neemt placeListQuery over bij openen. Test: test-amk-doorzoeken-browser. Let op: test-place-list-browser faalde al vóór 2.58.0 (l.getSource is not a function).
 
