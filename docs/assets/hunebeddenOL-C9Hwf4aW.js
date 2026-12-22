@@ -1,0 +1,2 @@
+import{w as n,_ as o,p as r}from"./index-CaQHbVe0.js";import{L as s}from"./iconStyles-ChpeWpA5.js";async function u(){const e=await(await fetch("./data/steentijd/hunebedden.geojson")).json(),t=new n({features:new o().readFeatures(e,{dataProjection:"EPSG:4326",featureProjection:"EPSG:3857"})});return new r({source:t,properties:{title:"Hunebedden"},visible:!1,zIndex:25,style:s.hunebed()})}export{u as createHunebeddenLayerOL};
+//# sourceMappingURL=hunebeddenOL-C9Hwf4aW.js.map

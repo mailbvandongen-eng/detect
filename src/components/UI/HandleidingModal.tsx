@@ -187,7 +187,7 @@ export function HandleidingModal({ isOpen, onClose }: HandleidingModalProps) {
                         Meetgereedschap
                       </h4>
                       <p className="text-xs text-blue-700">
-                        Klik om te meten, dubbelklik om te stoppen. De afstand wordt automatisch berekend in meters of kilometers.
+                        Zoals bij Google Maps: schuif de kaart tot het vizier op je beginpunt staat en tik op Punt. Schuif verder: de afstand loopt mee. Terug haalt het laatste punt weg, Wis begint opnieuw. Tikken op de kaart zet ook een punt.
                       </p>
                     </div>
                   </div>

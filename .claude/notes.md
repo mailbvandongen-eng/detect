@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.60.0
+## Huidige versie: 2.61.0
+
+2.61.0 (22-12): MeasureTool herschreven naar Google-stijl: vizier in het midden, knoppen Terug/Punt/Wis, tik op kaart zet ook punt; rekenen in src/utils/meten.ts (ol/sphere, echte meters). Tests: test-meten, test-meten-browser.
 
 2.60.0 (22-12): route opnemen. routeRecordingStore bewaart nu ook de lopende opname (state, currentPoints, start/pauze); merge zet een kapotte opname op idle. Stoppen = direct opslaan (geen dialoog/GPX-vraag). Wake Lock tijdens opnemen. MAX_NAUWKEURIGHEID 30 m. Na opslaan alleen nieuwste zichtbaar; bij start ook de vorige. RoutesLayerItem in ThemesPanel (Eigen lagen). Test: test-route-opnemen-browser (met herladen tijdens lopen).
 
