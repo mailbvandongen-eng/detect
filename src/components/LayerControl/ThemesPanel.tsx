@@ -388,8 +388,10 @@ export function themeLayerTree(): ReactNode {
               </LayerGroup>
 
               {/* Noorwegen (22-12-2026) */}
-              <LayerGroup title="Noorwegen" defaultExpanded={false} layerNames={['Topokaart NO', 'Kulturminner NO', 'Beschermingszones NO', 'Løsmasser NO']}>
+              <LayerGroup title="Noorwegen" defaultExpanded={false} layerNames={['Topokaart NO', 'LiDAR NO (hillshade)', 'LiDAR NO (lokaal reliëf)', 'Kulturminner NO', 'Beschermingszones NO', 'Løsmasser NO']}>
                 <LayerItem name="Topokaart NO" type="overlay" />
+                <LayerItem name="LiDAR NO (hillshade)" type="overlay" />
+                <LayerItem name="LiDAR NO (lokaal reliëf)" type="overlay" />
                 <LayerItem name="Kulturminner NO" type="overlay" />
                 <LayerItem name="Beschermingszones NO" type="overlay" />
                 <LayerItem name="Løsmasser NO" type="overlay" />

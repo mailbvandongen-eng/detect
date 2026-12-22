@@ -39,6 +39,22 @@ try {
     await page.getByRole('button', { name: 'Steentijd Telemark (Noorwegen)' }).first().tap()
     await sluit()
 
+    // LiDAR: beide lagen tekenen iets in Telemark
+    for (const lidar of ['LiDAR NO (hillshade)', 'LiDAR NO (lokaal reliëf)']) {
+      await page.evaluate(c => { const v = window.__olMap.getView(); v.setCenter(c); v.setZoom(15) }, STEENTIJD)
+      await L(lidar, true)
+      await page.waitForFunction(n => { const l = window.__olMap.getAllLayers().find(x => x.get('title') === n); const r = l?.getRenderer?.(); const c = r?.context?.canvas || r?.getImage?.(); return !!l && l.getVisible() && !!c }, lidar, { timeout: 30000 }).catch(() => undefined)
+      await page.waitForTimeout(6000)
+      const gevuld = await page.evaluate(n => {
+        const l = window.__olMap.getAllLayers().find(x => x.get('title') === n)
+        const src = l.getSource(); const img = src.image || src.getTileGrid?.()
+        return { status: src.image ? src.image.getState() : 'tegels', zicht: l.getVisible() }
+      }, lidar)
+      console.log(kleur, lidar, JSON.stringify(gevuld))
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/no-${lidar.includes('lokaal') ? 'lokaal' : 'hillshade'}-${kleur}.png` })
+      await L(lidar, false)
+    }
+
     // Topokaart en kulturminner
     await L('Topokaart NO', true); await L('Kulturminner NO', true)
     let t = await tik(FUNNSTED, 'Kulturminner (Noorwegen)')

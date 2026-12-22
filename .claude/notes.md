@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.63.0
+## Huidige versie: 2.64.0
+
+2.64.0 (22-12): LiDAR NO (hillshade): WMS wms.hoyde-dtm-nhm-25832 laag NHM_DTM_25832:skyggerelieff (zone 32). LiDAR NO (lokaal reliëf): ImageArcGISRest hoydedata.no DTM_lokalhoyde_graatone. Zones 33/35 (Oost/Noord) kunnen erbij als dat nodig is.
 
 2.63.0 (22-12): map Noorwegen. src/layers/noorwegenLayers.ts (RA WMS kart.ra.no/wms/kulturminner2, NGU LosmasserWMS2, Kartverket topo-tegels), pop-ups in src/utils/noorwegenPopup.ts via queryNoorwegen. Vaste laag vast:no-steentijd-telemark: /root/server/tools/noorwegen-steentijd.py (WFS Enkeltminne, kommune 40xx, datering steentijd of løsfunn met werktuig) → build-archis-vaste-lagen.mjs (ondersteunt nu volledige paden). Kartverket-hoogtediensten (LiDAR) gaven 22-12 storing (500/503): later toevoegen. Tests: test-noorwegen, test-noorwegen-browser.
 

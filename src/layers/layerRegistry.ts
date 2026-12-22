@@ -796,6 +796,8 @@ export const layerRegistry: Record<string, LayerDefinition> = {
   'Kulturminner NO': { name: 'Kulturminner NO', factory: async () => (await import('./noorwegenLayers')).createKulturminnerNOLayerOL(), immediateLoad: false, regions: ['no'] },
   'Beschermingszones NO': { name: 'Beschermingszones NO', factory: async () => (await import('./noorwegenLayers')).createSikringssonerNOLayerOL(), immediateLoad: false, regions: ['no'] },
   'Løsmasser NO': { name: 'Løsmasser NO', factory: async () => (await import('./noorwegenLayers')).createLosmasserNOLayerOL(), immediateLoad: false, regions: ['no'] },
+  'LiDAR NO (hillshade)': { name: 'LiDAR NO (hillshade)', factory: async () => (await import('./noorwegenLayers')).createLidarHillshadeNOLayerOL(), immediateLoad: false, regions: ['no'] },
+  'LiDAR NO (lokaal reliëf)': { name: 'LiDAR NO (lokaal reliëf)', factory: async () => (await import('./noorwegenLayers')).createLidarLokaalNOLayerOL(), immediateLoad: false, regions: ['no'] },
   'Topokaart NO': { name: 'Topokaart NO', factory: async () => (await import('./noorwegenLayers')).createTopoNOLayerOL(), immediateLoad: false, regions: ['no'] },
   'Monumenten BE': {
     name: 'Monumenten BE',
