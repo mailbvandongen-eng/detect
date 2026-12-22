@@ -1,3 +1,4 @@
+import { useRouteRecordingStore } from '../../store/routeRecordingStore'
 import { BESTEMMINGSPLAN_LAGEN, BESTEMMINGSPLAN_LAAGNAMEN } from '../../utils/archeologieBestemming'
 import { LayerColorSettings } from '../UI/LayerColorSettings'
 import { layerDisplayName } from '../../config/layerDisplayNames'
@@ -442,6 +443,36 @@ export function themeLayerTree(): ReactNode {
   )
 }
 
+/** Opgenomen routes als eigen laag (22-12-2026): aan = de nieuwste route, de lijst opent Mijn routes. */
+function RoutesLayerItem() {
+  const savedRoutes = useRouteRecordingStore(state => state.savedRoutes)
+  const visibleRouteIds = useRouteRecordingStore(state => state.visibleRouteIds)
+  if (!savedRoutes.length) return null
+  const aan = savedRoutes.some(r => visibleRouteIds.has(r.id))
+  const wissel = () => {
+    const st = useRouteRecordingStore.getState()
+    if (aan) st.hideAllRoutes(); else st.showRoute(savedRoutes[0].id)
+  }
+  return (
+    <div className="border-b border-gray-100 py-0.5">
+      <div className="detect-layer-row flex items-center gap-2 rounded px-1 py-1">
+        <button onClick={wissel} className="detect-layer-visibility rounded flex items-center justify-center flex-shrink-0"
+          style={{ backgroundColor: aan ? 'var(--detect-accent)' : 'transparent', border: `2px solid ${aan ? 'var(--detect-accent)' : 'var(--detect-window-muted)'}` }}
+          title={aan ? 'Routes verbergen' : 'Nieuwste route tonen'} aria-label={aan ? 'Routes verbergen' : 'Nieuwste route tonen'}>
+          {aan && <Check size={11} strokeWidth={3} color="white" />}
+        </button>
+        <button onClick={wissel} className="detect-layer-name min-w-0 flex-1 truncate text-left text-gray-700" style={{ fontSize: '0.9em' }}>
+          <span className="block truncate">Routes</span>
+          <span className="block text-[10px]" style={{ color: 'var(--detect-window-muted)' }}>Privé</span>
+        </button>
+        <span className="flex-shrink-0 text-[10px] text-gray-400">{savedRoutes.length}</span>
+        <button type="button" className="detect-window-icon-button shrink-0" style={{ minWidth: 44, minHeight: 44 }} aria-label="Mijn routes" title="Mijn routes"
+          onClick={() => useUIStore.getState().openWindow('routeDashboard')}><List size={18} /></button>
+      </div>
+    </div>
+  )
+}
+
 export function ThemesPanel() {
   const themesPanelOpen = useUIStore(state => state.activeWindow === 'layers')
   const toggleThemesPanel = useUIStore(state => state.toggleThemesPanel)
@@ -632,6 +663,7 @@ export function ThemesPanel() {
                   onChangeFill={(fillOpacity) => updateLayer(layer.id, { fillOpacity })}
                 />
               ))}
+              <RoutesLayerItem />
               </UserLayerSection>
               <BuddyWriteStatus />
               {buddyError && (

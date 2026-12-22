@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.59.0
+## Huidige versie: 2.60.0
+
+2.60.0 (22-12): route opnemen. routeRecordingStore bewaart nu ook de lopende opname (state, currentPoints, start/pauze); merge zet een kapotte opname op idle. Stoppen = direct opslaan (geen dialoog/GPX-vraag). Wake Lock tijdens opnemen. MAX_NAUWKEURIGHEID 30 m. Na opslaan alleen nieuwste zichtbaar; bij start ook de vorige. RoutesLayerItem in ThemesPanel (Eigen lagen). Test: test-route-opnemen-browser (met herladen tijdens lopen).
 
 2.59.0 (22-12): DrawTool, PresetButtons en Weather (+ weatherStore-gebruik) weg (Bob). Reset zat in PresetButtons: nu src/components/UI/ResetButton.tsx (zelfde gedrag). presetStore blijft (carrousels, Reset/Ongedaan maken, sync). test-presets-browser gebruikt nu applyPresetSnapshot i.p.v. de knop. Instellingen showDrawTool/showWeatherButton blijven in settingsStore (oude opslag), maar doen niets meer.
 

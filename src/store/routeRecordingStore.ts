@@ -4,6 +4,9 @@ import { accountStorage } from '../utils/accountStorage'
 
 export type RecordingState = 'idle' | 'recording' | 'paused'
 
+/** Punten met een GPS-nauwkeurigheid slechter dan dit (meter) worden niet opgenomen. */
+export const MAX_NAUWKEURIGHEID = 30
+
 export interface RoutePoint {
   coordinates: [number, number] // [lon, lat] WGS84
   timestamp: number
@@ -158,13 +161,16 @@ export const useRouteRecordingStore = create<RouteRecordingStore>()(
       autoPauseSeconds: 120, // 2 minutes default
 
       startRecording: () => {
-        set({
+        // De laatst opgeslagen route blijft zichtbaar: zo zie je waar je de vorige keer gebleven was.
+        const laatste = get().savedRoutes[0]
+        set(state => ({
           state: 'recording',
           currentPoints: [],
           startTime: Date.now(),
           pauseStartTime: null,
-          totalPausedTime: 0
-        })
+          totalPausedTime: 0,
+          visibleRouteIds: laatste ? new Set([...state.visibleRouteIds, laatste.id]) : state.visibleRouteIds,
+        }))
       },
 
       pauseRecording: () => {
@@ -227,8 +233,9 @@ export const useRouteRecordingStore = create<RouteRecordingStore>()(
         }
 
         set(state => {
-          const newVisibleIds = new Set(state.visibleRouteIds)
-          newVisibleIds.add(route.id) // Make new route visible by default
+          // Bob (22-12-2026): na opslaan staat alleen de nieuwste route op de kaart;
+          // oudere zet je zelf aan in Mijn routes om ze over elkaar te leggen.
+          const newVisibleIds = new Set([route.id])
           return {
             state: 'idle',
             currentPoints: [],
@@ -256,6 +263,9 @@ export const useRouteRecordingStore = create<RouteRecordingStore>()(
       addPoint: (lon, lat, accuracy) => {
         const { state, currentPoints } = get()
         if (state !== 'recording') return
+
+        // Onnauwkeurige punten (bijv. binnen, of net na het opstarten van de GPS) slaan we over.
+        if (typeof accuracy === 'number' && accuracy > MAX_NAUWKEURIGHEID) return
 
         // Skip if point is too close to last point (< 2 meters) to avoid GPS jitter
         if (currentPoints.length > 0) {
@@ -546,7 +556,13 @@ export const useRouteRecordingStore = create<RouteRecordingStore>()(
       storage: createJSONStorage(() => accountStorage),
       version: 2,
       partialize: (state) => ({
-        // Only persist saved routes and settings, not current recording state
+        // Ook de lopende opname: een iPhone zet de app vaak weg en laadt hem opnieuw.
+        // Zonder dit was de hele route dan kwijt (fout tot 2.60.0).
+        state: state.state,
+        currentPoints: state.currentPoints,
+        startTime: state.startTime,
+        pauseStartTime: state.pauseStartTime,
+        totalPausedTime: state.totalPausedTime,
         savedRoutes: state.savedRoutes,
         visibleRouteIds: Array.from(state.visibleRouteIds), // Convert Set to Array for JSON
         heatmapEnabled: state.heatmapEnabled,
@@ -558,12 +574,17 @@ export const useRouteRecordingStore = create<RouteRecordingStore>()(
         autoPauseEnabled: state.autoPauseEnabled,
         autoPauseSeconds: state.autoPauseSeconds
       }),
-      merge: (persisted: any, current) => ({
-        ...current,
-        ...persisted,
-        // Convert Array back to Set
-        visibleRouteIds: new Set(persisted?.visibleRouteIds || [])
-      })
+      merge: (persisted: any, current) => {
+        const lopend = (persisted?.state === 'recording' || persisted?.state === 'paused') && typeof persisted?.startTime === 'number' && Array.isArray(persisted?.currentPoints)
+        return {
+          ...current,
+          ...persisted,
+          // Een half opgeslagen of oude opname telt niet: dan gewoon stilstaan.
+          ...(lopend ? {} : { state: 'idle', currentPoints: [], startTime: null, pauseStartTime: null, totalPausedTime: 0 }),
+          // Convert Array back to Set
+          visibleRouteIds: new Set(persisted?.visibleRouteIds || [])
+        }
+      }
     }
   )
 )

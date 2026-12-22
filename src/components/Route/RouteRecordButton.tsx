@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Play, Pause, Square, Route, X, Save, Clock, Ruler, Gauge, List } from 'lucide-react'
+import { Play, Pause, Square, Route, X, Clock, Ruler, Gauge, List } from 'lucide-react'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useUIStore } from '../../store/uiStore'
-import { useRouteRecordingStore, exportRouteAsGPX } from '../../store/routeRecordingStore'
+import { useRouteRecordingStore } from '../../store/routeRecordingStore'
 import type { RecordingState } from '../../store/routeRecordingStore'
 import { useControlSlot } from '../../hooks/useControlSlot'
 
@@ -16,7 +16,6 @@ export function RouteRecordButton() {
     pauseRecording,
     resumeRecording,
     stopRecording,
-    cancelRecording,
     addPoint,
     getCurrentDistance,
     getCurrentDuration,
@@ -27,9 +26,29 @@ export function RouteRecordButton() {
     autoPauseSeconds
   } = useRouteRecordingStore()
 
-  const [showStopDialog, setShowStopDialog] = useState(false)
-  const [routeName, setRouteName] = useState('')
-  const [showStats, setShowStats] = useState(false)
+  const [opgeslagen, setOpgeslagen] = useState<string | null>(null)
+  // Na herladen loopt een opname gewoon door; dan ook de teller weer tonen.
+  const [showStats, setShowStats] = useState(() => useRouteRecordingStore.getState().state !== 'idle')
+  useEffect(() => {
+    if (!opgeslagen) return
+    const t = window.setTimeout(() => setOpgeslagen(null), 4000)
+    return () => window.clearTimeout(t)
+  }, [opgeslagen])
+
+  // Scherm aan houden tijdens het opnemen: op de iPhone stopt de GPS van een web-app als het scherm uitgaat.
+  useEffect(() => {
+    if (recordingState !== 'recording' || !('wakeLock' in navigator)) return
+    let lock: { release: () => Promise<void> } | null = null
+    let weg = false
+    const vraag = async () => {
+      try { if (document.visibilityState === 'visible') lock = await (navigator as any).wakeLock.request('screen') } catch { /* niet toegestaan: dan zonder */ }
+      if (weg) { void lock?.release().catch(() => {}); lock = null }
+    }
+    void vraag()
+    const terug = () => { if (document.visibilityState === 'visible') void vraag() }
+    document.addEventListener('visibilitychange', terug)
+    return () => { weg = true; document.removeEventListener('visibilitychange', terug); void lock?.release().catch(() => {}) }
+  }, [recordingState])
   const [autoPaused, setAutoPaused] = useState(false)
   const watchIdRef = useRef<number | null>(null)
   const lastPositionRef = useRef<{ lon: number; lat: number; time: number } | null>(null)
@@ -175,34 +194,11 @@ export function RouteRecordButton() {
     resumeRecording()
   }
 
+  // Stoppen = opslaan, zonder vragen (Bob, 22-12-2026). Naam en GPX regel je later in Mijn routes.
   const handleStopClick = () => {
-    setRouteName(`Route ${new Date().toLocaleDateString('nl-NL')}`)
-    setShowStopDialog(true)
-  }
-
-  const handleSaveRoute = () => {
-    const route = stopRecording(routeName)
-    setShowStopDialog(false)
+    const route = stopRecording()
     setShowStats(false)
-    setRouteName('')
-
-    if (route) {
-      // Ask user if they want to export as GPX
-      if (confirm(`Route "${route.name}" opgeslagen! (${formatDistance(route.totalDistance)})\n\nDirect exporteren als GPX?`)) {
-        exportRouteAsGPX(route)
-      }
-    }
-  }
-
-  const handleCancelRecording = () => {
-    if (currentPoints.length > 2) {
-      if (!confirm('Weet je zeker dat je de opname wilt annuleren? De route wordt niet opgeslagen.')) {
-        return
-      }
-    }
-    cancelRecording()
-    setShowStopDialog(false)
-    setShowStats(false)
+    setOpgeslagen(route ? `Route opgeslagen · ${formatDistance(route.totalDistance)}` : 'Te kort om op te slaan')
   }
 
   // Get current stats for display
@@ -359,87 +355,12 @@ export function RouteRecordButton() {
         )}
       </AnimatePresence>
 
-      {/* Stop/Save dialog */}
-      <AnimatePresence>
-        {showStopDialog && (
-          <>
-            <motion.div
-              className="fixed inset-0 z-[1500] bg-black/50"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowStopDialog(false)}
-            />
-            <motion.div
-              className="fixed left-4 right-4 top-1/2 z-[1501] bg-white rounded-xl shadow-2xl p-4 max-w-sm mx-auto"
-              initial={{ opacity: 0, scale: 0.9, y: '-40%' }}
-              animate={{ opacity: 1, scale: 1, y: '-50%' }}
-              exit={{ opacity: 0, scale: 0.9, y: '-40%' }}
-            >
-              <h3 className="text-lg font-semibold text-gray-800 mb-3">Route opslaan</h3>
-
-              {/* Stats summary */}
-              <div className="bg-gray-50 rounded-lg p-3 mb-4 space-y-1">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Afstand:</span>
-                  <span className="font-medium">{formatDistance(distance)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Duur:</span>
-                  <span className="font-medium">{formatTime(duration)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Gem. snelheid:</span>
-                  <span className="font-medium">{formatSpeed(speed)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Punten:</span>
-                  <span className="font-medium">{currentPoints.length}</span>
-                </div>
-              </div>
-
-              {/* Name input */}
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Naam van de route
-                </label>
-                <input
-                  type="text"
-                  value={routeName}
-                  onChange={(e) => setRouteName(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Route naam..."
-                  autoFocus
-                />
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-2">
-                <button
-                  onClick={handleCancelRecording}
-                  className="flex-1 px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors border-0 outline-none"
-                >
-                  Annuleren
-                </button>
-                <button
-                  onClick={handleSaveRoute}
-                  disabled={currentPoints.length < 2}
-                  className="flex-1 px-4 py-2 bg-green-500 hover:bg-green-600 disabled:bg-gray-300 text-white rounded-lg transition-colors border-0 outline-none flex items-center justify-center gap-2"
-                >
-                  <Save size={16} />
-                  Opslaan
-                </button>
-              </div>
-
-              {currentPoints.length < 2 && (
-                <p className="text-xs text-red-500 text-center mt-2">
-                  Minimaal 2 punten nodig om op te slaan
-                </p>
-              )}
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {opgeslagen && (
+        <div role="status" className="fixed left-1/2 -translate-x-1/2 z-[1200] flex items-center px-4 rounded-xl bg-gray-800/90 text-white shadow-lg backdrop-blur-sm"
+          style={{ bottom: 'calc(max(8px, env(safe-area-inset-bottom, 0px)) + 48px)', height: '44px', fontSize: '0.9em' }}>
+          {opgeslagen}
+        </div>
+      )}
     </>
   )
 }
