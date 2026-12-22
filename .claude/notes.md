@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.62.0
+## Huidige versie: 2.63.0
+
+2.63.0 (22-12): map Noorwegen. src/layers/noorwegenLayers.ts (RA WMS kart.ra.no/wms/kulturminner2, NGU LosmasserWMS2, Kartverket topo-tegels), pop-ups in src/utils/noorwegenPopup.ts via queryNoorwegen. Vaste laag vast:no-steentijd-telemark: /root/server/tools/noorwegen-steentijd.py (WFS Enkeltminne, kommune 40xx, datering steentijd of løsfunn met werktuig) → build-archis-vaste-lagen.mjs (ondersteunt nu volledige paden). Kartverket-hoogtediensten (LiDAR) gaven 22-12 storing (500/503): later toevoegen. Tests: test-noorwegen, test-noorwegen-browser.
 
 2.62.0 (22-12): ToestemmingBlok in AddVondstForm (fetchParcelAt → vindToestemming; anders vraag Ja/Nee → bestaande of nieuwe eigenaar; perceel direct in de toestemming). Vondst krijgt notes-regel + sourceProperties.toestemming. vondstLagen() sluit toestemmingen- en alleen-lezen lagen uit; zonder laag maakt de vondst 'Vondsten'. Dubbel vondstformulier (AddVondstButton + App) opgelost. Laagvolgorde centraal in src/config/kaartVolgorde.ts (Z). Tests: test-toestemming-bij-vondst, test-vondst-toestemming-browser (KLEUR=dark voor donker).
 

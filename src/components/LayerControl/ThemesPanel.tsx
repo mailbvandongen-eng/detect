@@ -387,6 +387,15 @@ export function themeLayerTree(): ReactNode {
                 <LayerItem name="CAI Elementen" type="overlay" />
               </LayerGroup>
 
+              {/* Noorwegen (22-12-2026) */}
+              <LayerGroup title="Noorwegen" defaultExpanded={false} layerNames={['Topokaart NO', 'Kulturminner NO', 'Beschermingszones NO', 'Løsmasser NO']}>
+                <LayerItem name="Topokaart NO" type="overlay" />
+                <LayerItem name="Kulturminner NO" type="overlay" />
+                <LayerItem name="Beschermingszones NO" type="overlay" />
+                <LayerItem name="Løsmasser NO" type="overlay" />
+                <VasteLaagItem id="vast:no-steentijd-telemark" />
+              </LayerGroup>
+
               {/* Frankrijk */}
               <LayerGroup title="Frankrijk" defaultExpanded={false} layerNames={[
                 'Sites Classés Bretagne', 'Sites Classés Normandie', 'Sites Classés Hauts-de-France',

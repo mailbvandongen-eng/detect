@@ -2,7 +2,7 @@ import { BESTEMMINGSPLAN_LAGEN } from '../utils/archeologieBestemming'
 import type Layer from 'ol/layer/Base'
 import type ImageryLayer from '@arcgis/core/layers/ImageryLayer'
 
-export type Region = 'nl' | 'be' | 'de' | 'fr'
+export type Region = 'nl' | 'be' | 'de' | 'fr' | 'no'
 
 export type MapPlatform = 'ol' | 'arcgis'
 
@@ -792,6 +792,11 @@ export const layerRegistry: Record<string, LayerDefinition> = {
   // INTERNATIONAL LAYERS - BELGIUM
   // ============================================
 
+  // Noorwegen (22-12-2026)
+  'Kulturminner NO': { name: 'Kulturminner NO', factory: async () => (await import('./noorwegenLayers')).createKulturminnerNOLayerOL(), immediateLoad: false, regions: ['no'] },
+  'Beschermingszones NO': { name: 'Beschermingszones NO', factory: async () => (await import('./noorwegenLayers')).createSikringssonerNOLayerOL(), immediateLoad: false, regions: ['no'] },
+  'Løsmasser NO': { name: 'Løsmasser NO', factory: async () => (await import('./noorwegenLayers')).createLosmasserNOLayerOL(), immediateLoad: false, regions: ['no'] },
+  'Topokaart NO': { name: 'Topokaart NO', factory: async () => (await import('./noorwegenLayers')).createTopoNOLayerOL(), immediateLoad: false, regions: ['no'] },
   'Monumenten BE': {
     name: 'Monumenten BE',
     factory: async () => {

@@ -80,6 +80,22 @@
   "mb": 0.6
  },
  {
+  "id": "vast:no-steentijd-telemark",
+  "naam": "Steentijd Telemark (Noorwegen)",
+  "kort": "Steentijd Telemark",
+  "uitleg": "Steentijd in Telemark (Noorwegen): woonplaatsen, activiteitsgebieden en losse vondsten zoals geslepen bijlen, schachtgatbijlen, pijlpunten en vuursteen. Uit de Noorse monumentenregistratie (Riksantikvaren).",
+  "kleur": "#b45309",
+  "bestand": "no-steentijd-telemark.json.gz",
+  "bestandsnaam": "no-steentijd-telemark.json",
+  "plekken": 1701,
+  "vondsten": 1701,
+  "rev": "2026-12-22-a5c18a3c",
+  "bron": "Riksantikvaren, Kulturminnesøk / Askeladden (open deel), via Geonorge",
+  "bronUrl": "https://kulturminnesok.no",
+  "licentie": "NLOD 2.0",
+  "mb": 0.4
+ },
+ {
   "id": "vast:archis-overig",
   "naam": "ARCHIS overig · Nederland",
   "kort": "Overig",

@@ -7,6 +7,8 @@ import { formatAncientForestPopup } from '../../../utils/ancientForestPopup'
 import type OlMap from 'ol/Map'
 import { findGeologyUnit, formatGeologyPopup } from '../../../utils/franceGeology'
 import { BESTEMMINGSPLAN_LAAGNAMEN, PLU_WMS, archeologieBestemmingPopup, plangebiedenUitTekst } from '../../../utils/archeologieBestemming'
+import { kulturminnerHtml, leesLosmasser, leesTekstFeatures, losmasserHtml } from '../../../utils/noorwegenPopup'
+import { NGU_LOSMASSER_WMS, NOORWEGEN_LAGEN, RA_WMS } from '../../../layers/noorwegenLayers'
 import { fetchWithTimeout, KADASTRALE_GEMEENTEN, IKAW_VALUES, getSoilExplanation } from './popupHelpers'
 
 // Query WMS layers for feature info - returns array of all results
@@ -48,9 +50,24 @@ async function queryArcheologieBestemming(map: OlMap, coordinate: number[], view
   }
 }
 
+/** Noorwegen: kulturminner (Riksantikvaren, text/plain) en grondsoort (NGU, GML). */
+async function queryNoorwegen(map: OlMap, coordinate: number[], viewResolution: number): Promise<string[]> {
+  const aan = new Set(map.getLayers().getArray().filter(l => l.getVisible()).map(l => l.get('title') as string))
+  const d = viewResolution * 5
+  const vraag = (url: string, laag: string, formaat: string) => `${url}?${new URLSearchParams({
+    SERVICE: 'WMS', VERSION: '1.3.0', REQUEST: 'GetFeatureInfo', LAYERS: laag, QUERY_LAYERS: laag, STYLES: '',
+    CRS: 'EPSG:3857', BBOX: [coordinate[0] - d, coordinate[1] - d, coordinate[0] + d, coordinate[1] + d].join(','),
+    WIDTH: '11', HEIGHT: '11', I: '5', J: '5', INFO_FORMAT: formaat, FEATURE_COUNT: '10',
+  })}`
+  const taken: Promise<string | null>[] = []
+  if (aan.has('Kulturminner NO')) taken.push(fetchWithTimeout(vraag(RA_WMS, 'Lokalitetsikoner,Lokaliteter', 'text/plain')).then(r => r.text()).then(t => kulturminnerHtml(leesTekstFeatures(t))).catch(() => null))
+  if (aan.has('Løsmasser NO')) taken.push(fetchWithTimeout(vraag(NGU_LOSMASSER_WMS, 'Losmasseflate_detaljkart_full,Losmasse_flate', 'application/vnd.ogc.gml')).then(r => r.text()).then(t => losmasserHtml(leesLosmasser(t))).catch(() => null))
+  return (await Promise.all(taken)).filter((h): h is string => !!h)
+}
+
 export async function queryWMSLayers(map: OlMap, coordinate: number[], viewResolution: number): Promise<string[]> {
-  const [geology, archeologie, wms] = await Promise.all([queryGeology(map, coordinate), queryArcheologieBestemming(map, coordinate, viewResolution), queryWmsServices(map, coordinate, viewResolution)])
-  return [...geology, ...archeologie, ...wms]
+  const [geology, archeologie, noorwegen, wms] = await Promise.all([queryGeology(map, coordinate), queryArcheologieBestemming(map, coordinate, viewResolution), queryNoorwegen(map, coordinate, viewResolution), queryWmsServices(map, coordinate, viewResolution)])
+  return [...geology, ...archeologie, ...noorwegen, ...wms]
 }
 
 async function queryWmsServices(map: OlMap, coordinate: number[], viewResolution: number): Promise<string[]> {
@@ -1604,6 +1621,8 @@ async function queryWmsServices(map: OlMap, coordinate: number[], viewResolution
     if (GEOLOGY_TITLES.has(title)) continue
     // Alleen schaduw, geen gegevens per plek (de dienst stuurt alleen ALPHA_BAND); de vliegdatum komt apart.
     if (title === 'LiDAR Brussel 50cm (hillshade)') continue
+    // Noorse lagen hebben een eigen opvraging (queryNoorwegen); de topokaart heeft geen gegevens per plek.
+    if ((NOORWEGEN_LAGEN as readonly string[]).includes(title)) continue
 
     const url = source.getFeatureInfoUrl(
       coordinate,

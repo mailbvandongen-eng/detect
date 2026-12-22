@@ -125,6 +125,11 @@ function InfoTab() {
             <span className="text-xs">ARCHIS-vondsten: steentijd, metaal, aardewerk (oud en nieuw), verbrand bot en overig, heel Nederland (stand 2002–2015)</span>
           </li>
           <li>
+            <strong>Noorwegen</strong> (NLOD 2.0 en CC BY 4.0)
+            <br />
+            <span className="text-xs">Kulturminner en Steentijd Telemark: Riksantikvaren (Kulturminnesøk, open deel van Askeladden, via Geonorge); Løsmasser: NGU; Topokaart: Kartverket</span>
+          </li>
+          <li>
             <strong>ARCHIS 1</strong> (RCE, via DANS, CC BY-SA 4.0, doi:10.17026/DANS-ZAT-AZ7M)
             <br />
             <span className="text-xs">In ARCHIS overig: vindplaatsen die alleen in ARCHIS 1 staan (stand 2002)</span>
