@@ -10,6 +10,7 @@ import { fromLonLat } from 'ol/proj'
 import { Style, Fill, Stroke } from 'ol/style'
 import type { Geometry } from 'ol/geom'
 import { createMapPointImage } from '../../utils/mapPointStyle'
+import { Z } from '../../config/kaartVolgorde'
 
 // Helper to convert FeatureGeometry (WGS84) to OpenLayers geometry (EPSG:3857)
 function createOLGeometry(geometry: FeatureGeometry): Geometry {
@@ -136,7 +137,7 @@ export function CustomPointMarkers() {
         // Create new layer - combine global toggle with individual layer visibility
         const vectorLayer = new VectorLayer({
           source,
-          zIndex: 950, // Between imported layers (900) and vondsten (1000)
+          zIndex: Z.eigenPunten,
           properties: {
             title: displayName,
             customPointLayerId: customLayer.id

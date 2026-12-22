@@ -1,7 +1,7 @@
 {
   "name": "detect",
   "private": true,
-  "version": "2.61.0",
+  "version": "2.62.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -42,6 +42,8 @@
     "test:route-opnemen-browser": "node scripts/test-route-opnemen-browser.mjs",
     "test:meten": "node scripts/test-meten.mjs",
     "test:meten-browser": "node scripts/test-meten-browser.mjs",
+    "test:toestemming-bij-vondst": "node scripts/test-toestemming-bij-vondst.mjs",
+    "test:vondst-toestemming-browser": "node scripts/test-vondst-toestemming-browser.mjs",
     "test:sitemap-browser": "node scripts/test-sitemap-browser.mjs",
     "test:carrousels-browser": "node scripts/test-carrousels-browser.mjs",
     "test:vaste-lagen-browser": "node scripts/test-vaste-lagen-browser.mjs",

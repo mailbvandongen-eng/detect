@@ -9,6 +9,8 @@ import { useRouteRecordingStore } from '../../store/routeRecordingStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { announceVondst } from '../../utils/voiceFeedback'
 import { AppWindow } from '../UI/AppWindow'
+import { ToestemmingBlok, type Koppeling } from './ToestemmingBlok'
+import { toestemmingRegel, vondstLagen } from '../../utils/toestemmingBijPlek'
 
 interface Props {
   onClose: () => void
@@ -130,7 +132,11 @@ function SelectField({
 export function AddVondstForm({ onClose, initialLocation }: Props) {
   const gpsPosition = useGPSStore(state => state.position)
   const map = useMapStore(state => state.map)
-  const customLayers = useCustomPointLayerStore(state => state.layers)
+  const alleLagen = useCustomPointLayerStore(state => state.layers)
+  // Een vondst hoort niet in een toestemmingenlaag of een alleen-lezen buddylaag.
+  const customLayers = useMemo(() => vondstLagen(alleLagen), [alleLagen])
+  const kiesStandaard = () => (customLayers.find(l => l.id === DEFAULT_VONDSTEN_LAYER_ID) ?? customLayers.find(l => /vondst/i.test(l.name)) ?? customLayers[0])?.id || ''
+  const [koppeling, setKoppeling] = useState<Koppeling | null>(null)
   const addPointToLayer = useCustomPointLayerStore(state => state.addPoint)
   const voiceFeedbackEnabled = useSettingsStore(state => state.voiceFeedbackEnabled)
 
@@ -155,7 +161,7 @@ export function AddVondstForm({ onClose, initialLocation }: Props) {
   const [saving, setSaving] = useState(false)
   const [weight, setWeight] = useState<number | undefined>(undefined)
   const [length, setLength] = useState<number | undefined>(undefined)
-  const [saveTarget, setSaveTarget] = useState<SaveTarget>(() => customLayers[0]?.id || '')
+  const [saveTarget, setSaveTarget] = useState<SaveTarget>(kiesStandaard)
 
   // Location state
   const [locationSource, setLocationSource] = useState<LocationSource>(
@@ -188,7 +194,7 @@ export function AddVondstForm({ onClose, initialLocation }: Props) {
 
   useEffect(() => {
     if (!customLayers.some(layer => layer.id === saveTarget)) {
-      setSaveTarget(customLayers[0]?.id || '')
+      setSaveTarget(kiesStandaard())
     }
   }, [customLayers, saveTarget])
 
@@ -230,10 +236,9 @@ export function AddVondstForm({ onClose, initialLocation }: Props) {
       return
     }
 
-    if (!saveTarget) {
-      alert('Maak eerst een laag via Kaartlagen → Mijn lagen')
-      return
-    }
+    // Nog geen laag voor vondsten: dan maken we er een (Vondsten).
+    let doelLaag = saveTarget
+    if (!doelLaag) doelLaag = useCustomPointLayerStore.getState().addLayer('Vondsten')
 
     setSaving(true)
     try {
@@ -250,12 +255,14 @@ export function AddVondstForm({ onClose, initialLocation }: Props) {
         }
       }
 
+      if (koppeling) fullNotes = [toestemmingRegel(koppeling.eigenaar, koppeling.perceel), fullNotes].filter(Boolean).join(' | ')
       // Save to custom layer with optional route link
-      addPointToLayer(saveTarget, {
+      addPointToLayer(doelLaag, {
         coordinates: [location.lng, location.lat],
         name: objectType,
-        category: saveTarget === DEFAULT_VONDSTEN_LAYER_ID ? objectType : 'Overig',
+        category: doelLaag === DEFAULT_VONDSTEN_LAYER_ID ? objectType : 'Overig',
         notes: fullNotes || '',
+        ...(koppeling ? { sourceProperties: { toestemming: { layerId: koppeling.layerId, pointId: koppeling.pointId, eigenaar: koppeling.eigenaar, perceel: koppeling.perceel.label } } } : {}),
         // Link to active route if recording
         ...(isRecordingRoute && routeStartTime ? {
           routeId: `recording-${routeStartTime}`, // Temporary ID, will be updated when route is saved
@@ -263,7 +270,7 @@ export function AddVondstForm({ onClose, initialLocation }: Props) {
         } : {})
       })
 
-      const layerName = customLayers.find(l => l.id === saveTarget)?.name || 'Vondsten'
+      const layerName = useCustomPointLayerStore.getState().layers.find(l => l.id === doelLaag)?.name || 'Vondsten'
 
       // Voice feedback
       if (voiceFeedbackEnabled) {
@@ -336,7 +343,7 @@ export function AddVondstForm({ onClose, initialLocation }: Props) {
           <button
             type="submit"
             form="detect-vondst-form"
-            disabled={saving || !effectiveLocation || pickingLocation || !objectType || !saveTarget}
+            disabled={saving || !effectiveLocation || pickingLocation || !objectType}
             className="detect-window-primary-button flex-1 disabled:opacity-50"
           >
             {saving ? 'Opslaan...' : 'Opslaan'}
@@ -389,6 +396,8 @@ export function AddVondstForm({ onClose, initialLocation }: Props) {
               </div>
             </div>
 
+            <ToestemmingBlok location={effectiveLocation} onKoppeling={setKoppeling} />
+
             {/* Save target */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Opslaan naar</label>
@@ -409,7 +418,7 @@ export function AddVondstForm({ onClose, initialLocation }: Props) {
                 ))}
                 {saveTargetOptions.length === 0 && (
                   <p className="text-sm text-gray-500">
-                    Maak eerst een laag via Kaartlagen → Mijn lagen.
+                    De vondst komt in een nieuwe laag Vondsten.
                   </p>
                 )}
               </div>

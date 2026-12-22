@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.61.0
+## Huidige versie: 2.62.0
+
+2.62.0 (22-12): ToestemmingBlok in AddVondstForm (fetchParcelAt → vindToestemming; anders vraag Ja/Nee → bestaande of nieuwe eigenaar; perceel direct in de toestemming). Vondst krijgt notes-regel + sourceProperties.toestemming. vondstLagen() sluit toestemmingen- en alleen-lezen lagen uit; zonder laag maakt de vondst 'Vondsten'. Dubbel vondstformulier (AddVondstButton + App) opgelost. Laagvolgorde centraal in src/config/kaartVolgorde.ts (Z). Tests: test-toestemming-bij-vondst, test-vondst-toestemming-browser (KLEUR=dark voor donker).
 
 2.61.0 (22-12): MeasureTool herschreven naar Google-stijl: vizier in het midden, knoppen Terug/Punt/Wis, tik op kaart zet ook punt; rekenen in src/utils/meten.ts (ol/sphere, echte meters). Tests: test-meten, test-meten-browser.
 

@@ -10,6 +10,7 @@ import { useCustomPointLayerStore } from '../../store/customPointLayerStore'
 import { usePermissionStore } from '../../store/permissionStore'
 import { getParcelGeometry, type Parcel } from '../../utils/kadasterParcels'
 import { getPermissionParcels } from '../../utils/permissions'
+import { Z } from '../../config/kaartVolgorde'
 
 const format = new GeoJSON()
 
@@ -43,7 +44,7 @@ export function PermissionParcelsLayer() {
     if (!map) return
     const layer = new VectorLayer({
       source: new VectorSource(),
-      zIndex: 940, // net onder de eigen punten (950)
+      zIndex: Z.toestemmingPercelen, // onder alle puntlagen en routes
       properties: { title: 'Toestemmingen · percelen' },
     })
     map.addLayer(layer)

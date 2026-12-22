@@ -1,6 +1,5 @@
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { MapPin } from 'lucide-react'
-import { AddVondstForm } from './AddVondstForm'
 import { useAuth } from '../../hooks/useAuth'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useUIStore } from '../../store/uiStore'
@@ -10,10 +9,7 @@ export function AddVondstButton() {
   const { isAuthenticated, loginAnonymous } = useAuth()
   const vondstenLocalOnly = useSettingsStore(state => state.vondstenLocalOnly)
   const showVondstButton = useSettingsStore(state => state.showVondstButton)
-  const vondstFormOpen = useUIStore(state => state.activeWindow === 'vondstForm')
-  const vondstFormLocation = useUIStore(state => state.vondstFormLocation)
   const openVondstForm = useUIStore(state => state.openVondstForm)
-  const closeVondstForm = useUIStore(state => state.closeVondstForm)
 
   const slotStyle = useControlSlot('vondst', showVondstButton)
 
@@ -51,14 +47,7 @@ export function AddVondstButton() {
         <MapPin size={22} strokeWidth={2} />
       </motion.button>
 
-      <AnimatePresence>
-        {vondstFormOpen && (
-          <AddVondstForm
-            onClose={closeVondstForm}
-            initialLocation={vondstFormLocation || undefined}
-          />
-        )}
-      </AnimatePresence>
+      {/* Het formulier zelf staat in App.tsx (ook voor lang drukken); hier niet nog eens (dubbel tot 2.62.0). */}
     </>
   )
 }

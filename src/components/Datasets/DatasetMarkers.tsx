@@ -9,6 +9,7 @@ import type { FrameState } from 'ol/Map'
 import type { Coordinate } from 'ol/coordinate'
 import { useMapStore } from '../../store'
 import { getLoadedDataset, isZichtbaar, useDatasetStore, type DatasetMeta } from '../../store/datasetStore'
+import { Z } from '../../config/kaartVolgorde'
 
 export const DATASET_LAYER_TYPE = 'detectDataset'
 
@@ -225,7 +226,7 @@ export function DatasetMarkers() {
         const layer = new TolerantWebGLVectorLayer({
           source,
           style: pointStyle(meta.kleur) as never,
-          zIndex: 903,
+          zIndex: Z.vondstenlagen,
           disableHitDetection: true,
           properties: { title: meta.naam, datasetId: meta.id },
         })
@@ -233,7 +234,7 @@ export function DatasetMarkers() {
         const bollen = new WebGLVectorLayer({
           source: bollenSource,
           style: bolStyle(meta.kleur) as never,
-          zIndex: 903,
+          zIndex: Z.vondstenlagen,
           disableHitDetection: true,
           visible: false,
           properties: { title: `${meta.naam} (bollen)`, datasetId: meta.id },

@@ -7,6 +7,7 @@ import VectorSource from 'ol/source/Vector'
 import { Style, Stroke, Circle, Fill, Text } from 'ol/style'
 import { useMapStore } from '../../store/mapStore'
 import { useRouteRecordingStore } from '../../store/routeRecordingStore'
+import { Z } from '../../config/kaartVolgorde'
 
 // Generate distinct colors for different routes
 const ROUTE_COLORS = [
@@ -35,7 +36,7 @@ export function SavedRoutesLayer() {
 
     const layer = new VectorLayer({
       source,
-      zIndex: 998, // Just below current recording
+      zIndex: Z.routes, // boven vlakken, onder eigen punten
       properties: {
         name: 'saved-routes-layer'
       }

@@ -7,6 +7,7 @@ import { Style, Fill, Stroke, Icon, Circle as CircleStyle } from 'ol/style'
 import { fromLonLat } from 'ol/proj'
 import { useMapStore, useGPSStore } from '../../store'
 import { useSettingsStore } from '../../store/settingsStore'
+import { Z } from '../../config/kaartVolgorde'
 
 // Direction arrows: blue for north-up tracking, green for heading-up navigation.
 const BLUE_ARROW_SVG = (() => {
@@ -97,7 +98,7 @@ export function GpsMarker() {
       source: new VectorSource({
         features: [accuracyRef.current, markerRef.current]
       }),
-      zIndex: 1000
+      zIndex: Z.gps
     })
 
     map.addLayer(layerRef.current)

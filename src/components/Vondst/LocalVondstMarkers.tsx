@@ -7,6 +7,7 @@ import { Feature } from 'ol'
 import { Point } from 'ol/geom'
 import { fromLonLat } from 'ol/proj'
 import { getMapPointStyle } from '../../utils/mapPointStyle'
+import { Z } from '../../config/kaartVolgorde'
 
 // Icon colors per object type
 const TYPE_COLORS: Record<string, string> = {
@@ -58,7 +59,7 @@ export function LocalVondstMarkers() {
     } else {
       layerRef.current = new VectorLayer({
         source,
-        zIndex: 1000,
+        zIndex: Z.vondsten,
         properties: { title: 'Mijn Vondsten' }
       })
       layerRef.current.setVisible(showLocalVondsten)

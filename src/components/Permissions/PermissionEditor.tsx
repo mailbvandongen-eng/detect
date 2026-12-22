@@ -18,6 +18,7 @@ import {
   type Parcel, type ParcelRef,
 } from '../../utils/kadasterParcels'
 import { DEFAULT_PERMISSION_LAYER_NAME, PERMISSION_CATEGORY, getPermissionParcels, isPermissionLayer, totalArea } from '../../utils/permissions'
+import { Z } from '../../config/kaartVolgorde'
 
 const MIN_PICK_ZOOM = 15
 const format = new GeoJSON()
@@ -138,7 +139,7 @@ export function PermissionEditor() {
   // Kaartlaag met perceelgrenzen en gekozen percelen.
   useEffect(() => {
     if (!isOpen || !map) return
-    const layer = new VectorLayer({ source: new VectorSource(), zIndex: 1200, properties: { title: 'Perceelkiezer' } })
+    const layer = new VectorLayer({ source: new VectorSource(), zIndex: Z.perceelkiezer, properties: { title: 'Perceelkiezer' } })
     map.addLayer(layer)
     pickerLayerRef.current = layer
     return () => { map.removeLayer(layer); pickerLayerRef.current = null }

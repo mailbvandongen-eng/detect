@@ -16,6 +16,7 @@ import { unByKey } from 'ol/Observable'
 import { useControlSlot } from '../../hooks/useControlSlot'
 import { SAFE_BOTTOM } from '../../config/controlLayout'
 import { formatAfstand, totaalTotVizier, type Punt } from '../../utils/meten'
+import { Z } from '../../config/kaartVolgorde'
 
 const BLAUW = '#2563eb'
 
@@ -35,7 +36,7 @@ export function MeasureTool() {
     if (!map) return
     const source = new VectorSource()
     sourceRef.current = source
-    const layer = new VectorLayer({ source, zIndex: 1000, properties: { name: 'measure-layer' } })
+    const layer = new VectorLayer({ source, zIndex: Z.meten, properties: { name: 'measure-layer' } })
     map.addLayer(layer)
     return () => { map.removeLayer(layer) }
   }, [map])

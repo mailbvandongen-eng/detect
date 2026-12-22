@@ -7,6 +7,7 @@ import VectorSource from 'ol/source/Vector'
 import { Style, Stroke, Circle, Fill } from 'ol/style'
 import { useMapStore } from '../../store/mapStore'
 import { useRouteRecordingStore } from '../../store/routeRecordingStore'
+import { Z } from '../../config/kaartVolgorde'
 
 export function RouteRecordingLayer() {
   const map = useMapStore(state => state.map)
@@ -23,7 +24,7 @@ export function RouteRecordingLayer() {
 
     const layer = new VectorLayer({
       source,
-      zIndex: 999, // High z-index to show above other layers
+      zIndex: Z.routeOpname,
       properties: {
         name: 'route-recording-layer'
       }
