@@ -13,7 +13,9 @@ export type UIWindowId =
 interface UIState {
   placeListScope: PlaceListScope
   placeListRequest: number
-  openPlaceList: (scope?: PlaceListScope) => void
+  /** Zoekwoord waarmee de lijst opent (bijv. vanuit AMK doorzoeken). */
+  placeListQuery: string
+  openPlaceList: (scope?: PlaceListScope, query?: string) => void
   activeWindow: UIWindowId | null
   returnWindow: UIWindowId | null
   vondstFormLocation: { lat: number; lng: number } | null
@@ -63,8 +65,8 @@ interface UIState {
 const closeWindowState = { activeWindow: null, returnWindow: null } as const
 
 export const useUIStore = create<UIState>()((set, get) => ({
-  placeListScope: 'visible', placeListRequest: 0,
-  openPlaceList: (placeListScope = 'visible') => set(state => ({activeWindow: 'placeList', returnWindow: null, placeListScope, placeListRequest: state.placeListRequest + 1})),
+  placeListScope: 'visible', placeListRequest: 0, placeListQuery: '',
+  openPlaceList: (placeListScope = 'visible', placeListQuery = '') => set(state => ({activeWindow: 'placeList', returnWindow: null, placeListScope, placeListQuery, placeListRequest: state.placeListRequest + 1})),
   activeWindow: null, returnWindow: null,
   vondstFormLocation: null,
   addPointModalLayerTarget: null, addPointModalLocation: null,

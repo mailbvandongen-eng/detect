@@ -15,7 +15,7 @@ for (const id of inSitemap) assert.ok(alleKnoppen.includes(id), `sitemap-knop '$
 
 // Verborgen ingangen kloppen met INGANGEN
 assert.equal(sm.SITEMAP_KNOPPEN.find(k => k.control === 'presets').verborgen, !layout.INGANGEN.presetKnop)
-assert.equal(sm.SITEMAP_KNOPPEN.find(k => k.control === 'monumentFilter').verborgen, !layout.INGANGEN.amkDoorzoeken)
+assert.equal(!!sm.SITEMAP_KNOPPEN.find(k => k.control === 'monumentFilter').verborgen, !layout.INGANGEN.amkDoorzoeken)
 
 // Alle plaatjes bestaan, licht en donker
 const plaatjes = sm.sitemapPlaatjes()

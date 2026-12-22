@@ -25,8 +25,8 @@ export const INGANGEN = {
   presetKnop: false,
   /** Knop en link 'Zoek in monumenten' in de zoekbalk. */
   monumentZoeken: false,
-  /** Knop 'AMK doorzoeken' (monumentfilter) in de linkerkolom (13 dec 2026, Bob). */
-  amkDoorzoeken: false,
+  /** Knop 'AMK doorzoeken' (monumentfilter) in de linkerkolom. 13 dec 2026 verborgen, 22 dec 2026 terug (Bob: zoeken op fibula, bouwvoor). */
+  amkDoorzoeken: true,
 }
 
 // Alleen voor tests: ?ingangen=aan zet beide ingangen terug, zodat de preset- en monumentschermen testbaar blijven.

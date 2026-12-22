@@ -3,7 +3,7 @@
  * Visible while one or more AMK layers are active.
  */
 
-import { Filter, X } from 'lucide-react'
+import { Filter, List, X } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useMonumentFilterStore } from '../../store/monumentFilterStore'
 import { useLayerStore, useUIStore } from '../../store'
@@ -104,6 +104,18 @@ export function MonumentFilter() {
           <p className="text-xs text-gray-500 leading-relaxed">
             Typ minimaal 2 tekens. Meerdere woorden moeten allemaal in het monument voorkomen.
           </p>
+
+          {isActive && (
+            <button
+              type="button"
+              onClick={() => useUIStore.getState().openPlaceList('visible', keyword.trim())}
+              className="detect-window-secondary-button w-full flex items-center justify-center gap-2"
+              style={{ minHeight: 44 }}
+            >
+              <List size={16} />
+              <span>Toon als lijst</span>
+            </button>
+          )}
 
           {totalCount > 0 && (
             <div className="flex items-center justify-between gap-3 text-xs">

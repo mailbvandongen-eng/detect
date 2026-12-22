@@ -1,7 +1,7 @@
 {
   "name": "detect",
   "private": true,
-  "version": "2.57.0",
+  "version": "2.58.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -38,6 +38,7 @@
     "test:app-vernieuwen-browser": "node scripts/test-app-vernieuwen-browser.mjs",
     "test:rapporten-hulshorst-browser": "node scripts/test-rapporten-hulshorst-browser.mjs",
     "test:archis-overig-browser": "node scripts/test-archis-overig-browser.mjs",
+    "test:amk-doorzoeken-browser": "node scripts/test-amk-doorzoeken-browser.mjs",
     "test:sitemap-browser": "node scripts/test-sitemap-browser.mjs",
     "test:carrousels-browser": "node scripts/test-carrousels-browser.mjs",
     "test:vaste-lagen-browser": "node scripts/test-vaste-lagen-browser.mjs",

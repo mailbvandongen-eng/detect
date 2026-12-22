@@ -99,7 +99,7 @@ function PlaceListSession() {
   const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(originalDraft.current)
 
   useEffect(() => {
-    setQuery(''); setLayer(''); setCategory(''); setPeriod(''); setEvidence(''); setPrecision(''); setSort('name'); setOnlyMap(false); setFiltersOpen(false)
+    setQuery(useUIStore.getState().placeListQuery || ''); setLayer(''); setCategory(''); setPeriod(''); setEvidence(''); setPrecision(''); setSort('name'); setOnlyMap(false); setFiltersOpen(false)
     setLimit(PAGE_SIZE); setSelectedId(null); setMapPreview(false); setDraft(null); setSaveError(''); scrollPosition.current = 0
   }, [request])
   useEffect(() => {setLimit(PAGE_SIZE)}, [query, layer, category, period, evidence, precision, sort, onlyMap])

@@ -105,7 +105,7 @@ export const SITEMAP_KNOPPEN: SitemapKnop[] = [
   { control: 'vondst', naam: 'Vondst toevoegen', gebaren: ['tik'], voorwaarde: 'aan te zetten in het menu', opent: n('vondst', 'Nieuwe vondst', { plaatje: 'vondst' }) },
   { control: 'route', naam: 'Route opnemen', gebaren: ['tik'], voorwaarde: 'aan te zetten in het menu', opent: n('routes', 'Opnemen en Mijn routes', { plaatje: 'routes' }) },
   { control: 'routeExtra', naam: 'Route: extra knop', gebaren: ['tik'], voorwaarde: 'tijdens het opnemen' },
-  { control: 'monumentFilter', naam: 'AMK doorzoeken', gebaren: ['tik'], verborgen: true },
+  { control: 'monumentFilter', naam: 'AMK doorzoeken', gebaren: ['tik'], voorwaarde: 'als een AMK-laag aan staat', opent: n('amk-doorzoeken', 'AMK doorzoeken', { wat: 'Zoek op een woord (bijv. fibula, bouwvoor): de kaart toont alleen die monumenten; Toon als lijst opent de lijst' }) },
   { control: 'presets', naam: 'Presets', gebaren: ['tik'], verborgen: true, opent: n('presets', 'Presets', { verborgen: true }) },
 ]
 

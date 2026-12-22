@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.57.0
+## Huidige versie: 2.58.0
+
+2.58.0 (22-12): INGANGEN.amkDoorzoeken weer true (Bob: zoeken op fibula/bouwvoor is nuttig). MonumentFilter heeft knop 'Toon als lijst' → useUIStore.openPlaceList('visible', keyword); PlaceList neemt placeListQuery over bij openen. Test: test-amk-doorzoeken-browser. Let op: test-place-list-browser faalde al vóór 2.58.0 (l.getSource is not a function).
 
 2.57.0 (21-12): vaste laag vast:archis-overig (archis-overig-nederland.json.gz, 8,9 MB). Gemaakt met /root/server/tools/archis-detect.py <bobvindt-lagenmap> overig: per vondst alles wat niet metaal/steentijd/aardewerk/verbrand bot is, plus ARCHIS 1-waarnemingen die niet in ARCHIS 2 staan (al hun vondsten; licentie CC BY-SA, vermeld in InfoButton). Daarna node scripts/build-archis-vaste-lagen.mjs. Test: test-archis-overig-browser.
 

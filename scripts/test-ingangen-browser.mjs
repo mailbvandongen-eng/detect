@@ -44,13 +44,11 @@ try {
     await page.evaluate(async () => { (await import('/src/store/uiStore.ts')).useUIStore.getState().closeWindow?.(); (await import('/src/store/layerStore.ts')).useLayerStore.getState().setLayerVisibility('AMK Monumenten', true) })
     await page.waitForTimeout(500)
     const amk = await page.getByRole('button', { name: 'AMK doorzoeken' }).count()
-    if (!aan) assert.equal(amk, 0, 'AMK doorzoeken onzichtbaar, ook met AMK aan')
-    else {
-      assert.equal(amk, 1, 'AMK doorzoeken terug met ?ingangen=aan')
-      await page.getByRole('button', { name: 'AMK doorzoeken' }).first().click({ force: true })
-      await page.waitForTimeout(400)
-      assert.equal(await page.evaluate(async () => (await import('/src/store/uiStore.ts')).useUIStore.getState().activeWindow), 'monumentFilter', 'AMK-filter opent')
-    }
+    // Sinds 22-12-2026 weer altijd zichtbaar als een AMK-laag aan staat (Bob: zoeken op fibula, bouwvoor).
+    assert.equal(amk, 1, 'AMK doorzoeken zichtbaar met AMK aan')
+    await page.getByRole('button', { name: 'AMK doorzoeken' }).first().click({ force: true })
+    await page.waitForTimeout(400)
+    assert.equal(await page.evaluate(async () => (await import('/src/store/uiStore.ts')).useUIStore.getState().activeWindow), 'monumentFilter', 'AMK-filter opent')
     assert.deepEqual(errors.filter(e => !/Load failed|fetch|NetworkError|Script error/i.test(e)), [], 'geen scriptfouten')
     console.log(`Ingangen (${aan ? '?ingangen=aan' : 'standaard'}) ok`)
     await context.close()
