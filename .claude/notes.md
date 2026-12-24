@@ -1,6 +1,8 @@
 # Detect - Sessienotities
 
-## Huidige versie: 2.65.0
+## Huidige versie: 2.65.1
+
+2.65.1 (24-12): scripts/contactgegevens.mjs haalt telefoon, adres, mail en vindernamen uit de openbare ARCHIS-teksten (in build-archis-vaste-lagen.mjs). Namen midden in lopende tekst kunnen er nog in staan; de git-geschiedenis bevat de oude bestanden nog. Verouderde tests bijgewerkt na schone lei en 2.59.0; test-radar-browser weg. test-place-list-browser is nog stuk (leunt op de weggehaalde presetknop). Draai na het weghalen van onderdelen ALLE tests.
 
 2.65.0 (22-12): vertaalknop (src/utils/vertaal.ts): MyMemory (gratis, CORS, ~5000 tekens/dag per toestel, stukken ≤450 tekens), uitwijk Google Translate-link. Popup.tsx vangt tik op a[data-vertaal] af en vertaalt [data-vertaalbaar] binnen [data-vertaal-blok]. safePopupHtml laat die data-attributen toe. plekPopupHtml kreeg optie { vertaalbaar }. Noorse perioden/soorten NL in noorwegen-steentijd.py. Test: test-vertaal, test-noorwegen-browser (echte vertaling).
 

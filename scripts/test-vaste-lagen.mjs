@@ -29,7 +29,10 @@ assert.ok(sz.formatStuifzand1900Popup({}).includes('CC BY 4.0'))
 
 // --- Vaste ARCHIS-lagen: catalogus klopt met de bestanden ---
 const catalogus = JSON.parse(readFileSync('src/datasets/vasteLagenCatalogus.json', 'utf8'))
-assert.equal(catalogus.length, 5)
+const { zonderContactgegevens } = await import('./contactgegevens.mjs')
+assert.equal(zonderContactgegevens('Vinder: H. Jansen, Dorpsweg 12, 1234 AB Hoorn, tel. 0229-123456, h.j@voorbeeld.nl.').match(/Jansen|Dorpsweg|1234|0229|@/), null, 'contactgegevens weg')
+for (const t of ['Coord. 123.456/456.789, 40 cm onder het maaiveld.', 'Datering 1500 NC, objectnr 01234567.', 'Gevonden bij het ploegen in 1962.']) assert.equal(zonderContactgegevens(t), t, 'gewone tekst blijft')
+assert.deepEqual(catalogus.map(l => l.id).sort(), ['vast:archis-aardewerk-laat', 'vast:archis-aardewerk-vroeg', 'vast:archis-metaal', 'vast:archis-overig', 'vast:archis-steentijd', 'vast:archis-verbrand-bot', 'vast:no-steentijd-telemark'])
 for (const l of catalogus) {
   const pad = `public/data/archis/${l.bestand}`
   assert.ok(existsSync(pad), `${l.bestand} bestaat`)
@@ -40,11 +43,13 @@ for (const l of catalogus) {
   assert.equal(data.naam, l.naam, `${l.id}: naam`)
   assert.equal(data.plekken.lon.length, l.plekken, `${l.id}: aantal plekken`)
   assert.equal(data.vondsten.p.length, l.vondsten, `${l.id}: aantal vondsten`)
-  assert.equal(data.licentie, 'CC0 1.0')
+  assert.equal(data.licentie, l.licentie); assert.match(data.licentie, /^(CC0 1\.0|NLOD)/)
+  for (const t of [...data.plekken.beschrijving, ...data.vondsten.t]) assert.equal(zonderContactgegevens(t), t, `${l.id}: geen contactgegevens in de tekst`)
   assert.ok(l.plekken > 1000)
   // geen namen van vinders of melders in het bestand
   assert.ok(!('vinder' in data.plekken) && !('melder' in data.plekken), `${l.id}: geen persoonsgegevens`)
   const lon = data.plekken.lon, lat = data.plekken.lat
+  if (l.id.startsWith('vast:no-')) { assert.ok(Math.min(...lon) > 7 && Math.max(...lon) < 10.2 && Math.min(...lat) > 58.5 && Math.max(...lat) < 60.3, 'Telemark'); continue }
   assert.ok(Math.min(...lon.slice(0, 2000)) > 2.5 && Math.max(...lon.slice(0, 2000)) < 8, `${l.id}: lengtegraad in Nederland`)
   assert.ok(Math.min(...lat.slice(0, 2000)) > 50.5 && Math.max(...lat.slice(0, 2000)) < 54, `${l.id}: breedtegraad in Nederland`)
 }
@@ -78,4 +83,4 @@ assert.equal(isZichtbaar({ ...vast, zichtbaar: false }, [vast]), false)
 assert.equal(isOverschaduwd(eigen, [vast, eigen]), false, 'een import wordt nooit overschaduwd')
 const dm = await laad('src/datasets/detectDataset.ts')
 assert.ok(dm.isDetectDataset(bot))
-console.log('Vaste lagen passed: stuifzandpopup met link en bronnen, 5 ARCHIS-bestanden (catalogus, aantallen, CC0, Nederland), verbrand-bot-regel, overschaduwing door import.')
+console.log('Vaste lagen passed: stuifzandpopup met link en bronnen, 7 bestanden (catalogus, aantallen, licentie, gebied, geen contactgegevens), verbrand-bot-regel, overschaduwing door import.')

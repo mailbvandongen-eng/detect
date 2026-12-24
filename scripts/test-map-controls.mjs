@@ -67,8 +67,9 @@ for (const ids of Object.values(layout.CONTROL_LAYOUT)) for (const id of ids) {
   assert.equal(seen.has(id), false, `Knop ${id} staat maar op één plek in het schema`)
   seen.add(id)
 }
-const shown = new Set(['menu', 'layers', 'measure', 'print', 'reset', 'presets', 'gps', 'timeTravel', 'route'])
-assert.equal(layout.getControlPosition('print', shown).top, layout.getControlPosition('draw', new Set(['measure'])).top, 'Verborgen tekenknop laat geen gat: export schuift op')
+const shown = new Set(['menu', 'layers', 'measure', 'print', 'reset', 'gps', 'timeTravel', 'route'])
+assert.equal(layout.getControlPosition('print', new Set(['print'])).top, layout.getControlPosition('measure', shown).top, 'Verborgen meetknop laat geen gat: export schuift op')
+assert.equal(seen.has('draw') || seen.has('presets'), false, 'Tekenen en Presets zijn weg (2.59.0)')
 assert.equal(layout.getControlPosition('timeTravel', shown).bottom, 'calc(max(8px, env(safe-area-inset-bottom, 0px)) + 48px)', 'Jaarkeuze sluit direct aan op GPS als transparantie ontbreekt')
 assert.equal(layout.getControlPosition('route', shown).right, '56px', 'Route schuift naar de vrije plek naast GPS')
 shown.add('vondst')
@@ -76,7 +77,7 @@ assert.equal(layout.getControlPosition('route', shown).right, '104px', 'Een extr
 assert.equal(layout.getControlPosition('gps', shown).right, '8px')
 assert.equal(layout.getControlPosition('gps', shown).bottom, 'calc(max(8px, env(safe-area-inset-bottom, 0px)) + 0px)', 'GPS staat in de hoek nu de zoomknoppen weg zijn')
 // Regressie 7-12-2026: in de iPhone-beginscherm-app vielen de onderste knoppen half buiten beeld.
-for (const id of ['gps', 'reset', 'presets', 'vondst']) {
+for (const id of ['gps', 'reset', 'vondst']) {
   assert.ok(String(layout.getControlPosition(id, shown).bottom).includes('safe-area-inset-bottom'), `${id} houdt rekening met de thuisbalk`)
 }
 // 2.46.1: Reset en GPS onderaan op gelijke hoogte, Periode en Ondergrond erboven, diamant direct boven Periode.
@@ -91,7 +92,7 @@ for (const id of ['gps', 'reset', 'presets', 'vondst']) {
   assert.equal(layout.getControlPosition('vondst', alles).bottom, layout.SAFE_BOTTOM, 'Vondst op de onderste rij naast GPS')
   const zonder = new Set(['reset', 'gps', 'ondergrond'])
   assert.ok(layout.getControlPosition('ondergrond', zonder).bottom.endsWith('+ 48px)'), 'Zonder carrousel/diamant geen gat')
-  assert.equal(layout.INGANGEN.amkDoorzoeken, false, 'AMK doorzoeken standaard uit beeld')
+  assert.equal(layout.INGANGEN.amkDoorzoeken, true, 'AMK doorzoeken staat sinds 2.58.0 weer aan')
 }
 assert.ok(readFileSync('index.html', 'utf8').includes('viewport-fit=cover'), 'viewport-fit=cover nodig voor de veilige zones op iOS')
 const compassShown = new Set(['menu', 'layers', 'compass'])

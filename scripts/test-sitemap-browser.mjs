@@ -16,7 +16,7 @@ try {
     await page.goto(BASE + '?sitemap', { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Detect · sitemap' }).waitFor({ timeout: 30000 })
     assert.equal(await page.evaluate(() => !!window.__olMap), false, 'geen kaart')
-    assert.equal(await page.locator('[data-sitemap-nummer]').count(), 11, '11 genummerde knoppen op het kaartplaatje')
+    assert.equal(await page.locator('[data-sitemap-nummer]').count(), 10, '10 genummerde knoppen op het kaartplaatje')
     // Nummer ligt op de echte knop in het plaatje: Menu rechtsboven, Reset linksonder
     const kaart = await page.locator('[data-sitemap-kaart]').boundingBox()
     const menu = await page.locator('[data-sitemap-nummer="menu"]').boundingBox()

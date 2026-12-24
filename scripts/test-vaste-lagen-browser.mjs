@@ -166,7 +166,12 @@ try {
   archisRequests.length = 0
   await start(); await page.waitForTimeout(3000)
   s = await stand()
-  assert.ok(s.geladen.includes('vast:archis-steentijd'), 'aan-stand blijft bewaard: ' + JSON.stringify(s.geladen))
+  // Schone lei (2.54.1): na opnieuw openen staat alles uit; zelf aanzetten komt uit de opslag van het toestel.
+  assert.deepEqual(s.geladen, [], 'na opnieuw openen staat geen vaste laag aan')
+  await page.evaluate(async () => (await import('/src/store/datasetStore.ts')).useDatasetStore.getState().toggleVisibility('vast:archis-steentijd'))
+  await page.waitForTimeout(4000)
+  s = await stand()
+  assert.ok(s.geladen.includes('vast:archis-steentijd'), 'weer aan te zetten: ' + JSON.stringify(s.geladen))
   assert.equal(archisRequests.length, 0, 'tweede keer geen download: ' + archisRequests.join(','))
   assert.deepEqual(errors.filter(e => !/Firebase|network|NetworkError|Load failed/i.test(e)), [], 'geen scriptfouten')
   console.log('iPhone vaste lagen passed: stuifzand aan/uit met popup en link; ARCHIS lazy (0 aanvragen uit), filter, bollen uitgezoomd en punten in beeld, geen dubbele punten bij import, tweede keer uit toestelopslag.')

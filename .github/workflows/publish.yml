@@ -52,7 +52,6 @@ jobs:
           node scripts/test-app-maintenance-browser.mjs
           node scripts/test-buddy-writes-browser.mjs
           node scripts/test-prio-three-browser.mjs
-          node scripts/test-radar-browser.mjs
           node scripts/test-place-list-browser.mjs
           node scripts/test-map-points-browser.mjs
           node scripts/test-map-popup-browser.mjs

@@ -12,6 +12,7 @@ import { gzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { schoonDataset } from './contactgegevens.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const bron = process.argv[2] || '/root/apps/bobvindt/public/p-31dmxgfvnor0/lagen'
@@ -32,9 +33,12 @@ const LAGEN = [
 
 const catalogus = []
 for (const [id, bestand, kleur, kort, uitleg] of LAGEN) {
-  const tekst = readFileSync(bestand.startsWith('/') ? bestand : join(bron, bestand))
+  let tekst = readFileSync(bestand.startsWith('/') ? bestand : join(bron, bestand))
   const data = JSON.parse(tekst.toString('utf8'))
   if (data.detectDataset !== 1) throw new Error(`${bestand}: geen detectDataset`)
+  // Telefoonnummers, adressen, mail en vindernamen gaan eruit voordat het bestand openbaar wordt.
+  const geschoond = schoonDataset(data)
+  if (geschoond) tekst = Buffer.from(JSON.stringify(data), 'utf8')
   const gz = gzipSync(tekst, { level: 9 })
   const gzNaam = `${bestand.split('/').pop()}.gz`
   writeFileSync(join(uit, gzNaam), gz)
@@ -45,6 +49,6 @@ for (const [id, bestand, kleur, kort, uitleg] of LAGEN) {
     bron: data.bron, bronUrl: data.bronUrl, licentie: data.licentie,
     mb: +(gz.length / 1048576).toFixed(1),
   })
-  console.log(`${data.naam}: ${catalogus.at(-1).plekken} plekken, ${catalogus.at(-1).vondsten} vondsten, ${catalogus.at(-1).mb} MB gz`)
+  console.log(`${data.naam}: ${catalogus.at(-1).plekken} plekken, ${catalogus.at(-1).vondsten} vondsten, ${catalogus.at(-1).mb} MB gz, ${geschoond} teksten zonder contactgegevens`)
 }
 writeFileSync(join(root, 'src/datasets/vasteLagenCatalogus.json'), JSON.stringify(catalogus, null, 1) + '\n')

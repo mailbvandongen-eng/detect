@@ -14,6 +14,8 @@ import '/node_modules/ol/ol.css';
 const map=new Map({target:'map-test',layers:[],view:new View({center:fromLonLat([1.31648,44.60058]),zoom:11}),controls:[]});maps.setState({map});
 const point=(id,geometry)=>({id,name:id,coordinates:[1.31648,44.60058],status:'todo',category:'Erfgoed',notes:'Bestaande notitie',createdAt:'2026-10-11',...(geometry?{geometry}:{} )});
 points.setState({layers:[{id:'own',name:'Eigen laag',color:'#e11d48',visible:true,archived:false,categories:[],createdAt:'2026-10-11',points:[point('own-point'),point('multi',{type:'MultiPoint',coordinates:[[1.32,44.60],[1.33,44.61]]}),point('area',{type:'Polygon',coordinates:[[[1.3,44.6],[1.31,44.6],[1.31,44.61],[1.3,44.6]]]})]},{id:'shared',name:'Gedeeld',color:'#0891b2',visible:true,archived:false,buddyLayerId:'b',buddyRole:'read',categories:[],createdAt:'2026-10-11',points:[point('buddy')]}]});
+// Schone lei (2.54.1): opgeslagen lagen starten uit; hier zet de gebruiker ze aan.
+points.getState().layers.forEach(l=>{if(!l.visible)points.getState().toggleVisibility(l.id)});
 imports.getState().addLayer({name:'Import',type:'geojson',visible:true,opacity:.6,color:'#15803d',contentHash:'point-style-test',features:{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[1.31,44.62]},properties:{name:'Importplek',notes:'Behoud'}}]}});
 const imported=imports.getState().layers.at(-1);imports.getState().updateLayer(imported.id,{style:{...imported.style,points:{...imported.style.points,outlineWidth:5,outlineColor:'#000000'}}});
 const layers=[createKnownThediracSitesLayerOL(),createThediracSightsLayerOL(),createThediracMineralsLayerOL(),createThediracFossilsLayerOL()];for(const l of layers){l.setVisible(true);map.addLayer(l)}

@@ -25,6 +25,7 @@ await activatePrivateAccount(owner.uid);
 useAuthStore.setState({user:owner});
 points.setState({layers:[{id:'buddy-test',name:'Frankrijk 2026 gedeeld',color:'#06b6d4',visible:true,archived:false,points:[],categories:[],createdAt:'2026-10-04'}]});
 imports.setState({layers:[{id:'import-test',name:'Import test',features:{type:'FeatureCollection',features:[]},visible:true,opacity:1}]});
+points.getState().layers.forEach(l=>{if(!l.visible)points.getState().toggleVisibility(l.id)});imports.getState().layers.forEach(l=>{if(!l.visible)imports.getState().toggleVisibility(l.id)});
 settings.setState({fontScale:130,uiTheme:'purple',colorScheme:'dark'});
 useUIStore.setState({activeWindow:'layers'});
 window.test={repair:independentPointLayers,points,imports,openLayers:()=>useUIStore.setState({activeWindow:'layers'}),calls:[],fail:false,signOut:()=>useAuthStore.setState({user:null}),switchAccount:async uid=>{useAuthStore.setState({user:null});await activatePrivateAccount(uid);useAuthStore.setState({user:uid?{uid,email:uid==='test-owner'?'owner@example.com':'other@example.com'}:null});useUIStore.setState({activeWindow:'layers'})},theme:(value,scheme)=>{document.documentElement.dataset.detectTheme=value;document.documentElement.dataset.detectColorScheme=scheme}};
